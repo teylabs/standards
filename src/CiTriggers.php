@@ -226,6 +226,8 @@ final readonly class CiTriggers
                 if (array_key_exists('timeout-minutes', $with) && ! $this->positiveMinutes($with['timeout-minutes'])) {
                     $findings[] = ['job' => $name, 'reason' => 'timeout: with.timeout-minutes must be a positive whole number of minutes for the standards reusable workflow.'];
                 }
+            } elseif (is_string($job['uses'] ?? null)) {
+                // Any other reusable-workflow call: GitHub rejects timeout-minutes on a uses-job; the called workflow sets its own.
             } elseif (! isset($job['timeout-minutes'])) {
                 $findings[] = ['job' => $name, 'reason' => 'timeout: set timeout-minutes on every job.'];
             } elseif (! $this->positiveMinutes($job['timeout-minutes'])) {

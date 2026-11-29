@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.14.3 - 2026-11-29
+
+### Fixed
+
+- **Preflight `ci.triggers` no longer asks a reusable-workflow call for `timeout-minutes`.** GitHub rejects that key on a `uses:` job; the called workflow sets its own timeout (talkingfeed#409).
+- **Preflight `perf.defaults` reads foreign-key indexes across the whole schema.** An index declared in a later migration (`Schema::table(...)->index([...])`) now covers a foreign key created in an earlier one; before, each migration file was read alone (talkingfeed#409).
+
 ## v0.14.2 - 2026-11-29
 
 ### Changed
