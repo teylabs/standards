@@ -552,14 +552,14 @@ test('[rule 51] a standards reusable-workflow call reads runs-on and timeout-min
     }, ['os-matrix: remove non-Linux legs on every event; our apps deploy on Linux only.']],
 ]);
 
-test('[rule 51] other reusable-workflow calls keep their existing findings', function (string $uses) {
+test('[rule 51] other reusable-workflow calls are not asked for timeout-minutes, which GitHub rejects on them', function (string $uses) {
     $workflow = Yaml::parseFile(dirname(__DIR__).'/fixtures/CI/standards-call.yml');
     $workflow['jobs']['standards']['uses'] = $uses;
     file_put_contents($this->ciBase.'/.github/workflows/standards.yml', Yaml::dump($workflow, 10));
 
-    // Unchanged from before: with: is not read, so the empty job runs-on and missing job timeout are both reported.
+    // with: is not read, so the empty job runs-on is still reported; GitHub rejects timeout-minutes on a uses-job, so none is asked for.
     expect(array_column((new CiTriggers($this->ciBase, distribution: 'app'))->findings(), 'reason'))
-        ->toBe(['os-matrix: remove non-Linux legs on every event; our apps deploy on Linux only.', 'timeout: set timeout-minutes on every job.']);
+        ->toBe(['os-matrix: remove non-Linux legs on every event; our apps deploy on Linux only.']);
 })->with([
     'third party' => ['acme/workflows/.github/workflows/standards.yml@v1'],
     'other teylabs repo' => ['teylabs/cookbook/.github/workflows/standards.yml@main'],

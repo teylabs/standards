@@ -297,29 +297,29 @@ final readonly class StarterCheck implements Check
     /** @return list<string> table.column for each foreign key a migration declares without an index */
     private function unindexedForeignKeys(): array
     {
-        $found = [];
+        // The whole schema: an index declared in a later migration (Schema::table) still covers a column from an earlier one.
+        $indexed = $keys = [];
         foreach ($this->files('database/migrations') as $file) {
-            $php = (string) file_get_contents($file);
-            preg_match_all('/Schema::(?:create|table)\(\s*[\'"](\w+)[\'"]([\s\S]*?)\n\s*\}\);/', $php, $tables, PREG_SET_ORDER);
+            preg_match_all('/Schema::(?:create|table)\(\s*[\'"](\w+)[\'"]([\s\S]*?)\n\s*\}\);/', (string) file_get_contents($file), $tables, PREG_SET_ORDER);
             foreach ($tables as [, $table, $body]) {
-                $indexed = [];
+                // An index, unique or primary key whose leading column is this one, as a list or on the column itself.
                 preg_match_all('/->(?:index|unique|primary)\(\s*\[?\s*[\'"](\w+)[\'"]/', $body, $idx);
                 foreach ($idx[1] as $column) {
-                    $indexed[$column] = true;
+                    $indexed[$table][$column] = true;
                 }
                 foreach (explode(';', $body) as $statement) {
-                    $own = preg_match('/->(index|unique|primary)\(\s*\)/', $statement);
-                    if (preg_match('/->foreignId\(\s*[\'"](\w+)[\'"]/', $statement, $c) && ! $own && ! isset($indexed[$c[1]])) {
-                        $found[] = $table.'.'.$c[1];
+                    $own = preg_match('/->(?:index|unique|primary)\(\s*\)/', $statement) === 1;
+                    if (preg_match('/->\w+\(\s*[\'"](\w+)[\'"]/', $statement, $c) && $own) {
+                        $indexed[$table][$c[1]] = true;
                     }
-                    if (preg_match('/->foreign\(\s*[\'"](\w+)[\'"]/', $statement, $c) && ! isset($indexed[$c[1]]) && ! preg_match('/->(?:foreignId|unsignedBigInteger|\w+)\(\s*[\'"]'.$c[1].'[\'"][^;]*->(index|unique|primary)\(\s*\)/', $body)) {
-                        $found[] = $table.'.'.$c[1];
+                    if (preg_match('/->(?:foreignId|foreign)\(\s*[\'"](\w+)[\'"]/', $statement, $c)) {
+                        $keys[$table.'.'.$c[1]] = [$table, $c[1]];
                     }
                 }
             }
         }
 
-        return array_values(array_unique($found));
+        return array_values(array_map(fn (array $k): string => $k[0].'.'.$k[1], array_filter($keys, fn (array $k): bool => ! isset($indexed[$k[0]][$k[1]]))));
     }
 
     /** @param list<string> $heavy */
