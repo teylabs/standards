@@ -62,6 +62,7 @@ test('queue.config fails each bad combination and names the fix', function (arra
     'timeout above 85 on Flex' => [['docs/deploy.md' => "`php artisan queue:work --timeout=120 --tries=3`\n"], ['queue' => ['default' => 'cloud']], Status::Fail, 'Flex'],
     'job timeout above the worker' => [['app/Jobs/SendDigest.php' => "<?php\nclass SendDigest implements ShouldQueue { public \$timeout = 300; }\n"], [], Status::Fail, 'SendDigest::$timeout (300)'],
     'job tries above the worker' => [['app/Jobs/SendDigest.php' => "<?php\nclass SendDigest implements ShouldQueue { public \$tries = 5; }\n"], [], Status::Fail, 'SendDigest::$tries (5)'],
+    'no --tries lets the job own tries apply' => [['docs/deploy.md' => "`php artisan queue:work --timeout=85`\n", 'app/Jobs/SendDigest.php' => "<?php\nclass SendDigest implements ShouldQueue { public \$tries = 5; }\n"], [], Status::Pass, 'agree'],
     'no worker command' => [['docs/deploy.md' => "Deploy.\n"], [], Status::Fail, 'No `queue:work` command'],
     'prune-failed not scheduled' => [['routes/console.php' => "<?php\nSchedule::command('telescope:prune')->daily();\n"], [], Status::Fail, 'queue:prune-failed is not scheduled'],
     'sync in production with a queued job' => [[], ['queue' => ['default' => 'sync']], Status::Warn, 'QUEUE_CONNECTION=sync in production'],
