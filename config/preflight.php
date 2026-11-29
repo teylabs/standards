@@ -45,6 +45,9 @@ return [
     'schedule' => [
         // schedule.running: false when this environment is meant to run no scheduler (a review app); the check then passes.
         'expect_scheduler' => filter_var(env('PREFLIGHT_SCHEDULE_EXPECT_SCHEDULER', true), FILTER_VALIDATE_BOOLEAN),
+        // schedule.running's every-minute heartbeat task. Off by default (Jasper, Nov 29), so an app with no every-minute task can sleep
+        // (scale to zero); opt in per app with PREFLIGHT_SCHEDULE_HEARTBEAT=true.
+        'heartbeat' => filter_var(env('PREFLIGHT_SCHEDULE_HEARTBEAT', false), FILTER_VALIDATE_BOOLEAN),
         // How recent the scheduler's last tick must be, in minutes.
         'max_silence_minutes' => (int) env('PREFLIGHT_SCHEDULE_MAX_SILENCE_MINUTES', 3),
     ],

@@ -520,6 +520,11 @@ final readonly class CoreCheck implements Check
             return Result::pass('Nothing is scheduled; no scheduler is needed.');
         }
 
+        $count = $tasks === 1 ? '1 task is' : "{$tasks} tasks are";
+        if ($this->config->get('preflight.schedule.heartbeat') !== true) {
+            return Result::pass("Not checked: {$count} scheduled, but the heartbeat is off (the default, so the app can sleep). Make sure `php artisan schedule:run` runs (a cron entry, Forge's scheduler or Laravel Cloud's scheduler); set PREFLIGHT_SCHEDULE_HEARTBEAT=true to have preflight check it.");
+        }
+
         $minutes = max(1, (int) $this->config->get('preflight.schedule.max_silence_minutes', 3));
         $count = $tasks === 1 ? '1 task is' : "{$tasks} tasks are";
         $last = ScheduleHeartbeat::last();
