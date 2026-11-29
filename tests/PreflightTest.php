@@ -1738,6 +1738,9 @@ test('schedule.running passes with nothing scheduled, warns when tasks are sched
     expect($run())->toMatchArray(['level' => 'advisory', 'status' => 'pass', 'message' => 'Nothing is scheduled; no scheduler is needed.']);
 
     $schedule->command('inspire')->everyMinute();
+    // The heartbeat is off by default: nothing is proven, and nothing every-minute is added.
+    expect($run())->toMatchArray(['status' => 'pass'])->and($run()['message'])->toContain('heartbeat is off');
+    $this->preflight['config']->set('preflight.schedule.heartbeat', true);
     $silent = $run();
     expect($silent['status'])->toBe('warn')->and($silent['message'])->toContain('No scheduler tick has been recorded although 1 task is scheduled', 'schedule:run');
 
