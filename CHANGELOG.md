@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.14.2 - 2026-11-29
+
+### Changed
+
+- **The scheduler heartbeat is off by default** (Jasper, Nov 29). tey/standards no longer schedules its every-minute `tey-standards:schedule-heartbeat` task unless the app sets `PREFLIGHT_SCHEDULE_HEARTBEAT=true`, so an app with no every-minute task of its own can sleep (scale to zero on Laravel Cloud). Without it, `schedule.running` passes with a note that it did not check the scheduler.
+
 ## v0.14.1 - 2026-11-27
 
 ### Changed
