@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.14.4 - 2026-11-29
+
+### Fixed
+
+- **Preflight `queue.config` no longer treats a missing `--tries` as 1.** Without `--tries`, Laravel's worker uses each job's own `$tries`, so `queue.job-tries` only compares a job's `$tries` with an explicit `--tries`. `queueReport()` reports the worker's `tries` as null when it is omitted (talkingfeed#409).
+
 ## v0.14.3 - 2026-11-29
 
 ### Fixed

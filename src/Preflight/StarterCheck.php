@@ -81,7 +81,7 @@ final readonly class StarterCheck implements Check
      * queue.config as data, for callers such as the kit's Settings → Setup queue row: `StarterCheck::queue($config, base_path())->queueReport()`.
      * Each check is {id, status: pass|warn|fail|skipped, message}; ids are stable. It applies whether or not the app requires tey/kit.
      *
-     * @return array{connection: string, driver: string, worker: ?array{command: string, timeout: int, tries: int}, retry_after: mixed,
+     * @return array{connection: string, driver: string, worker: ?array{command: string, timeout: int, tries: ?int}, retry_after: mixed,
      *     cloud: ?array{visibility_timeout: mixed, tier: string}, checks: list<array{id: string, status: string, message: string}>}
      */
     public function queueReport(): array
@@ -135,7 +135,7 @@ final readonly class StarterCheck implements Check
                 if ($job['timeout'] !== null && $job['timeout'] > $timeout) {
                     $long[] = "{$class}::\$timeout ({$job['timeout']}) is above the worker's --timeout={$timeout}; the worker kills it first. Lower it, or give it its own queue and worker.";
                 }
-                if ($job['tries'] !== null && $job['tries'] > $tries) {
+                if ($tries !== null && $job['tries'] !== null && $job['tries'] > $tries) {
                     $many[] = "{$class}::\$tries ({$job['tries']}) is above the worker's --tries={$tries}. Lower it, or raise the worker's --tries.";
                 }
             }
@@ -259,7 +259,7 @@ final readonly class StarterCheck implements Check
         return [$fails, [], 'Telescope is installed, gated by operator role or permission, filtered as rule 72 says and pruned daily.'];
     }
 
-    /** @return ?array{command: string, timeout: int, tries: int} the worker's --timeout and --tries (Laravel's defaults when omitted) */
+    /** @return ?array{command: string, timeout: int, tries: ?int} the worker's --timeout (60 when omitted) and --tries (null when omitted: the worker then uses each job's own $tries) */
     private function worker(): ?array
     {
         $configured = $this->config->get('preflight.queue.worker');
@@ -271,7 +271,7 @@ final readonly class StarterCheck implements Check
         return [
             'command' => trim($m[0]),
             'timeout' => preg_match('/--timeout[= ](\d+)/', $m[0], $t) ? (int) $t[1] : 60,
-            'tries' => preg_match('/--tries[= ](\d+)/', $m[0], $r) ? (int) $r[1] : 1,
+            'tries' => preg_match('/--tries[= ](\d+)/', $m[0], $r) ? (int) $r[1] : null,
         ];
     }
 
