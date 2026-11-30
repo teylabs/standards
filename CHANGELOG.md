@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.15.0 - 2026-11-30
+
+### Added
+
+- **Advisory rule `vue.unbound-input`**: a kit `InputSelect`, `InlineDropdown`, `InputRichText` or `InputCalendarDate` with neither `v-model` nor `@update:model-value` is a finding (hubcommons#114). Reported by `standards:check`; never fails until an app opts in.
+
 ## v0.14.4 - 2026-11-29
 
 ### Fixed
