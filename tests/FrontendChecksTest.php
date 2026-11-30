@@ -772,3 +772,29 @@ describe('inertia.pure', function () {
         ]);
     })->with(['uploads', 'auto-save', 'upload-direct']);
 });
+
+test('vue.unbound-input flags a kit input bound one way, and passes v-model, @update:model-value and non-kit components', function () {
+    $base = sys_get_temp_dir().'/standards-unbound-'.bin2hex(random_bytes(4));
+    mkdir($base.'/resources/js/components', 0777, true);
+    file_put_contents($base.'/resources/js/components/Form.vue', <<<'VUE'
+        <script setup lang="ts">
+        import { InputSelect, InlineDropdown, InputRichText, InputCalendarDate } from '@kit/ui';
+        import InputLocal from './InputLocal.vue';
+        </script>
+        <template>
+          <InputSelect :model-value="a" :options="o" />
+          <InputSelect v-model="b" :options="o" />
+          <InlineDropdown :model-value="c" @update:model-value="c = $event" />
+          <InputRichText :modelValue="d" />
+          <InputCalendarDate v-model:model-value="e" />
+          <InputLocal :model-value="f" />
+        </template>
+        VUE);
+    try {
+        expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('vue.unbound-input');
+        $checks = array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('vue.unbound-input'), 'check');
+        expect($checks)->toHaveCount(2)->and($checks[0])->toContain('<InputSelect>')->and($checks[1])->toContain('<InputRichText>');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
