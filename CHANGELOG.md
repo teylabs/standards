@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.15.1 - 2026-12-01
+
+### Fixed
+
+- **The reusable `standards.yml` and `first-pass.yml` workflows point apt at the Azure mirror before setup-php** on Linux runners. Ubicloud's ubuntu24 image (20261123.1) points apt at archive.ubuntu.com, which its runners can't reach, so setup-php hung at `apt-get update`.
 
 ### Changed
 

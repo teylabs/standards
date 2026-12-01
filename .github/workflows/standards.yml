@@ -35,6 +35,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Ubicloud's ubuntu24 image points apt at archive.ubuntu.com, which its runners can't reach; setup-php then hangs at apt-get update.
+      - if: runner.os == 'Linux'
+        run: echo 'http://azure.archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
           php-version: ${{ inputs.php-version }}
