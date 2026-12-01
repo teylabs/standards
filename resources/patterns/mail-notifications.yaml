@@ -69,7 +69,7 @@ nodes:
     evidence: { apps: 1, count: 9, prs: 9 }
   - id: mail-notifications.intake
     recipe: email-intake
-    recipe_make: "mod:butter/email-intake {Name}"
+    recipe_make: "mod:bakery/email-intake {Name}"
     summary: Inbound email through a provider webhook (Resend by default) with a verified signature, idempotent storage and queued extraction into a draft a person reviews. Scaffold it with the Bakery's email-intake recipe.
     kit: []
     checks: []
