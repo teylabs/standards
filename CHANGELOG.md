@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.18.0 - 2026-12-01
+
+### Added
+
+- **Advisory rule `nightwatch.schedule-sampling`** (Jasper, Dec 1): a task scheduled every minute or more often, in an app with laravel/nightwatch, without per-task Nightwatch sampling (`->tap(Sample::rate(…))`, `Sample::never()`) or `Nightwatch::ignore()`/`dontSample()`/`sample()` for that task. Reported by `standards:check`; never fails until an app opts in. Sampling defaults are unchanged.
+
 ## v0.17.0 - 2026-12-01
 
 Advisory UI polish checks

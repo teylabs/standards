@@ -798,3 +798,29 @@ test('vue.unbound-input flags a kit input bound one way, and passes v-model, @up
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }
 });
+
+test('nightwatch.schedule-sampling flags every-minute tasks without per-task sampling, only in Nightwatch apps', function () {
+    $base = sys_get_temp_dir().'/standards-nwsched-'.bin2hex(random_bytes(4));
+    mkdir($base.'/routes', 0777, true);
+    file_put_contents($base.'/routes/console.php', <<<'PHP'
+        <?php
+        use Laravel\Nightwatch\Console\Sample;
+        Schedule::command('fleet:watch')->everyMinute();
+        Schedule::call(function () { Thing::poll(); })->everyThirtySeconds()->name('poll');
+        Schedule::command('fleet:sampled')->everyMinute()->tap(Sample::rate(0.01));
+        Schedule::call(fn () => Nightwatch::ignore(fn () => Thing::sync()))->cron('* * * * *');
+        Schedule::command('queue:prune-failed')->daily();
+        Schedule::command('fleet:cron')->cron('* * * * *');
+        PHP);
+    $run = fn (): array => array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('nightwatch.schedule-sampling'), 'check');
+    try {
+        expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('nightwatch.schedule-sampling');
+        expect($run())->toBe([]);
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/nightwatch' => '^1.0']]));
+        $checks = $run();
+        expect($checks)->toHaveCount(3)->and($checks[0])->toContain('line 3: fleet:watch')
+            ->and($checks[1])->toContain('line 4: a closure')->and($checks[2])->toContain('line 8: fleet:cron');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
