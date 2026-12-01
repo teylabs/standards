@@ -69,7 +69,7 @@ nodes:
     evidence: { apps: 3, count: 5, prs: 5, past_apps: 9, past_count: 25 }
   - id: data-actions.document
     recipe: pdf-reports
-    recipe_make: "mod:butter/pdf-reports {Name}"
+    recipe_make: "mod:bakery/pdf-reports {Name}"
     summary: A frozen document rendered to PDF behind a Renderer contract and streamed inline or as a download, with a generated policy. Scaffold it with the Bakery's pdf-reports recipe; sending or attaching the PDF is not covered yet.
     kit: []
     checks: []

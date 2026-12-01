@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Pattern recipes point at Bakery's renamed ids: `recipe_make` is `mod:bakery/<recipe>` (was `mod:butter/<recipe>`). Apps pick this up on their next standards update; generated code is unchanged.
+
 ## v0.15.0 - 2026-11-30
 
 ### Added

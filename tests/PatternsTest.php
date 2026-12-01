@@ -379,14 +379,14 @@ test('recipe_make is optional, validated, and preferred only when the recipe pac
     expect($leaf)->toBeInstanceOf(Leaf::class)
         ->and($leaf->recipe)->toBe('mcp-parity')
         ->and($leaf->make)->toBe('standards:make capability-tool --flavor=write')
-        ->and($leaf->recipeMake)->toBe('mod:butter/mcp-parity {Name}');
+        ->and($leaf->recipeMake)->toBe('mod:bakery/mcp-parity {Name}');
 
     expect((new Lookup($catalog))->recipe('mcp.write'))
         ->toMatchArray(['preferred_make' => 'standards:make capability-tool --flavor=write <Name>', 'preferred_make_source' => 'tey/standards']);
     expect((new Lookup($catalog, recipes: true))->recipe('mcp.write'))
-        ->toMatchArray(['preferred_make' => 'mod:butter/mcp-parity <Name>', 'preferred_make_source' => 'butter/bakery']);
+        ->toMatchArray(['preferred_make' => 'mod:bakery/mcp-parity <Name>', 'preferred_make_source' => 'butter/bakery']);
     expect((new Lookup($catalog, recipes: true))->recipe('mcp.read')['preferred_make_source'])->toBe('tey/standards');
-    expect($catalog->node('data-actions.document'))->toMatchObject(['recipe' => 'pdf-reports', 'recipeMake' => 'mod:butter/pdf-reports {Name}', 'status' => 'ready']);
+    expect($catalog->node('data-actions.document'))->toMatchObject(['recipe' => 'pdf-reports', 'recipeMake' => 'mod:bakery/pdf-reports {Name}', 'status' => 'ready']);
 
     $directory = mutatedPatterns('settings', function (array $source): array {
         $source['nodes'][nodeAt($source, 'settings.form')]['recipe_make'] = 'butter mcp-parity';
@@ -396,11 +396,11 @@ test('recipe_make is optional, validated, and preferred only when the recipe pac
     expect(fn () => Compiler::compile($directory))->toThrow(InvalidArgumentException::class, 'recipe_make must look like');
 
     $directory = mutatedPatterns('settings', function (array $source): array {
-        $source['nodes'][nodeAt($source, 'settings.workspace')]['recipe_make'] = 'mod:butter/workspace-settings {Name}';
+        $source['nodes'][nodeAt($source, 'settings.workspace')]['recipe_make'] = 'mod:bakery/workspace-settings {Name}';
 
         return $source;
     });
-    expect(Compiler::compile($directory)['nodes']['settings.workspace']['recipe_make'])->toBe('mod:butter/workspace-settings {Name}');
+    expect(Compiler::compile($directory)['nodes']['settings.workspace']['recipe_make'])->toBe('mod:bakery/workspace-settings {Name}');
 });
 
 test('gap leaves carry count-only evidence and --gaps sorts them by apps × count', function () {
@@ -961,7 +961,7 @@ test('the PDF report leaf prefers the Bakery recipe and carries its rules, with 
     $pdf = (new Lookup(TreeCatalog::shipped(), recipes: true))->recipe('data-actions.document');
     $rules = implode("\n", $pdf['conventions']['rules']);
 
-    expect($pdf)->toMatchArray(['status' => 'ready', 'preferred_make' => 'mod:butter/pdf-reports <Name>', 'preferred_make_source' => 'butter/bakery'])
+    expect($pdf)->toMatchArray(['status' => 'ready', 'preferred_make' => 'mod:bakery/pdf-reports <Name>', 'preferred_make_source' => 'butter/bakery'])
         ->and($rules)->toContain('Render through the Renderer contract; the mPDF implementation stays behind it.')
         ->toContain('Authorize through a generated policy, with its 403 test.')
         ->toContain('nosniff')->toContain('Content-Disposition')
@@ -1011,17 +1011,17 @@ test('a ready leaf may carry only a Bakery recipe_make, and the new recipe leave
     $catalog = TreeCatalog::shipped();
     $lookup = new Lookup($catalog, recipes: true);
 
-    expect($catalog->node('mcp.agent-docs'))->toMatchObject(['status' => 'ready', 'make' => null, 'recipeMake' => 'mod:butter/agent-docs {Name}'])
-        ->and($catalog->node('mail-notifications.intake'))->toMatchObject(['status' => 'ready', 'make' => null, 'recipeMake' => 'mod:butter/email-intake {Name}'])
+    expect($catalog->node('mcp.agent-docs'))->toMatchObject(['status' => 'ready', 'make' => null, 'recipeMake' => 'mod:bakery/agent-docs {Name}'])
+        ->and($catalog->node('mail-notifications.intake'))->toMatchObject(['status' => 'ready', 'make' => null, 'recipeMake' => 'mod:bakery/email-intake {Name}'])
         ->and($catalog->parentOf('mail-notifications.intake')->id)->toBe('mail-notifications');
-    expect($lookup->recipe('mail-notifications.intake'))->toMatchArray(['preferred_make' => 'mod:butter/email-intake <Name>', 'preferred_make_source' => 'butter/bakery'])
+    expect($lookup->recipe('mail-notifications.intake'))->toMatchArray(['preferred_make' => 'mod:bakery/email-intake <Name>', 'preferred_make_source' => 'butter/bakery'])
         ->and(implode("\n", $lookup->recipe('mail-notifications.intake')['conventions']['rules']))->toContain('hash_equals')->toContain('insertOrIgnore')->toContain('ShouldQueue')->toContain('never log');
     expect((new Lookup($catalog))->recipe('mcp.agent-docs'))->toMatchArray(['preferred_make' => null, 'preferred_make_source' => null]);
 
     $directory = mutatedPatterns('settings', function (array $source): array {
         $at = nodeAt($source, 'settings.form');
         unset($source['nodes'][$at]['make']);
-        $source['nodes'][$at]['recipe_make'] = 'mod:butter/settings {Name}';
+        $source['nodes'][$at]['recipe_make'] = 'mod:bakery/settings {Name}';
 
         return $source;
     });

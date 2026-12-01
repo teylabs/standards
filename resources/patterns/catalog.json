@@ -965,7 +965,7 @@
                 "date"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/detail-page {Name}",
+            "recipe_make": "mod:bakery/detail-page {Name}",
             "components": [
                 {
                     "name": "page shell",
@@ -2965,7 +2965,7 @@
                 "invoice"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/pdf-reports {Name}",
+            "recipe_make": "mod:bakery/pdf-reports {Name}",
             "evidence": {
                 "apps": 3,
                 "count": 11,
@@ -3270,7 +3270,7 @@
                 "parity"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/mcp-parity {Name}",
+            "recipe_make": "mod:bakery/mcp-parity {Name}",
             "evidence": {
                 "apps": 1,
                 "count": 4,
@@ -3318,7 +3318,7 @@
                 "manifest"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/agent-docs {Name}",
+            "recipe_make": "mod:bakery/agent-docs {Name}",
             "evidence": {
                 "apps": 7,
                 "count": 10,
@@ -3491,7 +3491,7 @@
                 "preferences form"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/settings-page {Name}",
+            "recipe_make": "mod:bakery/settings-page {Name}",
             "components": [
                 {
                     "name": "settings shell",
@@ -3619,7 +3619,7 @@
                 "tenant settings"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/connection-settings {Name}",
+            "recipe_make": "mod:bakery/connection-settings {Name}",
             "evidence": {
                 "apps": 3,
                 "count": 9,
@@ -3968,7 +3968,7 @@
                 "parse"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/email-intake {Name}",
+            "recipe_make": "mod:bakery/email-intake {Name}",
             "rules": [
                 "Receive through the InboundDriver contract (verify and parse); ResendDriver is the default.",
                 "Verify the provider signature: Svix-style HMAC-SHA256 over id.timestamp.body, keyed with the base64 secret after whsec_, compared with hash_equals against the v1 entries, with a 300-second tolerance. A missing secret or an unsigned or stale request gets 401 invalid_signature.",

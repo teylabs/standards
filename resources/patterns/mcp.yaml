@@ -31,7 +31,7 @@ nodes:
     summary: 'A CapabilityTool whose call() runs the same Action as the UI (destructive in its #[Capability] attribute when the person must confirm), declared in the MCP capability manifest with its parity test.'
     kit: ['Tey\Kit\Features\Mcp\CapabilityTool', 'Tey\Kit\Features\Mcp\Capability']
     make: standards:make capability-tool --flavor=write
-    recipe_make: "mod:butter/mcp-parity {Name}"
+    recipe_make: "mod:bakery/mcp-parity {Name}"
     checks: ['55', 'actions', 'tenant.scoped-exists']
     paths: ['app/Mcp/Tools/**']
     keywords: [mcp, tool, write, update, delete, mutate, parity]
@@ -47,7 +47,7 @@ nodes:
     status: gap
   - id: mcp.agent-docs
     recipe: agent-docs
-    recipe_make: "mod:butter/agent-docs {Name}"
+    recipe_make: "mod:bakery/agent-docs {Name}"
     summary: A public /llms.txt markdown index built from a feature registry in config, validated on boot and guarded in CI against drift. Scaffold it with the Bakery's agent-docs recipe.
     kit: []
     checks: []
