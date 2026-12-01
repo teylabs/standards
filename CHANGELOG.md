@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Advisory Refactoring UI polish rules** (`Checks\UiPolish`), reported by `standards:check` and never failing until an app lists them in `Configuration::$optionalRules`:
+  - `ui.one-primary` (RUI H8): a `Page.vue` with more than one filled `Button` (no `variant`, or `primary`) in the same state. Buttons in a dialog, sheet, menu, form or empty state, and in different branches of a `v-if`/`v-else` chain, count apart.
+  - `ui.row-name-link`: a row action labelled exactly "Open", as a PHP `new Action('Open', …)` / `Action::make('Open')` or a link or button in a table cell or a row component's slot. The record's name is the link instead.
+  - `ui.quiet-links` (RUI T6): an `a`, `Link` or `ModalLink` not styled as a button (no `variant`, `as="button"` or `bg-*`) with `text-primary`.
+  - `ui.server-labels`: a server `Action` descriptor with a literal label: Add/New/Create with an explicit `icon` other than `plus` (the kit adds plus only when no icon is set), or Submit, OK or Save changes (FRM-13).
+  - `ui.module-settings-layout`: module settings pages (`app/Modules/<Module>/resources/js/pages/settings/`) beside a `pages/*/Settings/Layout.vue`, while no frontend script reads both `::` and `settings/`, so the layout callback cannot put `<Module>::settings/…` pages in the settings frame.
+
 ## v0.16.1 - 2026-12-01
 
 ### Fixed

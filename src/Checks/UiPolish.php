@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tey\Standards\Checks;
+
+use Tey\Standards\Configuration;
+use Tey\Standards\Source;
+
+/**
+ * Refactoring UI polish rules that read literal source. All advisory until an app lists them in Configuration::$optionalRules.
+ *
+ * - ui.one-primary (RUI H8): a page component (`Page.vue`) renders at most one filled button: a `Button` with no `variant` or `variant="primary"`.
+ *   Buttons in a dialog, sheet, menu or form are not counted, and buttons in different branches of a v-if / v-else chain are counted apart.
+ * - ui.row-name-link: a row action labelled "Open" (a PHP `new Action('Open', …)` / `Action::make('Open')`, or a Link or Button reading "Open" in a
+ *   table cell or a DataTable/ScrollList slot): the record's name is the link instead.
+ * - ui.quiet-links (RUI T6): a text link (`a`, `Link`, `ModalLink` not styled as a button) carries no `text-primary`; it takes the link, ink or muted tone.
+ * - ui.server-labels: a PHP Action descriptor's literal label: Add/New/Create with an explicit icon other than `plus`, and Submit, OK or Save changes (FRM-13).
+ * - ui.module-settings-layout: module settings pages (`app/Modules/<Module>/resources/js/pages/settings/**`) exist next to a Settings Layout.vue, yet no
+ *   frontend script maps a `<Module>::settings/…` name to it (nothing reads both `::` and `settings/`), so they render outside the settings frame.
+ */
+final class UiPolish
+{
+    public const ONE_PRIMARY = 'ui.one-primary';
+
+    public const ROW_NAME_LINK = 'ui.row-name-link';
+
+    public const QUIET_LINKS = 'ui.quiet-links';
+
+    public const SERVER_LABELS = 'ui.server-labels';
+
+    public const MODULE_SETTINGS_LAYOUT = 'ui.module-settings-layout';
+
+    public const RULES = [self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT];
+
+    private const ASIDE = ['Dialog', 'DialogContent', 'AlertDialog', 'Sheet', 'Modal', 'Drawer', 'DropdownMenu', 'DropdownMenuContent', 'Popover', 'Form', 'form', 'FormCard', 'EmptyState'];
+
+    private const ROWS = '~^(?:DataTable|ScrollList|ScrollListRow|Workbench|RowActions)$~';
+
+    public function __construct(private readonly Configuration $config) {}
+
+    /** @return list<array{target: string, check: string, line?: int}> */
+    public function violations(string $rule): array
+    {
+        $found = match ($rule) {
+            self::ONE_PRIMARY => $this->vue(fn (string $path, VueTemplate $template): array => str_ends_with($path, '/Page.vue') ? $this->onePrimary($path, $template) : []),
+            self::ROW_NAME_LINK => [...$this->vue($this->rowOpen(...)), ...$this->php('~^Open$~', 'row action "Open": make the record\'s name the row link and drop the Open action')],
+            self::QUIET_LINKS => $this->vue($this->quietLinks(...)),
+            self::SERVER_LABELS => $this->serverLabels(),
+            self::MODULE_SETTINGS_LAYOUT => $this->moduleSettings(),
+            default => [],
+        };
+
+        return array_values(array_unique($found, SORT_REGULAR));
+    }
+
+    /** @param callable(string, VueTemplate): list<array> $read */
+    private function vue(callable $read): array
+    {
+        $found = [];
+        foreach ((new FrontendSource($this->config))->appFiles() as $path => $source) {
+            if (str_ends_with($path, '.vue') && ($template = VueTemplate::parse($source)) !== null) {
+                array_push($found, ...$read($path, $template));
+            }
+        }
+
+        return $found;
+    }
+
+    private function onePrimary(string $path, VueTemplate $template): array
+    {
+        $filled = array_values(array_filter($template->descendants(), fn (VueTemplate $node): bool => $node->tag === 'Button'
+            && ! $node->has(':variant') && ! $node->has('v-bind:variant') && in_array($node->attribute('variant') ?? 'primary', ['primary', 'default'], true)
+            && ! $node->alternative() && $node->parent?->closest(self::ASIDE) === null));
+
+        // Counted per conditional branch (the nearest ancestor, not the button itself, in a v-if / v-else chain): alternative states of a page never show together; sibling v-ifs can, so they count together.
+        $branches = [];
+        foreach ($filled as $button) {
+            for ($up = $button->parent; $up !== null && ! self::alternatives($up); $up = $up->parent);
+            $branches[$up === null ? 0 : spl_object_id($up)][] = $button;
+        }
+        foreach ($branches as $buttons) {
+            if (count($buttons) > 1) {
+                return [['target' => $path, 'check' => count($buttons).' filled (primary) buttons on one page: keep one primary, make the rest secondary or ghost', 'line' => $buttons[1]->line]];
+            }
+        }
+
+        return [];
+    }
+
+    /** Whether $node is a branch of a v-if chain: a v-else(-if), or a v-if followed by one. */
+    private static function alternatives(VueTemplate $node): bool
+    {
+        if ($node->alternative()) {
+            return true;
+        }
+        if (preg_match('~(?:^|\\s)v-if(?=[\\s=]|$)~', $node->attributes) !== 1 || $node->parent === null) {
+            return false;
+        }
+        $siblings = $node->parent->elements();
+        $next = $siblings[array_search($node, $siblings, true) + 1] ?? null;
+
+        return $next !== null && $next->alternative();
+    }
+
+    private function rowOpen(string $path, VueTemplate $template): array
+    {
+        $found = [];
+        foreach ($template->descendants() as $node) {
+            if (! in_array($node->tag, ['a', 'Link', 'ModalLink', 'Button', 'button'], true) || trim($node->attribute('label') ?? $node->text()) !== 'Open') {
+                continue;
+            }
+            for ($up = $node->parent; $up !== null; $up = $up->parent) {
+                if ($up->tag === 'td' || preg_match(self::ROWS, $up->tag) === 1) {
+                    $found[] = ['target' => $path, 'check' => 'row action "Open": make the record\'s name the row link and drop the Open action', 'line' => $node->line];
+                    break;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    private function quietLinks(string $path, VueTemplate $template): array
+    {
+        $found = [];
+        foreach ($template->descendants() as $node) {
+            if (! in_array($node->tag, ['a', 'Link', 'ModalLink'], true) || $node->has('variant') || $node->has(':variant') || $node->attribute('as') === 'button') {
+                continue;
+            }
+            if ($node->hasUtility('~^bg-~') || ! $node->hasUtility('~^text-primary$~')) {
+                continue; // a filled control, or not primary-coloured
+            }
+            $found[] = ['target' => $path, 'check' => 'text link in text-primary: use the link, ink (text-foreground) or muted tone', 'line' => $node->line];
+        }
+
+        return $found;
+    }
+
+    /** Literal labels of PHP Action descriptors matching $label. */
+    private function php(string $label, string $check, ?callable $also = null): array
+    {
+        $found = [];
+        foreach ((new Source($this->config))->files($this->config->sourceRoots) as $path => $source) {
+            if (! str_ends_with($path, '.php') || ! str_contains($source, 'Action')) {
+                continue;
+            }
+            preg_match_all('~(?:\bnew\s+\\\\?(?:[\w\\\\]+\\\\)?Action|\bAction::make)\s*\(\s*(?:label\s*:\s*)?([\'"])((?:(?!\1)[^\\\\]|\\\\.)*)\1([^;]*)~', $source, $calls, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($calls as $call) {
+                $text = $call[2][0];
+                if (preg_match($label, $text) === 1 && ($also === null || $also(preg_split('~\bnew\s|\bAction::~', $call[3][0])[0]))) {
+                    $found[] = ['target' => $path, 'check' => str_replace('%s', $text, $check), 'line' => substr_count(substr($source, 0, $call[0][1]), "\n") + 1];
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    private function serverLabels(): array
+    {
+        return [
+            ...$this->php('~^(?:Add|New|Create)\b~', 'action "%s" sets an icon other than plus: drop the icon (the kit adds plus) or set icon: \'plus\'',
+                fn (string $rest): bool => preg_match('~\bicon\s*:\s*[\'"](?!plus[\'"])~', $rest) === 1),
+            ...$this->php('~^(?:Submit|OK|Ok|Save changes)$~', 'action label "%s": say Save on edit and Create <thing> on create (FRM-13)'),
+        ];
+    }
+
+    private function moduleSettings(): array
+    {
+        $base = $this->config->base;
+        $pages = glob($base.'/app/Modules/*/resources/js/pages/settings', GLOB_ONLYDIR) ?: [];
+        $frames = glob($base.'/resources/js/pages/*/Settings/Layout.vue') ?: [];
+        if ($pages === [] || $frames === []) {
+            return [];
+        }
+        foreach ((new FrontendSource($this->config))->files() as $path => $source) {
+            if (preg_match('~\.(?:ts|js|vue)$~', $path) === 1 && ! str_contains($path, '/pages/') && str_contains($source, '::') && str_contains($source, 'settings/')) {
+                return [];
+            }
+        }
+        $modules = array_map(fn (string $dir): string => basename(dirname($dir, 3)), $pages);
+        $entry = is_file($base.'/resources/js/app.ts') ? 'resources/js/app.ts' : 'resources/js/app.js';
+
+        return [['target' => $entry, 'check' => 'module settings pages ('.implode(', ', $modules).'::settings/…) are not mapped to '.substr($frames[0], strlen($base) + 1).': the layout callback only matches folder Layout.vue files, so they render outside the settings frame']];
+    }
+}

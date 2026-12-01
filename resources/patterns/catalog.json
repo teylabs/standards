@@ -1393,7 +1393,12 @@
                 "ui.no-outer-margins",
                 "ui.page-grid",
                 "ui.primitive-pointers",
-                "ui.row-action-label"
+                "ui.row-action-label",
+                "ui.one-primary",
+                "ui.row-name-link",
+                "ui.quiet-links",
+                "ui.server-labels",
+                "ui.module-settings-layout"
             ],
             "paths": [],
             "keywords": [
