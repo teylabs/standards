@@ -70,6 +70,11 @@ final class Conformance
         'ui.no-outer-margins' => '[ui.no-outer-margins] a Page\'s children carry no outer margins, and a flush Page holds one full-bleed child',
         'ui.page-grid' => '[ui.page-grid] page-level columns are a PageGrid, not grid-cols and col-span utilities',
         'ui.primitive-pointers' => '[ui.primitive-pointers] hand-rolled versions of kit layout primitives point to the primitive',
+        'ui.one-primary' => '[ui.one-primary] a page shows at most one filled (primary) button',
+        'ui.row-name-link' => '[ui.row-name-link] a row links its record by name, not through an Open action',
+        'ui.quiet-links' => '[ui.quiet-links] text links take the link, ink or muted tone, not text-primary',
+        'ui.server-labels' => '[ui.server-labels] server Action labels: add actions keep the plus icon; no Submit, OK or Save changes',
+        'ui.module-settings-layout' => '[ui.module-settings-layout] module settings pages render in the settings frame',
         'inertia.pure' => '[inertia.pure] your own UI uses props and visits, not JSON endpoints or fetch/axios/useHttp; allowed surfaces carry a categorised one-line reason',
 
         '14' => '[rule 14] UI does not build host routes',
@@ -149,7 +154,7 @@ final class Conformance
         }
 
         // Advisory until an app opts in: static write detection can miss a write or flag a non-write.
-        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
+        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES, ...Checks\UiPolish::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
             // An allowlisted advisory that stopped firing is stale, as a findings entry is: fail on it, else skip as advisory.
             $stale = $this->quietStale($rule, $this->ratchet->staleAdvisories($rule, $violations));
             expect($stale)->toBe([], implode("\n", $stale));
@@ -227,6 +232,7 @@ final class Conformance
             'inertia.pure' => (new Checks\InertiaPure)->violations($this->config, $this->source),
             'vm.page-size' => (new Checks\ViewModelPageSize)->violations($this->config),
             'ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.row-actions-declared' => (new Checks\Layout($this->config))->violations($rule),
+            'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout' => (new Checks\UiPolish($this->config))->violations($rule),
             default => null,
         };
         if ($frontend !== null) {

@@ -376,7 +376,7 @@ nodes:
       components carry no outer margins, and spacing, columns, action groups and row actions come from the kit's primitives. Advisory until listed in
       Configuration::$optionalRules, then fail-on-new against a baseline (standards:allowlist --baseline) that only shrinks.
     kit: ['@kit/ui Page', '@kit/ui Stack', '@kit/ui BlockStack', '@kit/ui ButtonGroup', '@kit/ui ActionBar', '@kit/ui Toolbar', '@kit/ui DataTable', '@kit/ui SectionHeader']
-    checks: ['ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label']
+    checks: ['ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout']
     paths: []
     keywords: [ui.action-group, ui.row-actions, ui.page-title-dup, ui.no-outer-margins, ui.page-grid, ui.primitive-pointers, ui.row-action-label, row action label, layout rhythm, outer margin, button group, row actions, page grid, flush, stack]
     status: draft
