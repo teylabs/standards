@@ -61,6 +61,7 @@ final class Conformance
         'vm.typed-pages' => '[vm.typed-pages] a page declares its props as its generated ViewModel type',
         'vm.shaped-arrays' => '[vm.shaped-arrays] a ViewModel prop that returns an array declares its shape',
         'vm.nested-reach' => '[vm.nested-reach] a page hands a structured prop whole to its child and reads none of its fields',
+        'nightwatch.schedule-sampling' => '[nightwatch.schedule-sampling] a task scheduled every minute or more often has per-task Nightwatch sampling or ignoring',
         'vue.unbound-input' => '[vue.unbound-input] a kit InputSelect, InlineDropdown, InputRichText or InputCalendarDate is bound with v-model or @update:model-value',
         'vue.bare-handler-argument' => '[vue.bare-handler-argument] a native event bound to a bare handler name passes the Event as its first argument',
         'vm.page-size' => '[vm.page-size] a page stays under '.Checks\ViewModelPageSize::LIMIT.' lines; a larger one splits along its component tree into nested ViewModels',
@@ -154,7 +155,7 @@ final class Conformance
         }
 
         // Advisory until an app opts in: static write detection can miss a write or flag a non-write.
-        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES, ...Checks\UiPolish::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
+        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'nightwatch.schedule-sampling', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES, ...Checks\UiPolish::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
             // An allowlisted advisory that stopped firing is stale, as a findings entry is: fail on it, else skip as advisory.
             $stale = $this->quietStale($rule, $this->ratchet->staleAdvisories($rule, $violations));
             expect($stale)->toBe([], implode("\n", $stale));
@@ -229,6 +230,7 @@ final class Conformance
             'vm.nested-reach' => (new Checks\ViewModelNestedReach)->violations($this->config),
             'vue.bare-handler-argument' => (new Checks\VueBareHandlerArgument)->violations($this->config),
             'vue.unbound-input' => (new Checks\VueUnboundInput)->violations($this->config),
+            'nightwatch.schedule-sampling' => (new Checks\NightwatchScheduleSampling)->violations($this->config),
             'inertia.pure' => (new Checks\InertiaPure)->violations($this->config, $this->source),
             'vm.page-size' => (new Checks\ViewModelPageSize)->violations($this->config),
             'ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.row-actions-declared' => (new Checks\Layout($this->config))->violations($rule),

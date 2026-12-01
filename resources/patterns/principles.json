@@ -6891,8 +6891,8 @@
                 "integrations"
             ],
             "tree_leaf": "integrations.monitoring",
-            "enforced_by": null,
-            "mode": "review"
+            "enforced_by": "nightwatch.schedule-sampling",
+            "mode": "advisory"
         },
         {
             "id": "STD-integrations.billing",

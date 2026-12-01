@@ -4650,10 +4650,12 @@
         "integrations.monitoring": {
             "id": "integrations.monitoring",
             "recipe": "Monitoring install",
-            "summary": "A token-gated Nightwatch install with request sampling at 0.1, off in tests, checked by preflight. Queue dashboards and debug tooling belong here too.",
+            "summary": "A token-gated Nightwatch install with request sampling at 0.1, off in tests, checked by preflight. A task scheduled every minute or more often gets per-task sampling (->tap(Sample::rate(0.01))) or Nightwatch::ignore() for its body; the 1.0 defaults for commands, scheduled tasks and exceptions stay. Queue dashboards and debug tooling belong here too.",
             "kit": [],
             "make": null,
-            "checks": [],
+            "checks": [
+                "nightwatch.schedule-sampling"
+            ],
             "paths": [],
             "keywords": [
                 "monitoring",
