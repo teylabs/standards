@@ -1,0 +1,20 @@
+name: release review
+
+# Library release PRs (head release-* or release/*) get one Copilot review, per the house rule "Review on promotion".
+# The repository's Copilot ruleset matches base branches only, and release PRs target main.
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  copilot:
+    if: (startsWith(github.head_ref, 'release-') || startsWith(github.head_ref, 'release/')) && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-reviewer "@copilot"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
