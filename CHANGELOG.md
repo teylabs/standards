@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.17.0 - 2026-12-01
+
+Advisory UI polish checks
+
 ### Added
 
 - **Advisory Refactoring UI polish rules** (`Checks\UiPolish`), reported by `standards:check` and never failing until an app lists them in `Configuration::$optionalRules`:
