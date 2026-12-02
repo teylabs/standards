@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Breaking for apps: rule 55 requires an MCP tool for every mutating route, and `uiOnly` takes only a named category** (ruling, Dec 2: agents act as the signed-in user, under the user's own abilities and policies, so keeping a write out of MCP is not the developer's choice). `uiOnly` used to accept any free-text reason, so an app could keep most of its writes out of MCP and stay green. It now accepts only `credential`, `public-visitor`, `auth`, `webhook` or `platform` (README, "MCP capability declarations"), with an optional `reason` note; any other value is a finding naming the capability and the allowed list. A known gap is recorded as `{"id", "status": "missing", "routes"}` and is reported as a finding of its own, with the app's count of write capabilities without a tool in its hint. A route with no entry still fails. The shipped capability schema matches. `standards:make` now declares the routes it generates in a `status: "missing"` entry (a webhook unit's in a `"uiOnly": "webhook"` one) instead of a free-text `uiOnly` placeholder, so a scaffold without `--mcp` leaves a recorded rule 55 gap.
+
+### Added
+
+- **Rule 55 checks the operation behind a tool.** A tool capability may name its `operation` (the class both the controller and the tool call, which authorises the principal) and its `ability` (the tool's `ABILITY` or `#[Capability]`, which the kit's `GatedByCapability` hides it by). When present, rule 55 checks statically that the operation has a source file, that the tool and each listed route's controller method reference it, and that the tool declares the ability. Tool capabilities without them are advisory findings, counted in the hint, and never fail yet.
+
+### Migration
+
+- Replace each `uiOnly` reason: with one of the five categories when it truly is one, with the capability's MCP tool, or with `"status": "missing"` (dropping `uiOnly`) for a write that needs a tool not yet built (member-portal routes included, until a member MCP exists). Generated `uiOnly` placeholders (`generated: confirm or map to an MCP tool`) become `"status": "missing"`, or `"uiOnly": "webhook"` for a generated webhook.
+- To keep CI green while the gaps are tracked, baseline them: `php artisan standards:allowlist --baseline --rule=55 --expires=<Y-m-d>`. Each shipped tool makes its entry stale, which fails until removed.
+- Apps that vendor `docs/schemas/mcp-capabilities.schema.json` should take the new copy.
+
 ## v0.20.0 - 2026-12-02
 
 ### Added

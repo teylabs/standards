@@ -74,6 +74,15 @@ function fakeModGenerator(string $base, array &$calls): Closure
 /** A trait an app's tests/Pest.php applies with uses() or pest()->use(): it boots nothing, so it never stands in for the TestCase. */
 trait RecordsStories {}
 
+/**
+ * A report's violations without the rule 55 gaps standards:make records for the writes it generates (`status: "missing"` until the tool ships):
+ * a scaffold leaves exactly those, and every other finding still counts.
+ */
+function withoutGeneratedGaps(array $violations): array
+{
+    return array_values(array_filter($violations, fn (array $violation): bool => ! ($violation['rule'] === '55' && preg_match('/^capability generated\.[a-z0-9.-]+ has no MCP tool \(status: missing\)$/D', $violation['check']) === 1)));
+}
+
 function fixtureApp(): string
 {
     $base = sys_get_temp_dir().'/standards-app-'.bin2hex(random_bytes(6));
@@ -325,14 +334,15 @@ test('every ready leaf\'s make command emits code that passes standards:check in
         $report = CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), $catalog);
 
         expect($files)->not->toBeEmpty()
-            ->and($report['violations'])->toBe([])
-            ->and($report['exit_code'])->toBe(0);
+            ->and(withoutGeneratedGaps($report['violations']))->toBe([])
+            ->and($report['exit_code'])->toBe(withoutGeneratedGaps($report['violations']) === $report['violations'] ? 0 : 1);
 
         // composer.json is only ever an added autoload mapping (Database\\Factories), and JSON holds no stamp; the capability manifest only ever gains
-        // a uiOnly placeholder declaring the routes the unit wrote.
+        // a placeholder declaring the routes the unit wrote: uiOnly webhook for a webhook, else a status missing gap.
         if (in_array('docs/mcp-capabilities.json', $files, true)) {
-            $placeholder = collect(json_decode(file_get_contents($base.'/docs/mcp-capabilities.json'))->capabilities)->firstWhere('uiOnly', Maker::UI_ONLY_REASON);
-            expect($placeholder->id)->toStartWith('generated.'.$make[1].'.')->and($placeholder->routes)->not->toBeEmpty();
+            $placeholder = collect(json_decode(file_get_contents($base.'/docs/mcp-capabilities.json'))->capabilities)->first(fn (object $capability): bool => str_starts_with($capability->id, 'generated.'));
+            expect($placeholder->id)->toStartWith('generated.'.$make[1].'.')->and($placeholder->routes)->not->toBeEmpty()
+                ->and((array) $placeholder)->toHaveKey(...($make[1] === 'webhook' ? ['uiOnly', 'webhook'] : ['status', 'missing']));
         }
         foreach (array_diff($files, ['composer.json', 'docs/mcp-capabilities.json']) as $file) {
             expect(file_get_contents($base.'/'.$file))->toContain('standards-pattern: ');
@@ -346,7 +356,7 @@ test('the fixture app alone passes, and a hand-rolled violation fails the same c
     $base = fixtureApp();
 
     try {
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations']))->toBe([]);
 
         file_put_contents($base.'/resources/js/pages/Broken.vue', "<script setup>\nimport x from 'left-pad';\n</script>\n");
         $report = CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped());
@@ -564,7 +574,7 @@ test('generated tests bind the app TestCase themselves when tests/Pest.php does 
             ? expect($test)->toContain("// standards-pattern: ui-page.index\n\npest()->extend(\\Tests\\TestCase::class);\n")
             : expect($test)->not->toContain('pest()->extend');
         expect(file_get_contents($base.'/resources/js/pages/Widgets/Index/Page.vue'))->not->toContain('SectionHeader');
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations']))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }
@@ -683,7 +693,7 @@ test('make crud emits a whole resource, its flags add to it, and the result pass
         preg_match('/function boot\(\): void\n    \{\n(.*?)\n    \}/s', $provider, $boot);
         expect($register[1] ?? '')->toContain('$this->app->make(Registry::class)->capabilities([InvoicePolicy::CAPABILITY])')->toContain("->routes(base_path('routes/invoices.php'))")
             ->and($boot[1] ?? '')->toContain('Gate::policy(Invoice::class, InvoicePolicy::class);')->not->toContain('Registry');
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations']))->toBe([]);
 
         // The page header carries the actions (ui-page.header-actions): no SectionHeader repeats the title above the table or the record.
         expect(file_get_contents($base.'/resources/js/pages/Invoices/Index/Page.vue'))->toContain('<template #actions>')->toContain('<InertiaAction :action="create as never" />')->not->toContain('SectionHeader')
@@ -736,7 +746,7 @@ test('make crud names a two-word record in kebab case everywhere the kit reads a
         foreach (array_filter($files, fn (string $file): bool => str_starts_with($file, 'tests/')) as $test) {
             expect(file_get_contents($base.'/'.$test))->toContain('pest()->extend(TestCase::class);')->toContain("use Tests\\TestCase;\n");
         }
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations']))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }
@@ -756,7 +766,7 @@ test('make workbench emits a Workbench page with its wiring, reorder guard, insp
             'bootstrap/providers.php', 'docs/mcp-capabilities.json',
         ]);
         $manifest = json_decode(file_get_contents($base.'/docs/mcp-capabilities.json'));
-        expect(end($manifest->capabilities))->toEqual((object) ['id' => 'generated.workbench.deck', 'uiOnly' => 'generated: confirm or map to an MCP tool', 'routes' => ['PUT /decks/workbench/order']]);
+        expect(end($manifest->capabilities))->toEqual((object) ['id' => 'generated.workbench.deck', 'status' => 'missing', 'routes' => ['PUT /decks/workbench/order']]);
         foreach (array_slice($files, 0, -2) as $file) {
             expect(file_get_contents($base.'/'.$file))->toContain('standards-pattern: '.($file === 'app/Actions/ReorderDeckWorkbench.php' ? 'data-actions.action' : 'ui-page.workbench'));
         }
@@ -770,7 +780,7 @@ test('make workbench emits a Workbench page with its wiring, reorder guard, insp
             ->and(file_get_contents($base.'/bootstrap/providers.php'))->toContain("    // standards-pattern: ui-page.workbench\n    \\App\\Providers\\DeckWorkbenchServiceProvider::class,\n];")
             ->and(file_get_contents($base.'/tests/Feature/Decks/DeckWorkbenchTest.php'))->toContain('refuses a stale one that changes nothing')->toContain("assertJsonPath('error', 'stale_write')")
                 ->toContain('lets a viewer open the workbench but not rearrange it')->not->toContain('markTestSkipped')->not->toContain('->skip(')->not->toContain('fixture.php');
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations']))->toBe([]);
 
         expect(fn () => (new Maker($base, TreeCatalog::shipped(), kit: true))->make('workbench', 'Deck', 'page'))->toThrow(InvalidArgumentException::class, 'never overwrites')
             ->and(fn () => (new Maker($base, TreeCatalog::shipped(), kit: false))->make('workbench', 'Slide', 'page'))->toThrow(InvalidArgumentException::class, 'workbench needs tey/kit 0.4.20')
@@ -802,7 +812,7 @@ test('make model emits a domain model with its migration, factory, enums and tes
             ->toContain("\$table->index(['workspace_id', 'status']);")->toContain("\$table->unsignedInteger('lock_version')->default(1);")->toContain('$table->softDeletes();');
         expect(file_get_contents($base.'/tests/Feature/Invoices/InvoiceModelTest.php'))->toContain('keeps invoices inside their workspace')->toContain('refuses a stale write to invoices')
             ->toContain('lets the database refuse a status outside InvoiceStatus')->toContain('lets the database refuse a kind outside InvoiceKind')->not->toContain('->skip(')->not->toContain('markTestSkipped');
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations']))->toBe([]);
 
         // Without --tenant there is no workspace, no kit concern and no policy; the plain test proves the factory and the enum constraint.
         $plain = (new Maker($base, TreeCatalog::shipped()))->make('model', 'Tag', 'domain', null, ['enum=state:TagState']);
@@ -970,7 +980,7 @@ test('the PDF report leaf prefers the Bakery recipe and carries its rules, with 
         ->toContain('Not covered yet: sending or attaching the PDF');
 });
 
-test('make declares the routes it writes in the capability manifest: an existing crud --mcp capability, else a uiOnly placeholder, merged idempotently', function () {
+test('make declares the routes it writes in the capability manifest: an existing crud --mcp capability, else a status missing placeholder, merged idempotently', function () {
     $base = fixtureApp();
 
     try {
@@ -995,7 +1005,7 @@ test('make declares the routes it writes in the capability manifest: an existing
         (new Maker($base, TreeCatalog::shipped()))->make('settings-section', 'Alerts', 'form');
         (new Maker($base, TreeCatalog::shipped()))->make('settings-section', 'Billing', 'form');
         $capabilities = collect(json_decode(file_get_contents($path))->capabilities)->keyBy('id');
-        expect($capabilities['generated.settings-section.alerts'])->toEqual((object) ['id' => 'generated.settings-section.alerts', 'uiOnly' => Maker::UI_ONLY_REASON, 'routes' => ['settings.alerts.update']])
+        expect($capabilities['generated.settings-section.alerts'])->toEqual((object) ['id' => 'generated.settings-section.alerts', 'status' => 'missing', 'routes' => ['settings.alerts.update']])
             ->and($capabilities['generated.settings-section.billing']->routes)->toBe(['settings.billing.update'])
             ->and($capabilities['invoices.write']->routes)->toHaveCount(4);
 
@@ -1064,7 +1074,7 @@ test('make page declares what the page is: --public adds #[PublicRoute] with its
         $plain = file_get_contents($base.'/'.collect($maker()->make('page', 'Plain', 'form'))->first(fn (string $file): bool => str_ends_with($file, 'PlainController.php')));
         expect($plain)->not->toContain('PublicRoute', 'AuthorizedBy', '{{')
             ->and(fn () => $maker()->make('page', 'Blank', 'index', null, ['public=  ']))->toThrow(InvalidArgumentException::class, '--public needs the reason');
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-27'), TreeCatalog::shipped())['violations']))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }

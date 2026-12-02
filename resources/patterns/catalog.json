@@ -3283,7 +3283,14 @@
                 "prs": 4,
                 "past_apps": 1,
                 "past_count": 23
-            }
+            },
+            "rules": [
+                "Agents act as the signed-in user, under the user's own abilities and policies: every mutating route needs an MCP tool, and keeping one UI only is not the developer's call.",
+                "Rule 55: a route stays UI only just with `uiOnly` set to a category: credential (entering a secret), public-visitor (a page for people who are not signed-in users), auth (the account's own sign-in, sessions, passkeys and second factors), webhook (an inbound provider callback) or platform (an operator route outside any workspace). Any other value fails. Member-portal routes are not an exception.",
+                "A tool returning a signed upload URL, or a hosted link such as Stripe Checkout or Connect onboarding, covers its route.",
+                "A write with no tool yet is recorded as `status: missing` with its routes. Each one is a rule 55 finding; baseline them with `standards:allowlist --baseline --rule=55` to adopt the rule, and add the tool to clear one.",
+                "One operation class per action, called by both the controller and the tool, authorises the principal itself (Access::authorize, Gate::forUser). The tool declares its ABILITY or #[Capability], and the kit's GatedByCapability hides it from users without it. Name both as `operation` and `ability` on the capability."
+            ]
         },
         "mcp.queued": {
             "id": "mcp.queued",
@@ -3982,7 +3989,7 @@
                 "Queued processing: the webhook only stores the envelope (sender and subject, truncated) and dispatches a ShouldQueue job; extraction runs in the job behind the Extractor contract (Simple or Ai).",
                 "Nothing becomes a record without review: extraction produces a Draft a person accepts or discards (AcceptDraft, DiscardDraft), authorized through a generated policy.",
                 "No PII in logs: never log the email's text; store attachment metadata as JSON.",
-                "Rule 55: the webhook is a provider callback, not a user operation; declare it uiOnly or exclude it."
+                "Rule 55: the webhook is a provider callback, not a user operation; declare it uiOnly with the webhook category or exclude it."
             ]
         },
         "mail-notifications.byo": {
