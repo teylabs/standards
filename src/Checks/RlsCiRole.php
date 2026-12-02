@@ -16,7 +16,7 @@ use Throwable;
  */
 final class RlsCiRole
 {
-    private const HINT = 'run tests as a non-superuser, NOBYPASSRLS app role that matches production (php artisan kit:rls:role <role> --database=pgsql_admin, then DB_RUNTIME_USERNAME=<role>)';
+    private const HINT = 'tests should serve requests as a non-superuser, NOBYPASSRLS app role that matches production. This usually needs the test harness reworked, not only CI: migrate and wipe each worker database as the owner (pgsql_admin), grant the runtime role on each worker database before migrating, and keep DB_RUNTIME_* pointing at that role instead of the test login (starter#221)';
 
     /** @return list<array{target: string, check: string}> */
     public function violations(Configuration $config): array

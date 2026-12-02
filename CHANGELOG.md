@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.19.1 - 2026-12-02
+
+### Changed
+
+- **`rls.ci-role`'s hint no longer suggests a CI-only fix.** In apps that share the starter's test harness, the harness must migrate and wipe each worker database as the owner, grant the runtime role per worker database, and keep `DB_RUNTIME_*` on it (starter#221).
+
 ## v0.19.0 - 2026-12-02
 
 ### Added
