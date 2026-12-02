@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.20.0 - 2026-12-02
+
+### Added
+
+- **`styling.pure-tailwind` can be scoped by folder** (ops port, Dec 2). New `Configuration::$styleExemptRoots` lists project-relative folders (globs allowed) whose templates may use inline styles. It defaults to the `pdf`, `pdfs`, `mail`, `mails`, `email` and `emails` folders under `resources/views`, because mPDF and email renderers need inline styles. Apps can add their own, such as `resources/views/filament`, instead of allowlisting file by file. The rule stays enforced; only the scanned folders change, so an allowlist entry for a file in those folders now reads as stale and fails the gate: delete those entries when you upgrade.
+
 ## v0.19.1 - 2026-12-02
 
 ### Changed

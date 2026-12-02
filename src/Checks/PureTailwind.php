@@ -23,7 +23,7 @@ use Tey\Standards\Source;
  *   `@layer` an element (base) rule passes and a class rule fails. `@media`, `@supports` and `@container` are read through.
  *
  * Not scanned: files tey/kit owns (KitOwnership), Filament theme CSS (under a `css/filament/` folder, or importing Filament's vendor theme),
- * published package views under `resources/views/vendor/`. A file that cannot be read or parsed is a finding, never a pass.
+ * published package views under `resources/views/vendor/`, and `Configuration::$styleExemptRoots` (PDF and mail views by default). A file that cannot be read or parsed is a finding, never a pass.
  */
 final class PureTailwind
 {
@@ -88,7 +88,7 @@ final class PureTailwind
                 foreach (glob($config->base.'/'.$root, GLOB_ONLYDIR) ?: [] as $directory) {
                     foreach ((new Finder)->files()->in($directory)->name($pattern)->exclude(['vendor', 'node_modules'])->ignoreDotFiles(false) as $file) {
                         $path = str_replace('\\', '/', substr($file->getPathname(), strlen($config->base) + 1));
-                        if (str_starts_with($path, Source::GENERATED) || str_starts_with($path, 'resources/views/vendor/') || isset($files[$path])) {
+                        if (str_starts_with($path, Source::GENERATED) || str_starts_with($path, 'resources/views/vendor/') || self::exempt($config, $path) || isset($files[$path])) {
                             continue;
                         }
                         $contents = is_readable($file->getPathname()) ? @file_get_contents($file->getPathname()) : false;
@@ -102,6 +102,17 @@ final class PureTailwind
         ksort($files);
 
         return $files;
+    }
+
+    private static function exempt(Configuration $config, string $path): bool
+    {
+        foreach ($config->styleExemptRoots as $root) {
+            if (fnmatch(rtrim($root, '/').'/*', $path)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function isFilamentTheme(string $path, string $source): bool

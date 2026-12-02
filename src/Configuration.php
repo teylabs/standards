@@ -55,6 +55,7 @@ final readonly class Configuration
      * @param  array<string, list<string>>  $boostSkills  Composer or npm package => required skills
      * @param  list<string>  $boostSkillRoots
      * @param  list<string>  $ciDefaultBranches
+     * @param  list<string>  $styleExemptRoots  for rule `styling.pure-tailwind`: project-relative folders (globs allowed) whose templates may use inline styles, such as mPDF and email views, which renderers without Tailwind need. Default `pdf`, `pdfs`, `mail`, `mails`, `email` and `emails` under `resources/views`; add e.g. `resources/views/filament` for custom Filament panel views
      * @param  array<string, string>  $firstPartyExceptions  for rule `packages.first-party`: composer package => the id of an approved exception in Checks\FirstParty::EXCEPTIONS (`['stripe/stripe-php' => 'stripe-connect']`). An unknown id, an id that doesn't cover the package, or a package the rule doesn't flag is a finding
      */
     public function __construct(
@@ -138,5 +139,6 @@ final readonly class Configuration
         public array $guestSafeMiddleware = [],
         public array $declaredLibraries = [],
         public array $firstPartyExceptions = [],
+        public array $styleExemptRoots = ['resources/views/pdf', 'resources/views/pdfs', 'resources/views/mail', 'resources/views/mails', 'resources/views/email', 'resources/views/emails'],
     ) {}
 }

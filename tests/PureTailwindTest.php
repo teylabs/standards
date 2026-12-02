@@ -197,6 +197,17 @@ test('[styling.pure-tailwind] Filament theme CSS passes', function () {
         ->and(PureTailwind::isFilamentTheme('resources/css/app.css', ".x { color: red; }"))->toBeFalse();
 });
 
+test('[styling.pure-tailwind] styleExemptRoots skips PDF and mail views by default, and an app can set its own folders (globs allowed)', function () {
+    $finding = fn (string $target): array => ['target' => $target, 'check' => 'inline style attribute', 'line' => 2];
+    expect(tailwindFindings('exempt-roots'))->toBe([
+        $finding('resources/views/filament/widget.blade.php'),
+        $finding('resources/views/pages/home.blade.php'),
+    ]);
+
+    $config = new Configuration(...[...get_object_vars(tailwindConfiguration('exempt-roots')), 'styleExemptRoots' => ['resources/views/filament/', 'resources/views/p*']]);
+    expect(array_map(fn (array $f): string => $f['target'], (new PureTailwind)->violations($config)))->toBe(['resources/views/mail/welcome.blade.php']);
+});
+
 test('[styling.pure-tailwind] fails closed: a file it cannot parse is a finding, not a pass', function () {
     expect(array_map(fn (array $finding): array => [$finding['target'], $finding['check']], tailwindFindings('unparsable')))->toBe([
         ['resources/css/app.css', 'could not parse the file'],
