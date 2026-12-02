@@ -74,7 +74,10 @@ final class RlsCiRole
                 return true;
             }
         }
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(is_dir($base.'/database') ? $base.'/database' : sys_get_temp_dir().'/.none', \FilesystemIterator::SKIP_DOTS)) as $f) {
+        if (! is_dir($base.'/database')) {
+            return false;
+        }
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base.'/database', \FilesystemIterator::SKIP_DOTS)) as $f) {
             if ($f->getExtension() === 'php' && preg_match('/ROW LEVEL SECURITY|CREATE POLICY/i', (string) file_get_contents($f->getPathname()))) {
                 return true;
             }
