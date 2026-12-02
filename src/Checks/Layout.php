@@ -134,7 +134,8 @@ final class Layout
     }
 
     /**
-     * In (or under) an action container, a *Toolbar, the kit's ActionGroup (either direction, any class), or a Page or SectionHeader #actions slot.
+     * In (or under) an action container, a *Toolbar, the kit's ActionGroup (either direction, any class), a native element with role="group" and an
+     * accessible name (aria-label or aria-labelledby), or a Page or SectionHeader #actions slot.
      *
      * @param  list<string>  $actionGroups  the tags the file binds to the kit's ActionGroup
      */
@@ -146,6 +147,21 @@ final class Layout
                 return true;
             }
             if ($node->tag !== 'template' && (in_array($node->tag, [...self::ACTION_CONTAINERS, ...$actionGroups], true) || str_ends_with($node->tag, 'Toolbar'))) {
+                return true;
+            }
+            if ($node->native() && $node->attribute('role') === 'group' && self::named($node)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** An element with an accessible name: a non-empty aria-label or aria-labelledby, static or bound. */
+    private static function named(VueTemplate $node): bool
+    {
+        foreach (['aria-label', 'aria-labelledby'] as $name) {
+            if (trim((string) $node->attribute($name)) !== '' || trim((string) $node->bound($name)) !== '') {
                 return true;
             }
         }

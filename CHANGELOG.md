@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- `ui.action-group` accepts a native element with `role="group"` and an accessible name (`aria-label` or `aria-labelledby`, static or bound) as an action group, so an app-owned card that may not import the kit, such as Bakery's item card, can group its favourite and add buttons in plain markup. An unnamed `role="group"` is still flagged.
+
 ## v0.18.0 - 2026-12-01
 
 ### Added

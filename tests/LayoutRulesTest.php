@@ -85,6 +85,21 @@ test('ui.action-group passes grouped controls and a Toolbar and lone or separate
         VUE]))->toBe([]);
 });
 
+test('ui.action-group passes a named role="group" and flags one without a name', function () {
+    expect(layoutFindings(Layout::ACTION_GROUP, ['pages/Posts.vue' => <<<'VUE'
+        <div role="group" aria-label="Actions for Tea"><button>Save</button><Button>Add</Button></div>
+        <div role="group" :aria-label="`Actions for ${item.name}`"><button>Save</button><Button>Add</Button></div>
+        <div role="group" aria-labelledby="h"><button>Save</button><Button>Add</Button></div>
+        <div role="group"><button>Save</button><Button>Add</Button></div>
+        <div role="toolbar" aria-label="x"><button>Save</button><Button>Add</Button></div>
+        <Card role="group" aria-label="x"><button>Save</button><Button>Add</Button></Card>
+        VUE]))->toBe([
+        'resources/js/pages/Posts.vue:5 adjacent action controls in <div> are not grouped: put them in a ButtonGroup, or render descriptors through ActionBar',
+        'resources/js/pages/Posts.vue:6 adjacent action controls in <div> are not grouped: put them in a ButtonGroup, or render descriptors through ActionBar',
+        'resources/js/pages/Posts.vue:7 adjacent action controls in <Card> are not grouped: put them in a ButtonGroup, or render descriptors through ActionBar',
+    ]);
+});
+
 test('ui.action-group passes the kit ActionGroup in a column, stacked full-width as on an auth card, and in a row', function () {
     expect(layoutFindings(Layout::ACTION_GROUP, [
         'pages/Auth/TwoFactor.vue' => <<<'VUE'
