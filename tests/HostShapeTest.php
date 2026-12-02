@@ -125,7 +125,7 @@ test('the reported host with workspaces and access adopted: the workbench goes i
             ->and(file_get_contents($base.'/bootstrap/providers.php'))->toContain('\\App\\Modules\\Slides\\Providers\\SlideWorkbenchServiceProvider::class')
             ->and(file_get_contents($base.'/tests/Feature/Modules/Slides/SlideWorkbenchTest.php'))->toContain("assertJsonPath('component', 'Slides::Workbench/Page')");
         expectWellPlaced($base, $host, $files);
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations']))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }
@@ -159,7 +159,7 @@ test('every recipe on the modular host with kit core alone goes in the module, c
             ->and(fn () => $make('model', 'Deck', 'domain', ['tenant']))->toThrow(InvalidArgumentException::class, 'php artisan kit:add workspaces')
             // A module's settings section is a workspace's: it runs inside the workspace behind a policy.
             ->and(fn () => $make('settings-section', 'BillingSettings', 'form'))->toThrow(InvalidArgumentException::class, 'php artisan kit:add workspaces access');
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations']))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }
@@ -183,7 +183,7 @@ test('the workspace and MCP recipes on the modular host with the kit features ad
             ->and(implode("\n", $files))->not->toContain('ToolTool');
         expect(array_filter($files, fn (string $file): bool => str_starts_with($file, 'app/') && ! preg_match('#^app/(Modules/Slides|UI/Slides)/#', $file)))->toBe([]);
         expectWellPlaced($base, $host, array_values(array_unique($files)));
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations']))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }
@@ -228,7 +228,7 @@ test('crud records in a module share one module capability, declared once in one
             ->and(file_get_contents($base.'/app/Modules/Billing/Policies/PassPolicy.php'))->toContain("public const CAPABILITY = 'passes';")->toContain("'passes.create'")
             ->and(file_get_contents($base.'/'.$provider))->toBe($contents);
         expect(fn () => $make('Coupon', ['capability=Coupons_X']))->toThrow(InvalidArgumentException::class, 'must be kebab case');
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations']))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }
@@ -304,7 +304,7 @@ test('a module owns its URL prefix: records nest under it, the main record sits 
         $make('crud', 'Pass', 'resource', ['capability=passes']);
         expect($read('app/Modules/Bookings/Providers/PassServiceProvider.php'))->toContain("->navigation('passes.read', 'Passes', 'bookings/passes', active: 'bookings/passes');")
             ->and($read('app/Modules/Bookings/routes/passes.php'))->toContain("->prefix('bookings/passes')");
-        expect(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations'])->toBe([]);
+        expect(withoutGeneratedGaps(CheckReport::build($base, 'tests/Arch/configuration.php', null, 'full', new DateTimeImmutable('2026-10-28'), TreeCatalog::shipped())['violations']))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }

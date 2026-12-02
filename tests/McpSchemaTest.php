@@ -65,20 +65,35 @@ const MCP_FULL_CAPABILITY = [
     'routes' => ['notes.store'],
 ];
 
-test('the shipped capability schema accepts a minimal uiOnly entry, as rule 55 does', function () {
-    expect(mcpManifestValid([MCP_FULL_CAPABILITY, ['id' => 'generated.settings.members', 'uiOnly' => 'generated: confirm or map to an MCP tool', 'routes' => ['POST /settings/members']]]))->toBeTrue();
-});
+test('the shipped capability schema accepts a uiOnly entry in each allowed category and a status missing gap, as rule 55 does', function (array $capability) {
+    expect(mcpManifestValid([MCP_FULL_CAPABILITY, $capability]))->toBeTrue();
+})->with([
+    'credential' => [['id' => 'keys.store', 'uiOnly' => 'credential', 'reason' => 'Pasting an API key', 'routes' => ['keys.store']]],
+    'public-visitor' => [['id' => 'booking.store', 'uiOnly' => 'public-visitor', 'routes' => ['booking.store']]],
+    'auth' => [['id' => 'passkeys.destroy', 'uiOnly' => 'auth', 'routes' => ['passkeys.destroy']]],
+    'webhook' => [['id' => 'hooks.provider', 'uiOnly' => 'webhook', 'routes' => ['POST /hooks/provider']]],
+    'platform' => [['id' => 'admin.workspaces', 'uiOnly' => 'platform', 'routes' => ['admin.workspaces.store']]],
+    'a tool capability naming its operation and ability' => [[...MCP_FULL_CAPABILITY, 'id' => 'notes.save', 'operation' => 'App\\Operations\\SaveNote', 'ability' => 'notes.update']],
+    'status missing' => [['id' => 'generated.settings.members', 'status' => 'missing', 'routes' => ['POST /settings/members']]],
+]);
 
-test('the shipped capability schema still rejects an incomplete capability and a uiOnly entry without its reason or routes', function (array $capability) {
+test('the shipped capability schema still rejects an incomplete capability and a uiOnly entry without an allowed category or routes', function (array $capability) {
     expect(mcpManifestValid([MCP_FULL_CAPABILITY]))->toBeTrue('the full control passes')
         ->and(mcpManifestValid([MCP_FULL_CAPABILITY, $capability]))->toBeFalse();
 })->with([
     'full capability without ui' => [array_diff_key(MCP_FULL_CAPABILITY, ['ui' => true])],
     'full capability without variants' => [array_diff_key(MCP_FULL_CAPABILITY, ['variants' => true])],
+    'uiOnly with a free-text reason' => [['id' => 'members.invite', 'uiOnly' => 'Admin-only screen.', 'routes' => ['members.invite']]],
+    'an operation that is not a class name' => [[...MCP_FULL_CAPABILITY, 'id' => 'notes.save', 'operation' => 'save note']],
+    'uiOnly with an unknown category' => [['id' => 'members.invite', 'uiOnly' => 'early-access', 'routes' => ['members.invite']]],
+    'uiOnly with a blank note' => [['id' => 'members.invite', 'uiOnly' => 'auth', 'reason' => ' ', 'routes' => ['members.invite']]],
+    'uiOnly with status missing' => [['id' => 'members.invite', 'uiOnly' => 'auth', 'status' => 'missing', 'routes' => ['members.invite']]],
+    'status other than missing' => [['id' => 'members.invite', 'status' => 'later', 'routes' => ['members.invite']]],
+    'status missing without routes' => [['id' => 'members.invite', 'status' => 'missing']],
     'uiOnly with an empty reason' => [['id' => 'members.invite', 'uiOnly' => '', 'routes' => ['members.invite']]],
     'uiOnly with a blank reason' => [['id' => 'members.invite', 'uiOnly' => '   ', 'routes' => ['members.invite']]],
     'uiOnly reason that is not a string' => [['id' => 'members.invite', 'uiOnly' => true, 'routes' => ['members.invite']]],
-    'uiOnly without routes' => [['id' => 'members.invite', 'uiOnly' => 'Admin-only screen.']],
-    'uiOnly with no routes' => [['id' => 'members.invite', 'uiOnly' => 'Admin-only screen.', 'routes' => []]],
-    'uiOnly without an id' => [['uiOnly' => 'Admin-only screen.', 'routes' => ['members.invite']]],
+    'uiOnly without routes' => [['id' => 'members.invite', 'uiOnly' => 'auth']],
+    'uiOnly with no routes' => [['id' => 'members.invite', 'uiOnly' => 'auth', 'routes' => []]],
+    'uiOnly without an id' => [['uiOnly' => 'auth', 'routes' => ['members.invite']]],
 ]);

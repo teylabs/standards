@@ -83,7 +83,7 @@ nodes:
       - "Queued processing: the webhook only stores the envelope (sender and subject, truncated) and dispatches a ShouldQueue job; extraction runs in the job behind the Extractor contract (Simple or Ai)."
       - "Nothing becomes a record without review: extraction produces a Draft a person accepts or discards (AcceptDraft, DiscardDraft), authorized through a generated policy."
       - "No PII in logs: never log the email's text; store attachment metadata as JSON."
-      - "Rule 55: the webhook is a provider callback, not a user operation; declare it uiOnly or exclude it."
+      - "Rule 55: the webhook is a provider callback, not a user operation; declare it uiOnly with the webhook category or exclude it."
   - id: mail-notifications.byo
     recipe: Build your own
     summary: "No recipe fits this answer yet. Proceed with the general conventions, stamp new files `standards-pattern: gap`, and the demand is recorded."

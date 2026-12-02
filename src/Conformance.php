@@ -183,6 +183,16 @@ final class Conformance
             return;
         }
 
+        // Rule 55 counts tool capabilities without an operation or ability as advisory while apps adopt the pattern: only its failing findings ratchet,
+        // and a baselined advisory still counts as firing.
+        if ($rule === '55') {
+            $quiet = array_map(fn (array $violation): string => 'violation: '.$violation['target'].' | '.$violation['check'], $advisory);
+            $failures = array_values(array_diff($this->ratchet->failures($rule, $violations), $quiet));
+            expect($failures)->toBe([], implode("\n", $failures));
+
+            return;
+        }
+
         if ($advisory !== []) {
             Assert::markTestSkipped(implode("\n", array_map(fn (array $violation): string => $violation['check'].'. '.($violation['hint'] ?? ''), $advisory)));
         }
