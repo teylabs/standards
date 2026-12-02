@@ -69,7 +69,7 @@ nodes:
     recipe: Workspace membership
     summary: Workspace membership.
     kit: []
-    checks: []
+    checks: ['rls.runtime-grants']
     paths: []
     keywords: [workspace, member, invite, tenant]
     status: gap
