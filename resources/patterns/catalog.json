@@ -1025,6 +1025,7 @@
                 "actions",
                 "descriptors",
                 "tenant.scoped-exists",
+                "rls.ci-role",
                 "ui.page-purpose",
                 "ui.page-view-model"
             ],

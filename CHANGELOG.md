@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.19.0 - 2026-12-02
+
+### Added
+
+- **Advisory rule `rls.ci-role`** ([L] Bluecone, Dec 2): in an app with row-level security, flags CI jobs and test bootstraps that connect as the postgres service's superuser or a BYPASSRLS role, which skips every policy. Reported by `standards:check`; never fails until an app opts in.
+
 ## v0.18.1 - 2026-12-02
 
 ### Changed
