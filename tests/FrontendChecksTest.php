@@ -824,3 +824,25 @@ test('nightwatch.schedule-sampling flags every-minute tasks without per-task sam
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }
 });
+
+test('rls.ci-role flags CI and tests that connect as the postgres superuser, only in RLS apps', function () {
+    $base = sys_get_temp_dir().'/standards-rlsci-'.bin2hex(random_bytes(4));
+    mkdir($base.'/.github/workflows', 0777, true);
+    mkdir($base.'/tests', 0777, true);
+    mkdir($base.'/config', 0777, true);
+    $job = fn (string $user, string $extra = '') => "  {$user}:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:17\n        env:\n          POSTGRES_USER: app\n    env:\n      DB_USERNAME: app\n{$extra}    steps:\n      - run: vendor/bin/pest\n";
+    file_put_contents($base.'/.github/workflows/ci.yml', "on: push\njobs:\n".$job('superuser').$job('runtime', "      DB_RUNTIME_USERNAME: app_runtime\n"));
+    file_put_contents($base.'/tests/environment.php', "<?php\nforeach (['DB_RUNTIME_USERNAME' => (string) getenv('DB_USERNAME')] as \$k => \$v) {}\n");
+    $run = fn (): array => array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('rls.ci-role'), 'check');
+    try {
+        expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('rls.ci-role');
+        expect($run())->toBe([]);
+        file_put_contents($base.'/config/kit.php', "<?php\nreturn ['tenancy' => ['rls' => ['enabled' => filter_var(env('KIT_RLS', false))]]];\n");
+        expect($run())->toBe([]);
+        file_put_contents($base.'/.env.example', "KIT_RLS=true\n");
+        $checks = $run();
+        expect($checks)->toHaveCount(2)->and($checks[0])->toContain('job superuser')->and($checks[1])->toContain('DB_RUNTIME_USERNAME to DB_USERNAME');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
