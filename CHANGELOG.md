@@ -14,15 +14,13 @@
 
 ## v0.21.1 - 2026-12-03
 
-### Fixed
-
-- **`perf.defaults` follows `Schema::rename`** ([L] InvoiceButter). A foreign key created on a table a later migration renames (the kit's `kit_tags` → `tags`, `kit_taggables` → `taggables`, `kit_flag_dismissals` → `flag_dismissals`) now counts an index declared on either name, and an unindexed one is reported under the new name.
-
-## Unreleased
-
 ### Added
 
 - **Advisory rule `rls.runtime-grants`** ([L] HubCommons, Dec 2: a runtime role was never granted 18 tables created after it was set up). An app whose `config/database.php` serves as a separate runtime role needs tey/kit 0.75.0 or later (which grants after every migrate), or a migration that grants all tables and sequences and sets `ALTER DEFAULT PRIVILEGES` for both. Static.
+
+### Fixed
+
+- **`perf.defaults` follows `Schema::rename`** ([L] InvoiceButter). A foreign key created on a table a later migration renames (the kit's `kit_tags` → `tags`, `kit_taggables` → `taggables`, `kit_flag_dismissals` → `flag_dismissals`) now counts an index declared on either name, and an unindexed one is reported under the new name.
 
 ## v0.21.0 - 2026-12-02
 
