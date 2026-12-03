@@ -301,7 +301,22 @@ final readonly class StarterCheck implements Check
         $indexed = $keys = $renames = [];
         foreach ($this->files('database/migrations') as $file) {
             // Schema::rename('kit_tags', 'tags'): keys and indexes on either name belong to the renamed table.
-            preg_match_all('/Schema::rename\(\s*[\'"](\w+)[\'"]\s*,\s*[\'"](\w+)[\'"]/', (string) file_get_contents($file), $moves, PREG_SET_ORDER);
+            $source = (string) file_get_contents($file);
+            preg_match_all('/Schema::rename\(\s*[\'"](\w+)[\'"]\s*,\s*[\'"](\w+)[\'"]/', $source, $moves, PREG_SET_ORDER);
+            // A rename in a loop over a literal map (the kit's tags migration: `foreach (self::RENAMES as $from => $to)` with
+            // `Schema::rename($from, $to)`): the map's 'old' => 'new' pairs are renames. Other maps in the file are not.
+            preg_match_all('/foreach\s*\(\s*(?:self::(\w+)|(\[[^\]]*\]))\s+as\s+\$(\w+)\s*=>\s*\$(\w+)\s*\)/', $source, $loops, PREG_SET_ORDER);
+            foreach ($loops as $loop) {
+                if (preg_match('/Schema::rename\(\s*\$'.$loop[3].'\s*,\s*\$'.$loop[4].'\s*\)/', $source) !== 1) {
+                    continue;
+                }
+                $map = $loop[2] ?? '';
+                if ($loop[1] !== '' && preg_match('/const\s+'.$loop[1].'\s*=\s*(\[[^\]]*\])/', $source, $const)) {
+                    $map = $const[1];
+                }
+                preg_match_all('/[\'"](\w+)[\'"]\s*=>\s*[\'"](\w+)[\'"]/', $map, $pairs, PREG_SET_ORDER);
+                $moves = [...$moves, ...$pairs];
+            }
             foreach ($moves as [, $from, $to]) {
                 $renames[$from] = $to;
             }

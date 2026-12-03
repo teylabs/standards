@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.21.2 - 2026-12-03
+
+### Fixed
+
+- **`perf.defaults` reads renames done in a loop** ([L] InvoiceButter). The kit's `unprefix_and_protect_tags_tables` migration renames from a `RENAMES` map with `Schema::rename($from, $to)`; a `foreach` over a literal map (a class constant or an inline array) whose body calls `Schema::rename($from, $to)` with the loop's key and value now counts that map's `'old' => 'new'` pairs as renames; other maps in the file are not. v0.21.1 only read literal `Schema::rename('a', 'b')` calls.
+
 ## v0.21.1 - 2026-12-03
 
 ### Fixed
