@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.21.1 - 2026-12-03
+
+### Fixed
+
+- **`perf.defaults` follows `Schema::rename`** ([L] InvoiceButter). A foreign key created on a table a later migration renames (the kit's `kit_tags` → `tags`, `kit_taggables` → `taggables`, `kit_flag_dismissals` → `flag_dismissals`) now counts an index declared on either name, and an unindexed one is reported under the new name.
+
 ## Unreleased
 
 ### Added

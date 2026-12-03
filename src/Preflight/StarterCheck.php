@@ -298,8 +298,13 @@ final readonly class StarterCheck implements Check
     private function unindexedForeignKeys(): array
     {
         // The whole schema: an index declared in a later migration (Schema::table) still covers a column from an earlier one.
-        $indexed = $keys = [];
+        $indexed = $keys = $renames = [];
         foreach ($this->files('database/migrations') as $file) {
+            // Schema::rename('kit_tags', 'tags'): keys and indexes on either name belong to the renamed table.
+            preg_match_all('/Schema::rename\(\s*[\'"](\w+)[\'"]\s*,\s*[\'"](\w+)[\'"]/', (string) file_get_contents($file), $moves, PREG_SET_ORDER);
+            foreach ($moves as [, $from, $to]) {
+                $renames[$from] = $to;
+            }
             preg_match_all('/Schema::(?:create|table)\(\s*[\'"](\w+)[\'"]([\s\S]*?)\n\s*\}\);/', (string) file_get_contents($file), $tables, PREG_SET_ORDER);
             foreach ($tables as [, $table, $body]) {
                 // An index, unique or primary key whose leading column is this one, as a list or on the column itself.
@@ -319,7 +324,25 @@ final readonly class StarterCheck implements Check
             }
         }
 
-        return array_values(array_map(fn (array $k): string => $k[0].'.'.$k[1], array_filter($keys, fn (array $k): bool => ! isset($indexed[$k[0]][$k[1]]))));
+        $final = function (string $table) use ($renames): string {
+            for ($seen = []; isset($renames[$table]) && ! isset($seen[$table]); $table = $renames[$table]) {
+                $seen[$table] = true;
+            }
+
+            return $table;
+        };
+        $covered = [];
+        foreach ($indexed as $table => $columns) {
+            $covered[$final($table)] = [...$covered[$final($table)] ?? [], ...$columns];
+        }
+        $unindexed = [];
+        foreach ($keys as [$table, $column]) {
+            if (! isset($covered[$final($table)][$column])) {
+                $unindexed[$final($table).'.'.$column] = true;
+            }
+        }
+
+        return array_keys($unindexed);
     }
 
     /** @param list<string> $heavy */
