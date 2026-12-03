@@ -29,6 +29,7 @@ nodes:
       - { answer: "Login throttling, local login or two-factor", next: access-tenancy.auth-hardening }
       - { answer: "Host split or security headers on every request", next: access-tenancy.host-middleware }
       - { answer: "A second device acts for a signed-in user (a phone remote, a paired screen)", next: access-tenancy.device-pairing }
+      - { answer: "A shared device paired once to a workspace, with no login (a kitchen tablet, a front-desk kiosk)", next: access-tenancy.shared-device }
       - { answer: "None of these", next: access-tenancy.hardening.byo }
   - id: access-tenancy.signed-link
     recipe: Signed recipient link
@@ -170,6 +171,25 @@ nodes:
       - "No recording: commands are ephemeral (read since a cursor), and no device identity beyond pairedAt is stored."
       - "Tests: an expired link, a reused link after rotation, a revoked cookie, lost permission, and the throttle."
     related: [ui-page.remote, ui-page.signed-guest, access-tenancy.signed-link]
+    graduate: "Graduate to standards:make pairing when a second app needs it."
+  - id: access-tenancy.shared-device
+    recipe: Shared device (kiosk pairing)
+    summary: A shared device (a kitchen tablet, a front-desk kiosk) is paired once to a workspace and runs with no login, acting for the person who paired it, re-authorised on every request. The pairing lasts as long as a workspace setting allows, so revoke, re-check and last-seen are required. Build your own; there is no generator yet.
+    kit: []
+    checks: []
+    paths: []
+    keywords: [kiosk, shared device, kitchen tablet, pair a tablet, front desk, no login device, device list, long-lived pairing]
+    status: draft
+    rules:
+      - "Only a person with the feature's permission mints the pairing link, by an explicit action in Settings. The link is one-time, short-lived and burned on use."
+      - "Pairing sets a host-only, HttpOnly, Secure, SameSite=Lax (or Strict) cookie carrying a device id and a secret. Only the secret's hash is stored."
+      - "The cookie's lifetime is a workspace setting with a short default. The app sets a maximum, at most 400 days (the browser cap). A longer lifetime than device-pairing's 12 hours is allowed only with the next three rules."
+      - "Every request re-authorises against the person who paired the device. If they lose the permission or leave the workspace, the device stops working."
+      - "Staff see the paired devices with name, paired by, paired at and last seen, and revoke one instantly by rotating its secret."
+      - "The device does only its own feature's work, through the same Actions as the signed-in UI. It never reaches settings, other features or account pages."
+      - "Throttles on pair and on commands. Command endpoints are CSRF-protected (or token-bound)."
+      - "Tests: a reused link, a revoked device, lost permission, an expired cookie, and the throttle."
+    related: [access-tenancy.device-pairing, ui-page.kiosk]
     graduate: "Graduate to standards:make pairing when a second app needs it."
   - id: access-tenancy.membership.byo
     recipe: Build your own

@@ -950,6 +950,7 @@ test('real phrasings rank the right build-your-own leaf first', function (string
     ['use my phone as a remote', 'ui-page.remote'],
     ['remote control pairing link', 'access-tenancy.device-pairing'],
     ['second device acts for me', 'access-tenancy.device-pairing'],
+    ['pair a kitchen tablet', 'access-tenancy.shared-device'],
     ['pairing link expires', 'access-tenancy.device-pairing'],
     ['projector screen', 'ui-page.stage-display'],
     ['tv display for the room', 'ui-page.stage-display'],
