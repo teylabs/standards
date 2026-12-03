@@ -6869,6 +6869,19 @@
             "mode": "review"
         },
         {
+            "id": "STD-access-tenancy.shared-device",
+            "section": "tey/standards decision-tree leaves",
+            "source": "standards patterns, status draft",
+            "rule": "Shared device (kiosk pairing): A shared device (a kitchen tablet, a front-desk kiosk) is paired once to a workspace and runs with no login, acting for the person who paired it, re-authorised on every request. Its pairing lifetime is a workspace setting, so revoke, re-check and last-seen are required. Build your own; there is no generator yet. Uses no kit parts.",
+            "check": "`no generator`; standards checks: none; paths: none",
+            "applies_to": [
+                "access-tenancy"
+            ],
+            "tree_leaf": "access-tenancy.shared-device",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "STD-access-tenancy.membership.byo",
             "section": "tey/standards decision-tree leaves",
             "source": "standards patterns, status byo",

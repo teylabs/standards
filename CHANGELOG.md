@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.22.0 - 2026-12-03
+
+### Added
+
+- **Pattern leaf `access-tenancy.shared-device`** (draft; HC Lane H). A shared device such as a kitchen tablet is paired once to a workspace and runs with no login. Its cookie lifetime is a workspace setting, up to 400 days, instead of device-pairing's 12 hours. In exchange, instant revoke, a per-request permission re-check against whoever paired it, and last-seen on the device list are required. Reached from the hardening question. Guidance only; no check enforces it.
+
 ## v0.21.2 - 2026-12-03
 
 ### Fixed
