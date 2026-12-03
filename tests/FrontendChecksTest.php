@@ -825,6 +825,38 @@ test('nightwatch.schedule-sampling flags every-minute tasks without per-task sam
     }
 });
 
+test('rls.runtime-grants flags a separate runtime role that later tables are not granted to', function () {
+    $base = sys_get_temp_dir().'/standards-rlsgrants-'.bin2hex(random_bytes(4));
+    mkdir($base.'/config', 0777, true);
+    mkdir($base.'/database/migrations', 0777, true);
+    $run = fn (): array => array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('rls.runtime-grants'), 'check');
+    $lock = fn (string $version) => file_put_contents($base.'/composer.lock', json_encode(['packages' => [['name' => 'tey/kit', 'version' => $version]]]));
+    try {
+        expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('rls.runtime-grants');
+        file_put_contents($base.'/config/database.php', "<?php\nreturn ['connections' => ['pgsql' => ['username' => env('DB_USERNAME')]]];\n");
+        expect($run())->toBe([]);
+        file_put_contents($base.'/config/database.php', "<?php\nreturn ['connections' => ['pgsql' => ['username' => env('DB_RUNTIME_USERNAME')], 'pgsql_admin' => ['username' => env('DB_USERNAME')]]];\n");
+        $lock('v0.74.2');
+        $checks = $run();
+        expect($checks)->toHaveCount(1)->and($checks[0])->toContain('tey/kit is 0.74.2');
+        // Default privileges for tables alone, with no sequences, are not enough.
+        file_put_contents($base.'/database/migrations/2026_12_03_000000_grant.php', "<?php\n\$db->statement(\"grant select on all tables in schema {\$s} to {\$r}\");\n\$db->statement(\"alter default privileges in schema {\$s} grant select on tables to {\$r}\");\n");
+        expect($run())->toHaveCount(1);
+        file_put_contents($base.'/database/migrations/2026_12_03_000000_grant.php', "<?php\n\$db->statement(\"grant select on all tables in schema {\$s} to {\$r}\");\n\$db->statement(\"grant usage on all sequences in schema {\$s} to {\$r}\");\n\$db->statement(\"alter default privileges in schema {\$s} grant select on tables to {\$r}\");\n\$db->statement(\"alter default privileges in schema {\$s} grant usage on sequences to {\$r}\");\n");
+        expect($run())->toBe([]);
+        unlink($base.'/database/migrations/2026_12_03_000000_grant.php');
+        $lock('v0.75.0');
+        expect($run())->toBe([]);
+        unlink($base.'/composer.lock');
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['tey/kit' => '^0.75']]));
+        expect($run())->toBe([]);
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['tey/kit' => 'dev-main']]));
+        expect($run()[0] ?? '')->toContain('no tey/kit version is pinned');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
+
 test('rls.ci-role flags CI and tests that connect as the postgres superuser, only in RLS apps', function () {
     $base = sys_get_temp_dir().'/standards-rlsci-'.bin2hex(random_bytes(4));
     mkdir($base.'/.github/workflows', 0777, true);

@@ -4361,7 +4361,9 @@
             "summary": "Workspace membership.",
             "kit": [],
             "make": null,
-            "checks": [],
+            "checks": [
+                "rls.runtime-grants"
+            ],
             "paths": [],
             "keywords": [
                 "workspace",

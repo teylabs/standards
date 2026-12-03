@@ -6748,8 +6748,8 @@
                 "access-tenancy"
             ],
             "tree_leaf": "access-tenancy.membership.workspace",
-            "enforced_by": null,
-            "mode": "review"
+            "enforced_by": "rls.runtime-grants",
+            "mode": "advisory"
         },
         {
             "id": "STD-access-tenancy.auth-hardening",
