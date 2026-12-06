@@ -21,6 +21,10 @@ use Tey\Standards\Source;
  * - ui.action-label-length: a PHP Action descriptor's literal label is over 24 characters or 4 words, so it may not fit one line at 390 px.
  * - ui.dismiss-placement: in a kit Alert or Banner holding a dismiss (Dismiss, Cancel, Not now, Close) and a filled primary Button, the two
  *   sit in one group with the dismiss directly before the primary.
+ * - ui.breadcrumb-labels: a `WorkspaceRoutes::page()` or `PersonalPages::page()` crumb follows the breadcrumb label convention where a grep can tell:
+ *   a `.create` route's literal title is `New {type}` (not Create, Add or Create new), an `.edit` route's literal title is not `Edit {thing}` (R5: plain
+ *   `Edit`, or the section's own name), and no title is cut on the server (`Str::limit`, `->limit(`, `str_limit`, `mb_substr`, `substr`): the kit's
+ *   Breadcrumbs cuts in the middle (R7). The record-crumb form (R2) needs the model, so it stays a written rule.
  * - ui.module-settings-layout: module settings pages (`app/Modules/<Module>/resources/js/pages/settings/**`) exist next to a Settings Layout.vue, yet no
  *   frontend script maps a `<Module>::settings/…` name to it (nothing reads both `::` and `settings/`), so they render outside the settings frame.
  */
@@ -42,7 +46,9 @@ final class UiPolish
 
     public const DISMISS_PLACEMENT = 'ui.dismiss-placement';
 
-    public const RULES = [self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT];
+    public const BREADCRUMB_LABELS = 'ui.breadcrumb-labels';
+
+    public const RULES = [self::BREADCRUMB_LABELS, self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT];
 
     private const ASIDE = ['Dialog', 'DialogContent', 'AlertDialog', 'Sheet', 'Modal', 'Drawer', 'DropdownMenu', 'DropdownMenuContent', 'Popover', 'Form', 'form', 'FormCard', 'EmptyState'];
 
@@ -63,6 +69,7 @@ final class UiPolish
                 fn (string $rest): bool => preg_match('~\\bdestructive\\s*:\\s*true\\b~', $rest) === 1
                     && preg_match('~[\'"]description[\'"]\\s*=>\\s*([\'"])(?:(?!\\1).)*\\b(?:can|can\'t|cannot|undo|undone)\\b~i', $rest) !== 1),
             self::ACTION_LABEL_LENGTH => $this->php('~^(?:.{25,}|(?:\\S+\\s+){4}\\S.*)$~s', 'action label "%s" is over 24 characters or 4 words: shorten it to fit one line at 390 px ("Add holidays")'),
+            self::BREADCRUMB_LABELS => $this->breadcrumbLabels(),
             self::DISMISS_PLACEMENT => $this->vue($this->dismissPlacement(...)),
             default => [],
         };
@@ -160,6 +167,34 @@ final class UiPolish
             $at = array_search($primary, $siblings, true);
             if ($dismiss->parent !== $primary->parent || $at === false || ($siblings[$at - 1] ?? null) !== $dismiss) {
                 $found[] = ['target' => $path, 'check' => $box->tag.' with a dismiss and a primary action: put them in one group, dismiss directly before the primary', 'line' => $dismiss->line];
+            }
+        }
+
+        return $found;
+    }
+
+    private function breadcrumbLabels(): array
+    {
+        $found = [];
+        foreach ((new Source($this->config))->files([...$this->config->sourceRoots, 'routes']) as $path => $source) {
+            if (! str_ends_with($path, '.php') || ! str_contains($source, '::page(')) {
+                continue;
+            }
+            preg_match_all('~\\b(?:WorkspaceRoutes|PersonalPages)::page\\([^;]*~', $source, $calls, PREG_OFFSET_CAPTURE);
+            foreach ($calls[0] as [$call, $offset]) {
+                $line = substr_count(substr($source, 0, $offset), "\n") + 1;
+                if (preg_match('~\\bStr::limit\\(|->limit\\(|\\bstr_limit\\(|\\b(?:mb_)?substr\\(~', $call) === 1) {
+                    $found[] = ['target' => $path, 'check' => 'breadcrumb title cut on the server: send the full label, the kit\'s Breadcrumbs cuts it in the middle', 'line' => $line];
+                }
+                if (preg_match('~([\'"])([\w-]+(?:\\.[\w-]+)+)\\1\\s*,\\s*([\'"])((?:(?!\\3).)*)\\3~', $call, $m) !== 1) {
+                    continue;
+                }
+                [$name, $title] = [$m[2], $m[4]];
+                if (str_ends_with($name, '.create') && preg_match('~^(?:Create|Add)\\b~i', $title) === 1) {
+                    $found[] = ['target' => $path, 'check' => "create crumb \"{$title}\": label it New {type} (\"New job\")", 'line' => $line];
+                } elseif (str_ends_with($name, '.edit') && preg_match('~^Edit\\s+\\S~', $title) === 1) {
+                    $found[] = ['target' => $path, 'check' => "edit crumb \"{$title}\": label it plain Edit, under the record crumb", 'line' => $line];
+                }
             }
         }
 

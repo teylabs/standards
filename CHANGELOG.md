@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.25.0 - 2026-12-06
+
+### Added
+
+- **Breadcrumb label convention** (Jasper, Dec 6) in `ui-page.page-tabs`: R1 index label, R2 record crumb (`#100441 Rose Apothecary bathroom`, `Request #100123`, `Rose Apothecary`, `Rule`, with fallbacks; a one-per-parent child shows only its type, people and companies no number), R3 children under their parent, R4 `New {type}`, R5 plain `Edit`, R6 settings trail, R7 labels sent in full for the kit's middle truncation.
+- **Advisory rule `ui.breadcrumb-labels`**: flags `Create`/`Add` on a `.create` crumb, `Edit {thing}` on an `.edit` crumb, and server-side cutting (`Str::limit`, `->limit(`, `substr`) in a `WorkspaceRoutes::page()` or `PersonalPages::page()` title. Never fails until an app opts in.
+
 ## v0.24.0 - 2026-12-06
 
 ### Added
