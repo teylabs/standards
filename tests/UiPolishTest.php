@@ -93,3 +93,9 @@ test('ui.dismiss-placement flags an Alert whose dismiss is not directly before i
         'resources/js/pages/A/Page.vue' => "<template>\n<Alert>\n<Button variant=\"ghost\">Dismiss</Button>\n<p>x</p>\n<Button>Add holidays</Button>\n</Alert>\n<Banner>\n<div><Button variant=\"ghost\">Dismiss</Button><Button>Fix</Button></div>\n</Banner>\n<Alert>\n<div><Button>Go</Button><Button variant=\"ghost\">Cancel</Button></div>\n</Alert>\n</template>\n",
     ]))->toBe(['resources/js/pages/A/Page.vue:3', 'resources/js/pages/A/Page.vue:11']);
 });
+
+test('ui.breadcrumb-labels flags Create/Add crumbs, Edit-thing crumbs and server-cut titles, not the convention', function () {
+    expect(polishFindings(UiPolish::BREADCRUMB_LABELS, [
+        'app/routes.php' => "<?php\nWorkspaceRoutes::page(Route::get('new', 'create'), \$full, 'app', 'job.jobs.create', 'Create job', ['app', 'job.jobs.index']);\nWorkspaceRoutes::page(Route::get('new', 'create'), \$full, 'app', 'crew.crews.create', 'New crew', ['app', 'crew.crews.index']);\nWorkspaceRoutes::page(Route::get('{id}/edit', 'edit'), \$full, 'app', 'job.jobs.edit', 'Edit job', ['app', 'job.jobs.show']);\nWorkspaceRoutes::page(Route::get('{id}/edit', 'edit'), \$full, 'app', 'customer.customers.edit', 'Edit', ['app', 'customer.customers.show']);\nWorkspaceRoutes::page(Route::get('', 'edit'), \$full, 'app', 'invoicing.getting-paid.edit', 'Getting paid', ['session-ui', 'workspaces.settings.index']);\nWorkspaceRoutes::page(Route::get('{id}', 'show'), \$full, 'app', 'customer.customers.show', fn (\$r) => Str::limit(\$r->name, 20), ['app', 'customer.customers.index']);\nWorkspaceRoutes::page(Route::get('add', 'create'), \$full, 'app', 'lead.leads.create', 'Add a lead', ['app', 'lead.leads.index']);\n",
+    ]))->toBe(['app/routes.php:2', 'app/routes.php:4', 'app/routes.php:7', 'app/routes.php:8']);
+});
