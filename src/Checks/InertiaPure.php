@@ -24,9 +24,10 @@ final class InertiaPure
     /**
      * The allowed non-Inertia surfaces (house rule, 2026-11-06; `autosave` and `upload` added 2026-11-14). Anything else needs an explicit yes.
      * `autosave` is a per-field save as you type, sent as JSON because a visit would toast on every save. `upload` is a direct file upload with a
-     * progress bar; `upload-signing` covers presigning only.
+     * progress bar; `upload-signing` covers presigning only. `offline-sync` (2026-12-06) is a client that mirrors server data into local storage
+     * (IndexedDB) so a screen keeps working offline, syncing by token in the background; it cannot be a prop because it must outlive the page and the network.
      */
-    public const CATEGORIES = ['webhook', 'third-party', 'mcp', 'public-api', 'binary', 'signed-link', 'upload-signing', 'upload', 'autosave', 'stream', 'package', 'typeahead'];
+    public const CATEGORIES = ['webhook', 'third-party', 'mcp', 'public-api', 'binary', 'signed-link', 'upload-signing', 'upload', 'autosave', 'stream', 'package', 'typeahead', 'offline-sync'];
 
     private const PHP = [
         'response()->json(' => '~\bresponse\(\)\s*->\s*json\s*\(~',

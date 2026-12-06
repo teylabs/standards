@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.24.0 - 2026-12-06
+
+### Added
+
+- **`inertia.pure` category `offline-sync`** ([L] TalkingFeed, on Jasper's call Dec 6): a client that mirrors server data into local storage (IndexedDB) so a screen keeps working offline, syncing by token in the background. It cannot be a prop because it must outlive the page and the network.
+
 ## v0.23.0 - 2026-12-06
 
 ### Added
