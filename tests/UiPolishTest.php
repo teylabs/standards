@@ -75,3 +75,21 @@ test('ui.module-settings-layout flags module settings pages no resolver maps to 
     expect(polishFindings(UiPolish::MODULE_SETTINGS_LAYOUT, $app))->toBe(['resources/js/app.ts:-'])
         ->and(polishFindings(UiPolish::MODULE_SETTINGS_LAYOUT, [...$app, 'resources/js/lib/layout-resolver.ts' => "const [m, p] = name.split('::'); p.startsWith('settings/');\n"]))->toBe([]);
 });
+
+test('ui.destructive-confirm flags a destructive action whose confirm does not say whether it can be undone', function () {
+    expect(polishFindings(UiPolish::DESTRUCTIVE_CONFIRM, [
+        'app/Rows.php' => "<?php\n\$a = new Action('Delete', \$u, 'delete', confirm: ['title' => 'Delete?', 'description' => 'It will be removed.'], destructive: true);\n\$b = new Action('Delete', \$u, 'delete', confirm: ['title' => 'Delete?', 'description' => 'This cannot be undone.'], destructive: true);\n\$c = new Action('Archive', \$u, 'post', destructive: true);\n\$d = new Action('Edit', \$u, 'get', confirm: ['description' => 'Sure?']);\n",
+    ]))->toBe(['app/Rows.php:2', 'app/Rows.php:4']);
+});
+
+test('ui.action-label-length flags labels over 24 characters or 4 words', function () {
+    expect(polishFindings(UiPolish::ACTION_LABEL_LENGTH, [
+        'app/Rows.php' => "<?php\n\$a = new Action('Add statutory holidays for Ontario', \$u, 'post');\n\$b = new Action('Add holidays', \$u, 'post');\n\$c = Action::make('Send to the team');\n\$d = Action::make('Reconfigureeverythingnowplease');\n",
+    ]))->toBe(['app/Rows.php:2', 'app/Rows.php:5']);
+});
+
+test('ui.dismiss-placement flags an Alert whose dismiss is not directly before its primary', function () {
+    expect(polishFindings(UiPolish::DISMISS_PLACEMENT, [
+        'resources/js/pages/A/Page.vue' => "<template>\n<Alert>\n<Button variant=\"ghost\">Dismiss</Button>\n<p>x</p>\n<Button>Add holidays</Button>\n</Alert>\n<Banner>\n<div><Button variant=\"ghost\">Dismiss</Button><Button>Fix</Button></div>\n</Banner>\n<Alert>\n<div><Button>Go</Button><Button variant=\"ghost\">Cancel</Button></div>\n</Alert>\n</template>\n",
+    ]))->toBe(['resources/js/pages/A/Page.vue:3', 'resources/js/pages/A/Page.vue:11']);
+});

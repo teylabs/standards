@@ -78,6 +78,9 @@ final class Conformance
         'ui.quiet-links' => '[ui.quiet-links] text links take the link, ink or muted tone, not text-primary',
         'ui.server-labels' => '[ui.server-labels] server Action labels: add actions keep the plus icon; no Submit, OK or Save changes',
         'ui.module-settings-layout' => '[ui.module-settings-layout] module settings pages render in the settings frame',
+        'ui.destructive-confirm' => '[ui.destructive-confirm] a destructive action\'s confirm says whether it can be undone',
+        'ui.action-label-length' => '[ui.action-label-length] action labels fit one line on a phone (24 characters, 4 words)',
+        'ui.dismiss-placement' => '[ui.dismiss-placement] an Alert or Banner\'s dismiss sits directly before its primary action',
         'inertia.pure' => '[inertia.pure] your own UI uses props and visits, not JSON endpoints or fetch/axios/useHttp; allowed surfaces carry a categorised one-line reason',
 
         '14' => '[rule 14] UI does not build host routes',
@@ -248,7 +251,7 @@ final class Conformance
             'inertia.pure' => (new Checks\InertiaPure)->violations($this->config, $this->source),
             'vm.page-size' => (new Checks\ViewModelPageSize)->violations($this->config),
             'ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.row-actions-declared' => (new Checks\Layout($this->config))->violations($rule),
-            'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout' => (new Checks\UiPolish($this->config))->violations($rule),
+            'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout', 'ui.destructive-confirm', 'ui.action-label-length', 'ui.dismiss-placement' => (new Checks\UiPolish($this->config))->violations($rule),
             default => null,
         };
         if ($frontend !== null) {

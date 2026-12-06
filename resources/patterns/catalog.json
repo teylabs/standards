@@ -1399,7 +1399,10 @@
                 "ui.row-name-link",
                 "ui.quiet-links",
                 "ui.server-labels",
-                "ui.module-settings-layout"
+                "ui.module-settings-layout",
+                "ui.destructive-confirm",
+                "ui.action-label-length",
+                "ui.dismiss-placement"
             ],
             "paths": [],
             "keywords": [

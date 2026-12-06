@@ -16,6 +16,11 @@ use Tey\Standards\Source;
  *   table cell or a DataTable/ScrollList slot): the record's name is the link instead.
  * - ui.quiet-links (RUI T6): a text link (`a`, `Link`, `ModalLink` not styled as a button) carries no `text-primary`; it takes the link, ink or muted tone.
  * - ui.server-labels: a PHP Action descriptor's literal label: Add/New/Create with an explicit icon other than `plus`, and Submit, OK or Save changes (FRM-13).
+ * - ui.destructive-confirm: a PHP Action descriptor with `destructive: true` has a confirm description that says whether it can be undone
+ *   (can, can't, cannot, undo, undone); a missing description counts.
+ * - ui.action-label-length: a PHP Action descriptor's literal label is over 24 characters or 4 words, so it may not fit one line at 390 px.
+ * - ui.dismiss-placement: in a kit Alert or Banner holding a dismiss (Dismiss, Cancel, Not now, Close) and a filled primary Button, the two
+ *   sit in one group with the dismiss directly before the primary.
  * - ui.module-settings-layout: module settings pages (`app/Modules/<Module>/resources/js/pages/settings/**`) exist next to a Settings Layout.vue, yet no
  *   frontend script maps a `<Module>::settings/…` name to it (nothing reads both `::` and `settings/`), so they render outside the settings frame.
  */
@@ -31,7 +36,13 @@ final class UiPolish
 
     public const MODULE_SETTINGS_LAYOUT = 'ui.module-settings-layout';
 
-    public const RULES = [self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT];
+    public const DESTRUCTIVE_CONFIRM = 'ui.destructive-confirm';
+
+    public const ACTION_LABEL_LENGTH = 'ui.action-label-length';
+
+    public const DISMISS_PLACEMENT = 'ui.dismiss-placement';
+
+    public const RULES = [self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT];
 
     private const ASIDE = ['Dialog', 'DialogContent', 'AlertDialog', 'Sheet', 'Modal', 'Drawer', 'DropdownMenu', 'DropdownMenuContent', 'Popover', 'Form', 'form', 'FormCard', 'EmptyState'];
 
@@ -48,6 +59,11 @@ final class UiPolish
             self::QUIET_LINKS => $this->vue($this->quietLinks(...)),
             self::SERVER_LABELS => $this->serverLabels(),
             self::MODULE_SETTINGS_LAYOUT => $this->moduleSettings(),
+            self::DESTRUCTIVE_CONFIRM => $this->php('~~', 'destructive action "%s": its confirm description must say whether it can be undone ("This cannot be undone.")',
+                fn (string $rest): bool => preg_match('~\\bdestructive\\s*:\\s*true\\b~', $rest) === 1
+                    && preg_match('~[\'"]description[\'"]\\s*=>\\s*([\'"])(?:(?!\\1).)*\\b(?:can|can\'t|cannot|undo|undone)\\b~i', $rest) !== 1),
+            self::ACTION_LABEL_LENGTH => $this->php('~^(?:.{25,}|(?:\\S+\\s+){4}\\S.*)$~s', 'action label "%s" is over 24 characters or 4 words: shorten it to fit one line at 390 px ("Add holidays")'),
+            self::DISMISS_PLACEMENT => $this->vue($this->dismissPlacement(...)),
             default => [],
         };
 
@@ -115,6 +131,35 @@ final class UiPolish
                     $found[] = ['target' => $path, 'check' => 'row action "Open": make the record\'s name the row link and drop the Open action', 'line' => $node->line];
                     break;
                 }
+            }
+        }
+
+        return $found;
+    }
+
+    private function dismissPlacement(string $path, VueTemplate $template): array
+    {
+        $found = [];
+        foreach ($template->descendants() as $box) {
+            if (! in_array($box->tag, ['Alert', 'Banner'], true)) {
+                continue;
+            }
+            $buttons = array_filter($box->descendants(), fn (VueTemplate $n): bool => in_array($n->tag, ['Button', 'button'], true));
+            $dismiss = $primary = null;
+            foreach ($buttons as $button) {
+                if (preg_match('~^(?:Dismiss|Cancel|Not now|Close)$~i', trim($button->attribute('label') ?? $button->text())) === 1) {
+                    $dismiss ??= $button;
+                } elseif (! $button->has(':variant') && in_array($button->attribute('variant') ?? 'primary', ['primary', 'default'], true)) {
+                    $primary ??= $button;
+                }
+            }
+            if ($dismiss === null || $primary === null) {
+                continue;
+            }
+            $siblings = $primary->parent?->elements() ?? [];
+            $at = array_search($primary, $siblings, true);
+            if ($dismiss->parent !== $primary->parent || $at === false || ($siblings[$at - 1] ?? null) !== $dismiss) {
+                $found[] = ['target' => $path, 'check' => $box->tag.' with a dismiss and a primary action: put them in one group, dismiss directly before the primary', 'line' => $dismiss->line];
             }
         }
 

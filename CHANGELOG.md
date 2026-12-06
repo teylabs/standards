@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.23.0 - 2026-12-06
+
+### Added
+
+- **Advisory rules `ui.destructive-confirm`, `ui.action-label-length` and `ui.dismiss-placement`** ([L] Bluecone, from Jasper's Dec 6 ask to keep UX choices as rules). A destructive Action's confirm must say whether it can be undone; an Action label over 24 characters or 4 words is flagged so it fits one line at 390 px; an Alert or Banner puts its dismiss directly before its primary action, in one group. Reported by `standards:check`; never fail until an app opts in through `optionalRules`.
+
 ## v0.22.0 - 2026-12-03
 
 ### Added
