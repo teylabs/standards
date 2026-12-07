@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.29.4 - 2026-12-07
+
+### Fixed
+
+- **`standards:install` drops the `standards-*` skill names from boost.json** ([L] Bluecone). v0.29.0 removed the generated skills but left their names in boost.json's `skills` list. Other skill names stay.
+
 ## v0.29.3 - 2026-12-07
 
 ### Fixed

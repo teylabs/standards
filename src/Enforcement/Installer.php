@@ -502,6 +502,15 @@ final class Installer
             $added[] = 'packages ('.($packages === [] ? 'none found' : implode(', ', $packages)).')';
         }
 
+        // standards:install no longer generates standards-* skills (v0.29.0), so drop their names from the skills list it may have left.
+        if (is_array($config['skills'] ?? null)) {
+            $kept = array_values(array_filter($config['skills'], fn (mixed $skill): bool => ! (is_string($skill) && str_starts_with($skill, 'standards-'))));
+            if (count($kept) !== count($config['skills'])) {
+                $added[] = 'removed '.(count($config['skills']) - count($kept)).' standards-* skill names';
+                $config['skills'] = $kept;
+            }
+        }
+
         if ($added === []) {
             return 'boost.json kept: agents and packages are set';
         }
