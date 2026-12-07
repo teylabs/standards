@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.0 - 2026-12-07
+
+### Added
+
+- **Advisory rule `tenant.workspace-model`** ([L] Bluecone, from the Dec 7 conformance audit): in an app on tey/kit, a model whose table has `workspace_id` in a migration uses `BelongsToWorkspace` (or another scoping trait or a tenant global scope). It reads `database/migrations` and modules' own `Database/Migrations`, skips pivots, and accepts allowlist entries for models read across workspaces on purpose. Checked on the `data-actions.domain-model` leaf. Advisory: it reports and never fails a run; making it enforced is a separate call. `tenant-aware` and `tenant.scoped-exists` still read only `database/migrations`, so their findings don't change.
+
 ## v0.29.4 - 2026-12-07
 
 ### Fixed

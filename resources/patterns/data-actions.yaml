@@ -54,7 +54,7 @@ nodes:
       and the stale-write refusal. `standards:make crud` builds its model through this generator.
     kit: []
     make: standards:make model --flavor=domain
-    checks: ['20', 'actions']
+    checks: ['20', 'actions', 'tenant.workspace-model']
     paths: ['app/Models/**', 'app/Enums/**', 'database/migrations/**', 'database/factories/**']
     keywords: [model, table, migration, factory, tenant, workspace, lock_version, composite key, concurrent edit, edit lock, enum, check constraint, status column]
     status: ready
