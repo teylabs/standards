@@ -85,6 +85,18 @@ test('MCP package references require a locked installed source while tests stay 
     expect(array_column((new McpParity($this->base))->violations(), 'check'))->toContain('capability 1 has an invalid parity test reference');
 });
 
+test('MCP protocol arguments need no UI counterpart, while a real option still does', function () {
+    $data = json_decode(file_get_contents($this->manifest));
+    $data->capabilities[0]->variants[0]->mcp->options->intent_key = 'string, optional';
+    $data->capabilities[0]->variants[0]->mcp->options->confirm_token = 'string, optional';
+    file_put_contents($this->manifest, json_encode($data));
+    expect((new McpParity($this->base))->violations())->toBe([]);
+
+    $data->capabilities[0]->variants[0]->mcp->options->message = 'string, optional';
+    file_put_contents($this->manifest, json_encode($data));
+    expect(array_column((new McpParity($this->base))->violations(), 'check'))->toContain('capability 1 variant 1 must match normalized options, defaults and ordered effects');
+});
+
 test('MCP declarations enforce adapter contracts and inventory completeness', function (Closure $mutate, string $expected) {
     $data = json_decode(file_get_contents($this->manifest));
     $mutate($data);

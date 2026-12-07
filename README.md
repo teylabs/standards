@@ -38,7 +38,7 @@ Add `tests/Arch` to `phpunit.xml`. Run `vendor/bin/pest --testsuite=Arch --log-j
 
 ## MCP capability declarations (rule 55)
 
-Rule `55` validates `docs/mcp-capabilities.json` schema v1. Override the project-relative path with the trailing `Configuration::mcpManifest` parameter. Every capability needs UI references, a shared operation, an implemented tool, resource or human-approval protocol, explicit scopes and existing host-owned parity test files. Write, external and protocol paths require their additional coverage categories and confirmation or handoff contracts. Semantic variants must match normalized options, defaults and ordered effects in both adapters and appear in the reviewed inventory in both directions.
+Rule `55` validates `docs/mcp-capabilities.json` schema v1. Override the project-relative path with the trailing `Configuration::mcpManifest` parameter. Every capability needs UI references, a shared operation, an implemented tool, resource or human-approval protocol, explicit scopes and existing host-owned parity test files. Write, external and protocol paths require their additional coverage categories and confirmation or handoff contracts. Semantic variants must match normalized options, defaults and ordered effects in both adapters (the MCP protocol arguments `intent_key` and `confirm_token` are left out of the comparison) and appear in the reviewed inventory in both directions.
 
 Rule `55` also checks that every mutating route is declared. It parses the files under `routeRoots` (module globs such as `app/Modules/*/routes` included) without booting the app, and finds each `Route::post`, `put`, `patch`, `delete`, `any`, `match` with a mutating method, and the `store`, `update` and `destroy` routes of `Route::resource` and `apiResource` (honouring `->only()` and `->except()`). Group prefixes, name prefixes, middleware and `Route::controller()` are applied. Each route needs a capability that lists it in `routes`, by route name or as `"METHOD /uri"`: either a capability with its MCP path, one marked `"uiOnly": "<category>"`, or a recorded gap marked `"status": "missing"`. The last two need only an `id`, the marker and `routes`; neither has an MCP path, so the parity inventory must not name them. An undeclared route is reported against its route file and line, with its method, URI, name and controller action.
 
@@ -719,7 +719,7 @@ It uploads `standards-report.json` as the `standards-report` artifact. **Pre-pus
 `php artisan standards:install` writes, and on re-run refreshes, only what it owns:
 
 - **AGENTS.md:** the pattern index between `<!-- tey/standards:patterns:start -->` and `:end` markers. It leads with the one always-loaded line, "Before implementing a page, action, MCP tool, setting… call bakery.find (offline: `php artisan standards:pattern`)", then "Traverse before you build". Text outside the markers is kept; an unmatched marker stops the install.
-- **Skills:** one per recipe (leaves that aren't gaps) in `.ai/skills/standards-*` for Boost (`boost:install` / `boost:update` publishes them). The same file goes in `.claude/skills/standards-*` with `paths:` globs, so it loads when an agent edits a matching folder.
+- **No per-recipe skills.** A leaf's full text (make command, kit components, checks, conventions, related leaves) comes from `php artisan standards:pattern --recipe=<leaf>`. Re-running the install removes the `standards-*` skills earlier versions wrote in `.ai/skills` and `.claude/skills`, and any `.agents`, `.claude` or `.codex` skill link left pointing at one.
 - **`.claude/settings.json` hooks:** merged into existing settings. Other keys and hooks are kept, and an invalid file is refused, never overwritten. Every hook first checks for `vendor/tey/standards/bin/standards` and exits 0 without it. It also does nothing unless the directory has `artisan` and a `composer.json` that requires `tey/standards`, so fleet and house-rules repositories are never blocked.
 
 | Hook | Event | Effect |
@@ -1038,7 +1038,7 @@ It runs `standards:first-pass --ci`, which writes that commit's per-file finding
 
 ## Agent guidance
 
-The package ships a Laravel Boost guideline. Select `tey/standards` during `php artisan boost:install` to include it in the application's agent instructions. `standards:install` adds the pattern index, per-recipe skills and Claude hooks described above.
+The package ships a Laravel Boost guideline. Select `tey/standards` during `php artisan boost:install` to include it in the application's agent instructions. `standards:install` adds the pattern index and Claude hooks described above.
 
 *Changelog: 2026-10-12 — trial `tey/standards` package with configured checks, exact stale-checked ratchets, seeded negative controls and a package-source-only strict preset.*
 *Changelog: 2026-10-13 — added offline deploy preflight, registered checks, CI mode, timeout guards and persistent emergency skips; mail warns at deploy time, while generic --strict promotes failed results but not advisories for CI. (#105)*

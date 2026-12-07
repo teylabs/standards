@@ -706,7 +706,7 @@
         "ui-page.modal-run": {
             "id": "ui-page.modal-run",
             "recipe": "Run in a modal",
-            "summary": "One request starts the work and opens its progress (Jasper, 2026-11-04). The kit action is a dialog descriptor (GET to fetch, POST to start). Its controller starts the run with tey/docket, reusing the active one: `Docket::job($job)->name('report.preview')->about($subject)->uniqueBy(...)->dispatch()` reuses per user by default (tey/docket 0.6.5+); add `->shared()` for subject-level work, with a view policy that admits everyone it is shared with. The controller answers with the modal and `Docket::snapshot($ticket)` as a prop, which refuses a run the user may not view. The modal renders `<DocketRunDialog :run>`, which streams the run, with its `#steps` slot passed to the kit `<Checklist>`. The kit action shows ModalLink's loading as a spinner and ignores repeat clicks (tey/kit 0.7.32+); a modal opened from code uses useModalVisit. No client POST, no app spinner code. See tey/kit docs/pending-actions.md.",
+            "summary": "One request starts the work and opens its progress. The kit action is a dialog descriptor (GET to fetch, POST to start). Its controller starts the run with tey/docket, reusing the active one: `Docket::job($job)->name('report.preview')->about($subject)->uniqueBy(...)->dispatch()` reuses per user by default; add `->shared()` for subject-level work, with a view policy that admits everyone it is shared with. The controller answers with the modal and `Docket::snapshot($ticket)` as a prop, which refuses a run the user may not view. The modal renders `<DocketRunDialog :run>`, which streams the run, with its `#steps` slot passed to the kit `<Checklist>`. The kit action shows ModalLink's loading as a spinner and ignores repeat clicks; a modal opened from code uses useModalVisit. No client POST, no app spinner code. See tey/kit docs/pending-actions.md.",
             "kit": [],
             "make": null,
             "checks": [],
@@ -1083,7 +1083,7 @@
         "ui-page.toast": {
             "id": "ui-page.toast",
             "recipe": "Toast feedback",
-            "summary": "Headless kit toasts (tey/kit 0.4.6+): the controller decides, through Toastable `$this->toast(...)` or `Toast::success|info|warning|error`, and the shell's one Toaster renders the flash; pages never call a useToast(). Toast saves and background or async results (Import finished, Export ready). Errors are validation or inline responses next to the field or row, never a toast alone; navigation is never toasted, the new page confirms it. Styles: pulse is the default for saves, with `->from('<action id>')` naming the descriptor key of the button that saved; anchored for table row actions and inline toggles; fly-out only by choice, when the movement should draw the eye; plain for background results and anything without a trigger (also the fallback when the trigger is missing or offscreen). Placement is shell-level `kit.toasts.position` (KIT_TOASTS_POSITION: auto, top-center, top-right, bottom-right, bottom-center), set per app and never per page. auto resolves as: under sm, bottom-center above sticky bars (for every position); sticky bottom bars plus right-aligned header actions, top-center; sticky bottom bars only, top-right; otherwise bottom-right. At most one action (label, href, optional get/post/put/patch), never destructive: a delete method or a delete/remove/discard/revoke label is refused, and a destructive step needs a confirmation instead.",
+            "summary": "Headless kit toasts: the controller decides, through Toastable `$this->toast(...)` or `Toast::success|info|warning|error`, and the shell's one Toaster renders the flash; pages never call a useToast(). Toast saves and background or async results (Import finished, Export ready). Errors are validation or inline responses next to the field or row, never a toast alone; navigation is never toasted, the new page confirms it. Styles: pulse is the default for saves, with `->from('<action id>')` naming the descriptor key of the button that saved; anchored for table row actions and inline toggles; fly-out only by choice, when the movement should draw the eye; plain for background results and anything without a trigger (also the fallback when the trigger is missing or offscreen). Placement is shell-level `kit.toasts.position` (KIT_TOASTS_POSITION: auto, top-center, top-right, bottom-right, bottom-center), set per app and never per page. auto resolves as: under sm, bottom-center above sticky bars (for every position); sticky bottom bars plus right-aligned header actions, top-center; sticky bottom bars only, top-right; otherwise bottom-right. At most one action (label, href, optional get/post/put/patch), never destructive: a delete method or a delete/remove/discard/revoke label is refused, and a destructive step needs a confirmation instead.",
             "kit": [
                 "@kit/ui Toaster",
                 "Tey\\Kit\\Features\\Core\\Toast",
@@ -1132,7 +1132,7 @@
         "ui-page.styling": {
             "id": "ui-page.styling",
             "recipe": "Pure Tailwind styling",
-            "summary": "Rule styling.pure-tailwind. The app styles with Tailwind utility classes and @theme tokens, never its own CSS: no <style> block in a .vue file, no style=\"...\" attribute in .vue or Blade templates, no :style binding that sets a real CSS property, and no selector rules in app .css beyond Tailwind's directives, @font-face and custom-property tokens on :root and .dark. Kit-owned files, Filament theme CSS and resources/views/vendor/ are not scanned.",
+            "summary": "The app styles with Tailwind utility classes and @theme tokens, never its own CSS: no <style> block in a .vue file, no style=\"...\" attribute in .vue or Blade templates, no :style binding that sets a real CSS property, and no selector rules in app .css beyond Tailwind's directives, @font-face and custom-property tokens on :root and .dark. Kit-owned files, Filament theme CSS and resources/views/vendor/ are not scanned.",
             "kit": [],
             "make": null,
             "checks": [
@@ -1155,15 +1155,13 @@
                 "Format and lint the frontend with the house Prettier and ESLint config (copy it from tey/starter; build the ignore lists from php artisan kit:list), and run npm run format:check and npm run lint:check in CI (rule format-lint, opt-in per app).",
                 "Static styling: Tailwind utility classes in the template. style=\"color:red\" becomes class=\"text-red-600\"; a <style> block's rules become classes on the elements.",
                 "Design tokens: declare them in @theme (--color-brand: oklch(...), then bg-brand) or, for a value that changes with the theme, as --token on :root and .dark. A reusable compound is an @utility; an animation is --animate-* with its @keyframes inside @theme.",
-                "Dynamic values: bind a custom property and read it in an arbitrary-value class: :style=\"{ '--x': v }\" with class=\"[color:var(--x)]\" or w-(--x). Only quoted '--name' keys pass; :style=\"{ width: w }\" or :style=\"styles\" fails. In Blade, style=\"--x: {{ $v }}\" (custom properties only).",
-                "A real exception goes in the allowlist: rule styling.pure-tailwind, the finding's target and check, a reason and an expires Y-m-d date. An entry without a reason is rejected and one without an expiry fails.",
-                "A file the rule cannot read or parse is a finding, not a pass: fix the markup."
+                "Dynamic values: bind a custom property and read it in an arbitrary-value class: :style=\"{ '--x': v }\" with class=\"[color:var(--x)]\" or w-(--x). Only quoted '--name' keys pass; :style=\"{ width: w }\" or :style=\"styles\" fails. In Blade, style=\"--x: {{ $v }}\" (custom properties only)."
             ]
         },
         "ui-page.shell": {
             "id": "ui-page.shell",
             "recipe": "Signed-in shell",
-            "summary": "Rule ui.kit-shell. Once an app adopts kit's shell feature, its signed-in pages render in kit's Workspace Layout (resources/js/pages/Workspace/Layout.vue): app.ts's layout callback returns it, or an app wrapper that renders it, and the app adds its parts through the Layout's slots and the server's navigation, never its own header, account menu or workspace switcher. Public, guest and focus pages keep PublicShell, GuestShell or their own layout; page sub-navs are fine.",
+            "summary": "Once an app adopts kit's shell feature, its signed-in pages render in kit's Workspace Layout (resources/js/pages/Workspace/Layout.vue): app.ts's layout callback returns it, or an app wrapper that renders it, and the app adds its parts through the Layout's slots and the server's navigation, never its own header, account menu or workspace switcher. Public, guest and focus pages keep PublicShell, GuestShell or their own layout; page sub-navs are fine.",
             "kit": [
                 "shell Layout (pages/Workspace/Layout.vue)",
                 "shell UserMenu and WorkspaceSwitcher (@kit/shell)",
@@ -1192,14 +1190,13 @@
             "rules": [
                 "app.ts's layout callback returns kit's Layout (import Layout from '@/pages/Workspace/Layout.vue') for signed-in pages; an app wrapper that renders that Layout is fine. In an array layout the first element is the shell and the rest are page sublayouts.",
                 "App parts go in the Layout's slots: mark (the logo), nav and drawer-nav (an app's own module switcher), bar and actions (header controls), extra (account-menu items), user-menu and workspace-switcher (replacements with the same props), footer. Pages come from the server's navigation (Registry::navigation), not a hand-written nav.",
-                "Public pages use PublicShell, sign-in pages GuestShell, and a focus flow its own layout; their headers are not signed-in shells. A page's own tabs or section nav inside the content area are fine.",
-                "A real exception goes in the allowlist: rule ui.kit-shell, the finding's target and check, a reason and an expires Y-m-d date. An entry without a reason is rejected and one without an expiry fails."
+                "Public pages use PublicShell, sign-in pages GuestShell, and a focus flow its own layout; their headers are not signed-in shells. A page's own tabs or section nav inside the content area are fine."
             ]
         },
         "ui-page.page-tabs": {
             "id": "ui-page.page-tabs",
             "recipe": "Breadcrumbs and page tabs",
-            "summary": "Breadcrumbs are the kit's bar under the header, always. A module's sibling pages are PageTabs, registered with Registry::modulePage and sent by the server as the page's layout.navigation, which <Page> draws. A record's sections are PageTabs too, from the record ViewModel's own navigation, inside the record's frame under its header. No hand-rolled sub-nav strips. Nested navigation, one level at a time, each sent by the server (Jasper, Nov 22; tey/kit 0.46.0): (1) level 2 is page tabs, one underline row; (2) pills (PageTabs variant=\"secondary\") mean a nested level (a tab's own 2 to 5 sub-pages), or a top-level module that opts in with Registry::moduleVariant('<module>', 'secondary'); its own row is then pills on every page, the dashboard included. Without it, a top-level module's row is underline tabs (Jasper, Nov 23, option B; tey/kit 0.49.3). Nested pills sit under the tabs: never a third row, never above the tabs and never a filter (filters are SegmentLinks); (3) a module whose pages carry a group (Registry::modulePage(..., group: 'Invoicing')) is a sidebar module: <Page> frames it with SettingsFrame's sidebar, one labelled group per group, and draws no tab row. Group a module at about 8 pages or more, or when its pages fall into groups; nothing switches automatically, and a nested module is never a sidebar; (4) about 15 pages or more, or parts that don't relate, get a hub landing page; (5) a page that leaves its section's layout breaks out (ui-page.back-strip). On phones each level is a select (the sidebar's groups become option groups).",
+            "summary": "Breadcrumbs are the kit's bar under the header, always. A module's sibling pages are PageTabs, registered with Registry::modulePage and sent by the server as the page's layout.navigation, which <Page> draws. A record's sections are PageTabs too, from the record ViewModel's own navigation, inside the record's frame under its header. No hand-rolled sub-nav strips. Nested navigation, one level at a time, each sent by the server: (1) level 2 is page tabs, one underline row; (2) pills (PageTabs variant=\"secondary\") mean a nested level (a tab's own 2 to 5 sub-pages), or a top-level module that opts in with Registry::moduleVariant('<module>', 'secondary'); its own row is then pills on every page, the dashboard included. Without it, a top-level module's row is underline tabs. Nested pills sit under the tabs: never a third row, never above the tabs and never a filter (filters are SegmentLinks); (3) a module whose pages carry a group (Registry::modulePage(..., group: 'Invoicing')) is a sidebar module: <Page> frames it with SettingsFrame's sidebar, one labelled group per group, and draws no tab row. Group a module at about 8 pages or more, or when its pages fall into groups; nothing switches automatically, and a nested module is never a sidebar; (4) about 15 pages or more, or parts that don't relate, get a hub landing page; (5) a page that leaves its section's layout breaks out (ui-page.back-strip). On phones each level is a select (the sidebar's groups become option groups).",
             "kit": [
                 "shell Layout (pages/Workspace/Layout.vue)",
                 "@kit/ui Page",
@@ -1250,18 +1247,17 @@
                 }
             ],
             "rules": [
-                "Breadcrumbs = bar, always (Jasper, fleet-wide): the shell's Layout draws the whole trail under the header, the current page last, so every page with route breadcrumbs shows one trail in the same place (a page with no trail gets no bar). Don't pass breadcrumbs=\"page\" and don't draw a trail inside a page. The trail comes from the route's breadcrumbs through the page ViewModel's layout().",
+                "Breadcrumbs = bar, always: the shell's Layout draws the whole trail under the header, the current page last, so every page with route breadcrumbs shows one trail in the same place (a page with no trail gets no bar). Don't pass breadcrumbs=\"page\" and don't draw a trail inside a page. The trail comes from the route's breadcrumbs through the page ViewModel's layout().",
                 "A module's sibling pages = PageTabs. Register each with Registry::modulePage($module, $ability, $label, $suffix, order:, active:) in the module's service provider, its suffix nested under the module's prefix (`bookings/calendar`, as ui-page.module-urls says; the kit warns in development otherwise). The server sends the ones the viewer may open as the page's layout.navigation, and a top-level <Page> draws them. Don't hand-write the tab list in a page.",
                 "A record's sections = PageTabs, as AppraisalBench's case pages do: the record ViewModel sets its own layout.navigation, and the record's frame (its folder Layout.vue) renders one <PageTabs> from it under the record's header. That replaces the module's tabs, so a page never has two tab rows.",
                 "No hand-rolled sub-nav strips: no row of links under the header or above the heading built from a page's own array, and no new use of the kit's deprecated SubNav strip (Layout sub-nav=\"strip\").",
-                "Breadcrumb labels (Jasper, Dec 6), applied in order. R1 index: the nav or settings sidebar label, verbatim (Jobs, Inbox).",
+                "Breadcrumb labels, applied in order. R1 index: the nav or settings sidebar label, verbatim (Jobs, Inbox).",
                 "R2 record crumb, by two questions about the model: is it a piece of work or a document (job, request, quote, invoice, order, ticket, task, booking), and does it have a user-typed name or title? Work with a name: `#{number} {name}` (#100441 Rose Apothecary bathroom). Work without: `{Type} #{number}` (Request #100123). Not work, with a name: `{name}` (Rose Apothecary). Neither: `{Type}` (Rule). The number is the record's number field, else the URL id; a prefixed reference is used verbatim without # (INV-0042 Spring order). {Type} is the singular of the index noun. Fallbacks: an empty name gives the no-name form (Job #100441), no number yet gives `Draft {type}` (Draft invoice), a record that can't load gives `{Type}`. People and companies show no number.",
                 "R3 children hang under their parent record, even with a flat URL: many per parent use R2 (Jobs › #100441 Rose Apothecary bathroom › Estimate #100002); exactly one per parent shows just its type (Jobs › #100441 Rose Apothecary bathroom › Invoice); a record's tabs use the tab label (… › Customer view).",
                 "R4 create: `New {type}` under its index, or under the parent record for a child (Jobs › New job; Jobs › #100441 … › New estimate). Never Create, Add or Create new.",
                 "R5 edit: plain `Edit` under the record crumb (Customers › Rose Apothecary › Edit). A record whose only page is its edit form has no Edit crumb; an action page is named for its action (Change plan, Merge).",
                 "R6 settings: `Settings › {section} › …`, the section named as in the settings sidebar; records inside follow R2 to R5 (Settings › Crews › North crew › Edit).",
-                "R7 labels go out in full: no Str::limit or character cut on the server. The kit's Breadcrumbs cuts each crumb in the middle (MiddleTruncate), so the number stays visible, shows the full label on hover, and cuts the current crumb last.",
-                "Check ui.breadcrumb-labels (advisory) catches what a grep can: Create/Add on a .create crumb, `Edit {thing}` on an .edit crumb, and server-side cutting. R2's form needs the model, so it is reviewed by hand."
+                "R7 labels go out in full: no Str::limit or character cut on the server. The kit's Breadcrumbs cuts each crumb in the middle (MiddleTruncate), so the number stays visible, shows the full label on hover, and cuts the current crumb last."
             ]
         },
         "ui-page.module-urls": {
@@ -1389,7 +1385,7 @@
         "ui-page.layout-rhythm": {
             "id": "ui-page.layout-rhythm",
             "recipe": "Page layout rhythm",
-            "summary": "Rules ui.action-group, ui.row-actions, ui.page-title-dup, ui.no-outer-margins, ui.page-grid, ui.primitive-pointers and ui.row-action-label. Page gaps its children, components carry no outer margins, and spacing, columns, action groups and row actions come from the kit's primitives. Advisory until listed in Configuration::$optionalRules, then fail-on-new against a baseline (standards:allowlist --baseline) that only shrinks.",
+            "summary": "Page gaps its children, components carry no outer margins, and spacing, columns, action groups and row actions come from the kit's primitives.",
             "kit": [
                 "@kit/ui Page",
                 "@kit/ui Stack",
@@ -1438,7 +1434,7 @@
             ],
             "status": "draft",
             "rules": [
-                "Two or more adjacent action controls (Button, button, DropdownConfirm, a Link with as=button or a variant) sit in a ButtonGroup, an ActionBar, a Toolbar (mixed controls such as a search box and buttons count), FormActions, the kit's ActionGroup (tey/kit 0.21, unimported or imported from @kit/ui or @/components/Kit; direction row, or column for an auth-style card's stacked full-width actions, primary first; a class such as gap-4 is fine), a native element with role=\"group\" and an aria-label or aria-labelledby, or a Page or SectionHeader actions slot. Hand-rolled stacked full-width controls (each w-full) point to <ActionGroup direction=\"column\">.",
+                "Two or more adjacent action controls (Button, button, DropdownConfirm, a Link with as=button or a variant) sit in a ButtonGroup, an ActionBar, a Toolbar (mixed controls such as a search box and buttons count), FormActions, the kit's ActionGroup (unimported or imported from @kit/ui or @/components/Kit; direction row, or column for an auth-style card's stacked full-width actions, primary first; a class such as gap-4 is fine), a native element with role=\"group\" and an aria-label or aria-labelledby, or a Page or SectionHeader actions slot. Hand-rolled stacked full-width controls (each w-full) point to <ActionGroup direction=\"column\">.",
                 "Row actions are descriptors on the row (ActionDescriptor[] as actions), rendered by the DataTable's row ActionBar, not Buttons or menus in a #cell-* or #row-actions slot; a hand-rolled table with actions in its cells becomes a DataTable.",
                 "A SectionHeader or PageSection does not repeat the Page title, and no SectionHeader size=page sits in a Page that draws its own heading. A page-level create action (a link to a *.create route) goes in <Page :actions>; the New, Create or Add label test is English-only and stays advisory.",
                 "No mt-*, mb-*, my-* or space-y-* on a Page's direct children or on the root of a component a Page renders directly: the Page's gap owns the spacing; use Stack (BlockStack on a kit before the rename) with a gap-* class, or PageSection. A flush Page holds one full-bleed child (teleports, dialogs and absolute or fixed elements aside).",
@@ -1447,14 +1443,13 @@
                 "Row action labels are short verbs (Remove, Revoke). A label never interpolates a value (Action::make(\"Revoke {$x->name}\"), 'Remove '.$grant, a model field, or a Vue action object's `${…}` label): the record goes in ariaLabel and the confirm. A literal label stays within 24 characters and 3 words, or RowActions clamps it.",
                 "A record in a restricted state (suspended, archived, cancelled, revoked) offers only its restore action (Reinstate, Restore, Reopen, Reactivate). It may also offer at most one final action, such as Delete or Remove, when that state allows it.",
                 "Every other action comes back only after the record is restored.",
-                "The server enforces this in the policy and the action list. Hiding actions in the UI is not enough.",
-                "A real exception goes in the allowlist: the rule, the finding's target and check, a reason and an expires Y-m-d date."
+                "The server enforces this in the policy and the action list. Hiding actions in the UI is not enough."
             ]
         },
         "ui-page.tinted-ground": {
             "id": "ui-page.tinted-ground",
             "recipe": "Tinted page ground",
-            "summary": "Rule ui.surface-on-tinted-ground (warn only). A theme whose page ground is tinted declares it with one token, --kit-ground: tinted, in its own resources/css. On it the content sits on cards and the page chrome stays on the ground; from tey/kit 0.15.27 the kit's DataTable, EmptyState, Workbench and PageSection draw that card themselves, and FormCard is a card on any ground.",
+            "summary": "A theme whose page ground is tinted declares it with one token, --kit-ground: tinted, in its own resources/css. On it the content sits on cards and the page chrome stays on the ground; the kit's DataTable, EmptyState, Workbench and PageSection draw that card themselves, and FormCard is a card on any ground.",
             "kit": [
                 "@kit/ui Page",
                 "@kit/ui DataTable",
@@ -1482,9 +1477,9 @@
             "status": "draft",
             "rules": [
                 "Declare a tinted ground with --kit-ground: tinted on :root in the app's own CSS, next to the colours: the ground (--background, or --shell-ground for the shell alone) and a lighter --card. A white ground declares nothing.",
-                "On a tinted ground, content sits on a card (bg-card text-card-foreground border rounded-xl, as a dashboard widget): the kit's DataTable, EmptyState, Workbench and PageSection content draw it from tey/kit 0.15.27, and FormCard and the form Section are cards already. Never a card inside a card.",
+                "On a tinted ground, content sits on a card (bg-card text-card-foreground border rounded-xl, as a dashboard widget): the kit's DataTable, EmptyState, Workbench and PageSection content draw it, and FormCard and the form Section are cards already. Never a card inside a card.",
                 "Page, PageGrid and the page chrome stay on the ground: the page header, breadcrumbs, SubNav, tabs and section headings. PageSection surface=\"none\" leaves a section's content on the ground.",
-                "A raw <table> or <form> is never a direct child of Page, PageGrid or PageGridItem on a tinted ground: use DataTable or FormCard, or put it in a Card or a PageSection. On a kit before 0.15.27 a DataTable there needs a card too.",
+                "A raw <table> or <form> is never a direct child of Page, PageGrid or PageGridItem on a tinted ground: use DataTable or FormCard, or put it in a Card or a PageSection.",
                 "Contrast on a tinted ground: --card against the ground at least 1.1:1 with a --border edge, --border against --card at least 1.5:1, --input against --card at least 3:1, and --foreground and --muted-foreground at least 4.5:1 on the ground and on the card (tey/kit's test:token-contrast)."
             ],
             "related": [
@@ -1710,7 +1705,7 @@
                 }
             ],
             "rules": [
-                "Write the actions out by name (Jasper, fleet-wide): the server sends a keyed map of Action descriptors (null or absent means not allowed), and the #actions slot places each in a ButtonGroup with InertiaAction, the rest as DropdownAction in its #menu. A catch-all renderer (Page :actions, ActionBar, FloatingToolbar :actions) is not the default.",
+                "Write the actions out by name: the server sends a keyed map of Action descriptors (null or absent means not allowed), and the #actions slot places each in a ButtonGroup with InertiaAction, the rest as DropdownAction in its #menu. A catch-all renderer (Page :actions, ActionBar, FloatingToolbar :actions) is not the default.",
                 "At most one filled primary and three visible actions; the rest go in the #menu.",
                 "On phone only the primary stays visible; everything else is in More. A status (saving, saved, error) goes in the #status slot or the status prop, which is aria-live polite."
             ]
@@ -1810,7 +1805,7 @@
         "ui-page.data-table": {
             "id": "ui-page.data-table",
             "recipe": "Data table list",
-            "summary": "Sorting, search, filters, row actions with confirmation, selection and bulk actions through the kit DataTable (tey/kit 0.4.8+), not a hand-rolled table. The server declares everything with TableQuery: columns and their sorts, labelled filters with their options (`choices`; any other value is a 400) and bulk Actions (`bulk`), which make rows selectable. BulkBar floats over the page while rows are selected (registered with useStickyBars) and posts `ids[]`; the handler resolves them with TableSelection inside its own scope, which refuses the whole request (422) if any id is not there. Reordering is not covered yet.",
+            "summary": "Sorting, search, filters, row actions with confirmation, selection and bulk actions through the kit DataTable, not a hand-rolled table. The server declares everything with TableQuery: columns and their sorts, labelled filters with their options (`choices`; any other value is a 400) and bulk Actions (`bulk`), which make rows selectable. BulkBar floats over the page while rows are selected (registered with useStickyBars) and posts `ids[]`; the handler resolves them with TableSelection inside its own scope, which refuses the whole request (422) if any id is not there. Reordering is not covered yet.",
             "kit": [
                 "@kit/ui DataTable",
                 "@kit/ui IndexToolbar",
@@ -2283,7 +2278,7 @@
         "ui-page.select-choice": {
             "id": "ui-page.select-choice",
             "recipe": "Choosing a select",
-            "summary": "A judgement call, not a check (Jasper, 2026-11-18): InputSelect is the standard go-to; a plain Select is right only for a short fixed list the code owns, that always holds a value, needs no search and has no \"none\" choice (a status on a dense settings row, a unit beside a number, a role from three). Ask at build time: does the list come from data, or can it grow? Will anyone need to search it? Is the field optional, or must people be able to clear it? Does \"no choice\" need its own label (\"Any scope\", \"No team\")? Any yes means InputSelect (search past 8 options or `filter=\"remote\"`, `clearable`, the empty label as its placeholder). A choice that changes what a page shows (a sort order, a view) is InlineDropdown, not a bordered field. See tey/kit docs/form-fields.md, \"Choosing a select\".",
+            "summary": "A judgement call, not a check: InputSelect is the standard go-to; a plain Select is right only for a short fixed list the code owns, that always holds a value, needs no search and has no \"none\" choice (a status on a dense settings row, a unit beside a number, a role from three). Ask at build time: does the list come from data, or can it grow? Will anyone need to search it? Is the field optional, or must people be able to clear it? Does \"no choice\" need its own label (\"Any scope\", \"No team\")? Any yes means InputSelect (search past 8 options or `filter=\"remote\"`, `clearable`, the empty label as its placeholder). A choice that changes what a page shows (a sort order, a view) is InlineDropdown, not a bordered field. See tey/kit docs/form-fields.md, \"Choosing a select\".",
             "kit": [
                 "@kit/ui InputSelect"
             ],
@@ -2363,7 +2358,7 @@
         "ui-page.brand-config": {
             "id": "ui-page.brand-config",
             "recipe": "Brand in config",
-            "summary": "Rule brand.no-env-colours (warn only). The app's brand (its name, colours and logo) is a committed config/brand.php, not KIT_BRAND_* env keys: env keeps only secrets and per-environment values. `php artisan kit:brand:migrate` writes config/brand.php from the env keys. The rule becomes an error in the tey/kit 0.16 era.",
+            "summary": "The app's brand (its name, colours and logo) is a committed config/brand.php, not KIT_BRAND_* env keys: env keeps only secrets and per-environment values. `php artisan kit:brand:migrate` writes config/brand.php from the env keys.",
             "kit": [],
             "make": null,
             "checks": [
@@ -2388,13 +2383,12 @@
             "rules": [
                 "The brand lives in config/brand.php as committed values. Neither config/brand.php nor config/kit.php reads it with env('KIT_BRAND_…').",
                 ".env.example and every committed .env.* file carry no KIT_BRAND_* keys; .env itself is never committed and is not read.",
-                "To move an app: run `php artisan kit:brand:migrate`, commit config/brand.php, then delete the KIT_BRAND_* lines from the env files.",
-                "Warn only until the tey/kit 0.16 era, when the rule becomes an error."
+                "To move an app: run `php artisan kit:brand:migrate`, commit config/brand.php, then delete the KIT_BRAND_* lines from the env files."
             ],
             "related": [
                 "ui-page.styling"
             ],
-            "graduate": "To a ready leaf, and the rule to an error, in the tey/kit 0.16 era, once kit:brand:migrate has shipped and the apps have moved."
+            "graduate": "To a ready leaf, and the rule to an error, once the apps have moved off KIT_BRAND_* env keys."
         },
         "ui-page.app-wide.byo": {
             "id": "ui-page.app-wide.byo",
@@ -2491,7 +2485,7 @@
         "ui-page.activity-feed": {
             "id": "ui-page.activity-feed",
             "recipe": "activity-stream adoption",
-            "summary": "Publish activity through the activity-stream service's verb guide and authoriser, and render its feed; never a hand-built activity table. The feed is a side effect, never the source (Jasper, Nov 22) — a domain event drives the business work and the feed is one of its subscribers, so no business listener (billing, access, agreements, notification routing) listens to the activity-stream service's own events (they fire only when feed rows change), and an Action dispatches a domain event implementing PublishesToFeed instead of publishing inline; only a listener that shapes the feed itself, marked @feed-presentation with its reason.",
+            "summary": "Publish activity through the activity-stream service's verb guide and authoriser, and render its feed; never a hand-built activity table. The feed is a side effect, never the source — a domain event drives the business work and the feed is one of its subscribers, so no business listener (billing, access, agreements, notification routing) listens to the activity-stream service's own events (they fire only when feed rows change), and an Action dispatches a domain event implementing PublishesToFeed instead of publishing inline; only a listener that shapes the feed itself, marked @feed-presentation with its reason.",
             "kit": [],
             "make": null,
             "checks": [

@@ -7,6 +7,7 @@ use Symfony\Component\Yaml\Yaml;
 use Tey\Standards\Enforcement\CheckReport;
 use Tey\Standards\Enforcement\Installer;
 use Tey\Standards\Enforcement\Maker;
+use Tey\Standards\Enforcement\PatternCommand;
 use Tey\Standards\Patterns\Branch;
 use Tey\Standards\Patterns\Compiler;
 use Tey\Standards\Patterns\KitExports;
@@ -107,6 +108,20 @@ test('the shipped catalog.json is the compiled YAML', function () {
     $compiled = json_encode(Compiler::compile(patternSources()), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
 
     expect(file_get_contents(patternSources().'/catalog.json'))->toBe($compiled, 'Run php bin/standards patterns:compile.');
+});
+
+test('catalog prose carries no attributions or decision dates', function () {
+    // Leaf text is generated into every app's skills; who decided a rule and when belongs in git history.
+    $found = [];
+    foreach ([...glob(patternSources().'/*.yaml'), ...glob(patternSources().'/features/*.yaml')] as $file) {
+        foreach (file($file) as $number => $line) {
+            if (preg_match('/\((Jasper|Owner)\b|\b20\d\d-\d\d-\d\d\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/', $line) === 1) {
+                $found[] = basename($file).':'.($number + 1);
+            }
+        }
+    }
+
+    expect($found)->toBe([]);
 });
 
 test('the tree starts at "What are you building?" with the eight branches', function () {
@@ -888,20 +903,11 @@ test('device pairing holds the pairing rules, and the signed-guest, workbench an
         ->and($lookup->find(['answers' => ['Who can see or do something', 'No, a signed-in user', 'Workspace membership', 'Someone invited to act on one record, with no other access']])['id'])->toBe('access-tenancy.membership.scoped-guest');
 });
 
-test('a draft leaf\'s conventions reach its generated skill', function () {
-    $base = sys_get_temp_dir().'/standards-skill-'.bin2hex(random_bytes(6));
-    mkdir($base);
+test('a draft leaf\'s conventions, kit and related leaves reach standards:pattern', function () {
+    $text = PatternCommand::text((new Lookup(TreeCatalog::shipped()))->recipe('ui-page.external-sync'));
 
-    try {
-        (new Installer($base, TreeCatalog::shipped()))->skills();
-        $skill = (string) file_get_contents($base.'/.ai/skills/standards-ui-page-external-sync/SKILL.md');
-
-        expect($skill)->toContain("Conventions:\n- The page's actions are server action descriptors")
-            ->toContain('Related: `background.job`, `ui-page.external-link`.')
-            ->toContain('Graduates: Graduate to a kit recipe when a second app needs it.');
-    } finally {
-        (new Filesystem)->deleteDirectory($base);
-    }
+    expect($text)->toContain("conventions: rules The page's actions are server action descriptors")
+        ->toContain('related: background.job, ui-page.external-link');
 });
 
 test('related must name other leaves, and rules a list of strings', function () {
