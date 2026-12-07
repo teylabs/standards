@@ -31,8 +31,25 @@ final class FrontendSource
     public function appFiles(): array
     {
         $kit = KitOwnership::of($this->config);
+        $generated = $this->generatedTypes();
 
-        return array_filter($this->files(), fn (string $source, string $path): bool => ! $kit->owns($path, $source), ARRAY_FILTER_USE_BOTH);
+        return array_filter($this->files(), fn (string $source, string $path): bool => ! $kit->owns($path, $source) && ! str_ends_with($path, '.generated.d.ts') && ! in_array($path, $generated, true), ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
+     * Type files spatie/laravel-typescript-transformer writes (its config's `output_file`, as written, relative to the app): they restate PHP shapes the
+     * PHP-side rules already read, so the app-code rules skip them, as they skip any `*.generated.d.ts`.
+     *
+     * @return list<string>
+     */
+    private function generatedTypes(): array
+    {
+        $config = $this->config->base.'/config/typescript-transformer.php';
+        if (! is_file($config) || preg_match_all('~[\'"]output_file[\'"]\s*=>\s*(?:(resource_path|base_path)\s*\(\s*)?[\'"]([^\'"]+\.ts)[\'"]~', (string) file_get_contents($config), $matches, PREG_SET_ORDER) === 0) {
+            return [];
+        }
+
+        return array_map(fn (array $match): string => ($match[1] === 'resource_path' ? 'resources/' : '').ltrim($match[2], '/'), $matches);
     }
 
     public static function script(string $path, string $source): string

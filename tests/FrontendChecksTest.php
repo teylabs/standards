@@ -336,6 +336,26 @@ test('descriptors ignores ARIA roles, domain roles, identifiers that merely cont
     'can() on a Vue ref' => ['x.vue', "<script setup>\nconst ok = editorRef.value?.can().undo();\n</script>\n<template><button :disabled=\"!editor.can().redo()\"/></template>"],
 ]);
 
+test('descriptors skips type files the TypeScript transformer writes: any *.generated.d.ts, and the output_file its config names', function () {
+    $wire = "export type Ticket = { can_dig_from: string; can_send: Array<string> };";
+    expect(descriptorFindings('types.generated.d.ts', $wire))->toBe([])
+        ->and(descriptorFindings('types.d.ts', $wire))->toBe(['boolean can-map']);
+
+    $base = sys_get_temp_dir().'/standards-descriptors-'.bin2hex(random_bytes(6));
+    mkdir($base.'/resources/js/types', 0777, true);
+    mkdir($base.'/routes');
+    mkdir($base.'/config');
+    file_put_contents($base.'/config/typescript-transformer.php', "<?php\n\nreturn [\n    'output_file' => resource_path('js/types/wire.d.ts'),\n];\n");
+    file_put_contents($base.'/resources/js/types/wire.d.ts', $wire);
+    file_put_contents($base.'/resources/js/types/other.d.ts', $wire);
+
+    try {
+        expect(array_column((new Conformance(frontendConfiguration('Bad', ['base' => $base])))->violations('descriptors'), 'target'))->toBe(['resources/js/types/other.d.ts']);
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
+
 test('js-imports hints the parent\'s range for an undeclared package another declared one depends on (@inertiajs/core under @inertiajs/vue3)', function () {
     $base = dirname(__DIR__).'/.phpunit.cache/inertia-'.bin2hex(random_bytes(5));
     mkdir($base.'/client', 0777, true);
