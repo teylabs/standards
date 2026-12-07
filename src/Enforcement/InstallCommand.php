@@ -11,7 +11,7 @@ final class InstallCommand extends Command
 {
     public $signature = 'standards:install {--extract : Move a Configuration built inline in an Arch test into tests/Arch/configuration.php, and make the test require it; installs nothing else} {--dry-run : Show the files it would write, created or modified, and write nothing (with or without --extract)} {--json : Print the plan as JSON}';
 
-    public $description = 'Write the pattern index, agent skills, Claude hooks and pre-push hook into this app';
+    public $description = 'Write the pattern index, Claude hooks and pre-push hook into this app';
 
     public function handle(): int
     {
@@ -54,8 +54,6 @@ final class InstallCommand extends Command
         foreach ($lines as $line) {
             $this->line('✓ '.$line);
         }
-
-        $this->line('Run php artisan boost:install (or boost:update) to publish the .ai/skills into every agent.');
 
         return 0;
     }

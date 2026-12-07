@@ -717,7 +717,7 @@ It uploads `standards-report.json` as the `standards-report` artifact. **Pre-pus
 `php artisan standards:install` writes, and on re-run refreshes, only what it owns:
 
 - **AGENTS.md:** the pattern index between `<!-- tey/standards:patterns:start -->` and `:end` markers. It leads with the one always-loaded line, "Before implementing a page, action, MCP tool, setting… call bakery.find (offline: `php artisan standards:pattern`)", then "Traverse before you build". Text outside the markers is kept; an unmatched marker stops the install.
-- **Skills:** one per recipe (leaves that aren't gaps) in `.ai/skills/standards-*` for Boost (`boost:install` / `boost:update` publishes them). The same file goes in `.claude/skills/standards-*` with `paths:` globs, so it loads when an agent edits a matching folder.
+- **No per-recipe skills.** A leaf's full text (make command, kit components, checks, conventions, related leaves) comes from `php artisan standards:pattern --recipe=<leaf>`. Re-running the install removes the `standards-*` skills earlier versions wrote in `.ai/skills` and `.claude/skills`, and any `.agents`, `.claude` or `.codex` skill link left pointing at one.
 - **`.claude/settings.json` hooks:** merged into existing settings. Other keys and hooks are kept, and an invalid file is refused, never overwritten. Every hook first checks for `vendor/tey/standards/bin/standards` and exits 0 without it. It also does nothing unless the directory has `artisan` and a `composer.json` that requires `tey/standards`, so fleet and house-rules repositories are never blocked.
 
 | Hook | Event | Effect |
@@ -1036,7 +1036,7 @@ It runs `standards:first-pass --ci`, which writes that commit's per-file finding
 
 ## Agent guidance
 
-The package ships a Laravel Boost guideline. Select `tey/standards` during `php artisan boost:install` to include it in the application's agent instructions. `standards:install` adds the pattern index, per-recipe skills and Claude hooks described above.
+The package ships a Laravel Boost guideline. Select `tey/standards` during `php artisan boost:install` to include it in the application's agent instructions. `standards:install` adds the pattern index and Claude hooks described above.
 
 *Changelog: 2026-10-12 — trial `tey/standards` package with configured checks, exact stale-checked ratchets, seeded negative controls and a package-source-only strict preset.*
 *Changelog: 2026-10-13 — added offline deploy preflight, registered checks, CI mode, timeout guards and persistent emergency skips; mail warns at deploy time, while generic --strict promotes failed results but not advisories for CI. (#105)*

@@ -7,6 +7,7 @@ use Symfony\Component\Yaml\Yaml;
 use Tey\Standards\Enforcement\CheckReport;
 use Tey\Standards\Enforcement\Installer;
 use Tey\Standards\Enforcement\Maker;
+use Tey\Standards\Enforcement\PatternCommand;
 use Tey\Standards\Patterns\Branch;
 use Tey\Standards\Patterns\Compiler;
 use Tey\Standards\Patterns\KitExports;
@@ -902,21 +903,11 @@ test('device pairing holds the pairing rules, and the signed-guest, workbench an
         ->and($lookup->find(['answers' => ['Who can see or do something', 'No, a signed-in user', 'Workspace membership', 'Someone invited to act on one record, with no other access']])['id'])->toBe('access-tenancy.membership.scoped-guest');
 });
 
-test('a draft leaf\'s conventions reach its generated skill', function () {
-    $base = sys_get_temp_dir().'/standards-skill-'.bin2hex(random_bytes(6));
-    mkdir($base);
+test('a draft leaf\'s conventions, kit and related leaves reach standards:pattern', function () {
+    $text = PatternCommand::text((new Lookup(TreeCatalog::shipped()))->recipe('ui-page.external-sync'));
 
-    try {
-        (new Installer($base, TreeCatalog::shipped()))->skills();
-        $skill = (string) file_get_contents($base.'/.ai/skills/standards-ui-page-external-sync/SKILL.md');
-
-        expect($skill)->toContain("Conventions:\n- The page's actions are server action descriptors")
-            ->toContain('Related: `background.job`, `ui-page.external-link`.')
-            ->not->toContain('Graduates:')
-            ->not->toContain('Checks:');
-    } finally {
-        (new Filesystem)->deleteDirectory($base);
-    }
+    expect($text)->toContain("conventions: rules The page's actions are server action descriptors")
+        ->toContain('related: background.job, ui-page.external-link');
 });
 
 test('related must name other leaves, and rules a list of strings', function () {

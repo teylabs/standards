@@ -304,7 +304,7 @@ test('standards:install --dry-run (without --extract) plans the whole install an
             '.claude/settings.json' => 'created',
             'boost.json' => 'created',
         ])
-        ->and(array_filter(array_column($plan['files'], 'path'), fn (string $path): bool => str_starts_with($path, '.ai/skills/')))->not->toBeEmpty();
+        ->and(array_filter(array_column($plan['files'], 'path'), fn (string $path): bool => str_starts_with($path, '.ai/skills/')))->toBe([]);
 
     $text = installCommand($base, ['--dry-run' => true]);
 
