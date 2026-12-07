@@ -95,6 +95,10 @@ test('a page that reads into a structured prop is a finding; scalars, v-if, v-fo
             limits: { accept: string; maxBytes: number };
             summary: OrderSummary | null;
             rows: OrderRow[];
+            detail: {
+                link: OrderLink;
+                issue: { id: number };
+            };
         };
         TS);
     $check = function (string $template, string $script = ''): array {
@@ -110,6 +114,9 @@ test('a page that reads into a structured prop is a finding; scalars, v-if, v-fo
     ]);
     expect($check('<div />', 'const first = computed(() => props.rows.at(0));'))->toBe(['page reads into its prop rows (at): hand it whole to a child with v-bind']);
     expect($check('<p>{{ order.limits.accept }}</p>'))->toBe([], 'another object\'s field of the same name is not the prop');
+    // [L] Hubcommons: a nested type's fields are not props, prose is not code, and a v-for or slot name shadows a prop.
+    expect($check('<p>Open the link. It opens your note. To edit, see rows.first in the guide.</p><Detail v-bind="detail" /><Row v-for="(issue, i) in rows" :key="issue.id" /><Item #default="{ limits }">{{ limits.accept }}</Item>'))->toBe([]);
+    expect($check('<p>{{ detail.link }}</p>'))->toBe(['page reads into its prop detail (link): hand it whole to a child with v-bind']);
 });
 
 test('a page whose generated type is not found is not judged', function () {
