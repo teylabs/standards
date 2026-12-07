@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.25.1 - 2026-12-07
+
+### Fixed
+
+- **`ui.page-title-dup` catches bound titles.** A `SectionHeader` or `PageSection` whose `:title` is the same expression as its Page's `:title` (whitespace aside) is now flagged; before, only literal `title` attributes were compared.
+
 ## v0.25.0 - 2026-12-06
 
 ### Added

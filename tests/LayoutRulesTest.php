@@ -249,6 +249,17 @@ test('ui.page-title-dup flags a repeated title and a page-level SectionHeader an
     ]);
 });
 
+test('ui.page-title-dup flags a section bound to the same title expression as its Page, and passes a different one', function () {
+    expect(layoutFindings(Layout::PAGE_TITLE, ['pages/Lead.vue' => <<<'VUE'
+        <Page :title="lead.name">
+            <SectionHeader :title="lead .name" />
+            <PageSection :title="lead.company" />
+        </Page>
+        VUE]))->toBe([
+        'resources/js/pages/Lead.vue:3 <SectionHeader> repeats the Page title (:title="lead.name"): the heading is Page\'s; drop it or give the section its own title',
+    ]);
+});
+
 test('ui.page-title-dup passes a Page that hides its heading and a dynamic Page title', function () {
     expect(layoutFindings(Layout::PAGE_TITLE, ['pages/Posts.vue' => <<<'VUE'
         <Page :heading="false"><SectionHeader title="Posts" size="page" /></Page>
