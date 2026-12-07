@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.28.0 - 2026-12-07
+
+### Added
+
+- **Pattern leaf `data-actions.comments`**, pointing at the Bakery's private `mod:bakery/comments {Name}` recipe (butter/bakery v0.22.0): comments on any workspace record with replies, kit Media attachments, the kit's CommentThread, a feed story and MCP parity tools. Reached from the model question.
+
 ## v0.27.0 - 2026-12-07
 
 ### Added

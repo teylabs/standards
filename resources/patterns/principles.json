@@ -6167,6 +6167,19 @@
             "mode": "review"
         },
         {
+            "id": "STD-data-actions.comments",
+            "section": "tey/standards decision-tree leaves",
+            "source": "standards patterns, status ready",
+            "rule": "comments: Comments on any workspace record, with replies and attachments, shown in the kit's CommentThread and posted to the feed. Scaffold it with the Bakery's comments recipe (private, needs tey/kit and Storyfeed).",
+            "check": "`mod:bakery/comments {Name}`; standards checks: none; paths: none",
+            "applies_to": [
+                "data-actions"
+            ],
+            "tree_leaf": "data-actions.comments",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "STD-data-actions.api-op",
             "section": "tey/standards decision-tree leaves",
             "source": "standards patterns, status gap",
