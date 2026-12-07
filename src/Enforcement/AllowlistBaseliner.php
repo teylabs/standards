@@ -57,13 +57,20 @@ final class AllowlistBaseliner
         foreach ($findings as $finding) {
             $identity = ['rule' => (string) $finding['rule'], 'target' => (string) $finding['target'], 'check' => (string) $finding['check']];
 
-            if (in_array($identity['rule'], $rules, true) && ! isset($listed[$key($identity)])) {
-                $listed[$key($identity)] = true;
-                $added[] = $identity;
+            if (! in_array($identity['rule'], $rules, true)) {
+                continue;
+            }
+            if (isset($added[$key($identity)])) {
+                $added[$key($identity)]['count'] = ($added[$key($identity)]['count'] ?? 1) + 1;
+            } elseif (! isset($listed[$key($identity)])) {
+                $added[$key($identity)] = $identity;
             }
         }
 
         $kept = count(array_filter($before, fn (array $entry): bool => in_array((string) ($entry['rule'] ?? ''), $rules, true)));
+
+        // Several identical findings in one file are one entry with their count, so a further one fails the gate.
+        $added = array_values($added);
 
         if ($added === []) {
             return ['file' => $relative, 'rules' => $rules, 'expires' => $expires, 'added' => [], 'kept' => $kept, 'contents' => $source];
@@ -81,7 +88,8 @@ final class AllowlistBaseliner
                 ."'check' => ".$quote($entry['check']).', '
                 ."'reason' => ".$quote($reason).', '
                 ."'date' => '".$today->format('Y-m-d')."', "
-                ."'expires' => '{$expires}'],\n";
+                ."'expires' => '{$expires}'"
+                .(isset($entry['count']) ? ", 'count' => {$entry['count']}" : '')."],\n";
         }
 
         // Before the list's closing bracket, on lines of their own, after a comma if the last entry lacks one.
@@ -89,7 +97,7 @@ final class AllowlistBaseliner
         $separator = $before !== [] && ! str_ends_with($head, ',') && ! str_ends_with($head, '[') ? ',' : '';
         $contents = $head.$separator."\n".$lines.substr($source, $close);
 
-        $expected = [...$before, ...array_map(fn (array $entry): array => [...$entry, 'reason' => $reason, 'date' => $today->format('Y-m-d'), 'expires' => $expires], $added)];
+        $expected = [...$before, ...array_map(fn (array $entry): array => [...array_diff_key($entry, ['count' => true]), 'reason' => $reason, 'date' => $today->format('Y-m-d'), 'expires' => $expires, ...(isset($entry['count']) ? ['count' => $entry['count']] : [])], $added)];
 
         if (self::load($contents, $relative) !== $expected) {
             throw new InvalidArgumentException("{$relative} could not be baselined safely; add the entries by hand.");

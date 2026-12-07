@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.27.0 - 2026-12-07
+
+### Added
+
+- **Allowlist entries can carry a `count`** ([L] Hubcommons). Entries match by rule, file and message, so one entry used to cover any number of identical findings in its file. An entry with `'count' => N` now allows at most N; one more fails the gate as a violation. `standards:allowlist --baseline` writes the count when a file has the same finding more than once. Entries without a count behave as before; re-run the baseline (after deleting those entries) to add counts to existing ones.
+
 ## v0.26.1 - 2026-12-07
 
 ### Fixed
