@@ -254,7 +254,7 @@ final readonly class CiTriggers
             // event, so a push never cancels a pull request, nightly or dispatched full run, and the newest SHA always finishes.
             $sanctioned = $this->pushToMain && preg_match('/\bgithub\s*\.\s*ref\b/', $group) === 1 && preg_match('/\bgithub\s*\.\s*event_name\b/', $group) === 1;
 
-            if (! $sanctioned && ($cancel === true || (is_string($cancel) && preg_match('/^(?:true|\$\{\{\s*true\s*\}\})$/i', trim($cancel)) === 1))) {
+            if (! $sanctioned && ($cancel === true || (is_string($cancel) && $this->mayCancelMain($cancel)))) {
                 $findings[] = ['job' => (string) $name, 'reason' => 'concurrency: condition cancel-in-progress on pull_request so push/main runs finish.'];
             }
 
@@ -271,6 +271,29 @@ final readonly class CiTriggers
         }
 
         return $findings;
+    }
+
+    /**
+     * A cancel-in-progress expression may cancel a main run unless every `||` branch is narrowed to pull requests (an event_name
+     * test for pull_request) or to a ref other than a default branch (ref is not main, or ref is a side branch such as kit/compliance).
+     * `false` never cancels; `true`, "event_name is not schedule" and anything else unread may.
+     */
+    private function mayCancelMain(string $cancel): bool
+    {
+        $expression = trim((string) preg_replace('/^\$\{\{(.*)\}\}$/s', '$1', trim($cancel)));
+        if (preg_match('/^false$/i', $expression) === 1) {
+            return false;
+        }
+        foreach (explode('||', $expression) as $branch) {
+            $prOnly = preg_match('/\bgithub\s*\.\s*event_name\s*==\s*[\'"]pull_request(?:_target)?[\'"]/', $branch) === 1;
+            $offMain = preg_match('/\bgithub\s*\.\s*ref\s*!=\s*[\'"]refs\/heads\/([^\'"]+)[\'"]/', $branch, $not) === 1 && in_array($not[1], $this->defaultBranches, true);
+            $otherRef = preg_match('/\bgithub\s*\.\s*ref\s*==\s*[\'"]refs\/heads\/([^\'"]+)[\'"]/', $branch, $is) === 1 && ! in_array($is[1], $this->defaultBranches, true);
+            if (! $prOnly && ! $offMain && ! $otherRef) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
