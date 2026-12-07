@@ -9,7 +9,7 @@ use InvalidArgumentException;
 
 final class Ratchet
 {
-    /** @var list<array{rule: string, target: string, check: string, reason: string, date: string, expires: ?string}> */
+    /** @var list<array{rule: string, target: string, check: string, reason: string, date: string, expires: ?string, count: ?int}> */
     private readonly array $entries;
 
     /**
@@ -28,7 +28,12 @@ final class Ratchet
                 'reason' => self::field($entry, 'reason'),
                 'date' => self::field($entry, 'date'),
                 'expires' => isset($entry['expires']) ? self::field($entry, 'expires') : null,
+                'count' => $entry['count'] ?? null,
             ];
+
+            if ($entry['count'] !== null && (! is_int($entry['count']) || $entry['count'] < 1)) {
+                throw new InvalidArgumentException('Conformance exception [count] must be a whole number of at least 1.');
+            }
 
             $date = DateTimeImmutable::createFromFormat('!Y-m-d', $entry['date']);
 
@@ -57,7 +62,7 @@ final class Ratchet
         $this->entries = $validated;
     }
 
-    /** @return list<array{rule: string, target: string, check: string, reason: string, date: string, expires: ?string}> */
+    /** @return list<array{rule: string, target: string, check: string, reason: string, date: string, expires: ?string, count: ?int}> */
     public function entries(): array
     {
         return $this->entries;
@@ -97,8 +102,19 @@ final class Ratchet
 
         $actual = array_map(fn (array $entry): string => $entry['target'].' | '.$entry['check'], $violations);
 
+        // An entry with a count allows that many identical findings in its file; one more is a new violation (without a count, any number).
+        $occurrences = array_count_values($actual);
+        $over = [];
+        foreach ($this->entries as $entry) {
+            $key = $entry['target'].' | '.$entry['check'];
+            if ($entry['rule'] === $rule && $entry['count'] !== null && ($occurrences[$key] ?? 0) > $entry['count']) {
+                $over[] = "violation: {$key} (".$occurrences[$key]." found, the exception allows {$entry['count']})";
+            }
+        }
+
         return [
-            ...array_map(fn (string $key): string => "violation: {$key}", array_values(array_diff($actual, $allowed))),
+            ...array_map(fn (string $key): string => "violation: {$key}", array_values(array_unique(array_diff($actual, $allowed)))),
+            ...$over,
             ...array_map(fn (string $key): string => "stale exception, delete it: {$key}", array_values(array_diff($allowed, $actual))),
             ...array_map(fn (string $key): string => "exception has no expiry, give it an `expires` Y-m-d date (php artisan standards:allowlist --stamp-expiry=YYYY-MM-DD dates them all): {$key}", $undated),
         ];
