@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.26.1 - 2026-12-07
+
+### Fixed
+
+- **Rule 51 reads `cancel-in-progress` expressions** ([L] Bluecone). Before, only a literal `true` was flagged, so `${{ github.event_name != 'schedule' }}`, which cancels main pushes, passed. An expression now passes only when every `||` branch is narrowed to pull requests or to a ref other than a default branch. Every fleet app's current workflows still pass.
+
 ## v0.26.0 - 2026-12-07
 
 ### Added

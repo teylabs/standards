@@ -628,3 +628,20 @@ test('[rule 51] push-to-main apps may cancel older main runs when the group is k
     $write($workflow);
     expect($reasons(true))->toContain('concurrency');
 });
+
+test('[rule 51] a cancel-in-progress expression passes only when every branch is narrowed to pull requests or a non-default ref', function (string $cancel, bool $flagged) {
+    $workflow = Yaml::parseFile(dirname(__DIR__).'/fixtures/CI/compliant.yml');
+    $workflow['concurrency']['cancel-in-progress'] = $cancel;
+    file_put_contents($this->ciBase.'/.github/workflows/tests.yml', Yaml::dump($workflow, 10));
+    $reasons = array_map(fn (array $f): string => strtok($f['reason'], ':'), (new CiTriggers($this->ciBase, drafts: 'lint', eventPath: ''))->findings());
+
+    expect(in_array('concurrency', $reasons, true))->toBe($flagged);
+})->with([
+    'pull requests only' => ["\${{ github.event_name == 'pull_request' }}", false],
+    'not main' => ["\${{ github.ref != 'refs/heads/main' }}", false],
+    'pull requests or a side branch push' => ["\${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/kit/compliance') }}", false],
+    'false' => ['false', false],
+    'everything but schedule' => ["\${{ github.event_name != 'schedule' }}", true],
+    'pull requests or main' => ["\${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}", true],
+    'not a side branch' => ["\${{ github.ref != 'refs/heads/develop' }}", true],
+]);
