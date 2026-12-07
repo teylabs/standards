@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.2 - 2026-12-07
+
+### Fixed
+
+- **`vm.nested-reach` false positives on typed module pages** ([L] Hubcommons). It reads only a ViewModel type's top-level fields as props, not the fields of a nested object type. In the template it reads only `{{ }}` and bound attributes, so prose such as "your note. To" no longer counts. A name bound by `v-for` or a slot shadows a prop of the same name.
+
 ## v0.30.1 - 2026-12-07
 
 ### Fixed

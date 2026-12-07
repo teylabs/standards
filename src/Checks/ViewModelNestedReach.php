@@ -32,9 +32,20 @@ final class ViewModelNestedReach
                 continue;
             }
             $template = FrontendSource::template($contents);
+            // Only expressions are code: {{ }} and bound attributes (v-*, :x, @x, #x). Prose between tags is not read.
+            preg_match_all('~\{\{(.*?)\}\}|(?<![\w-])(?:v-[\w:.-]+|:[\w.-]+|@[\w.:-]+|#[\w.-]+)\s*=\s*(["\'])(.*?)\2~s', $template, $expressions, PREG_SET_ORDER);
+            $code = implode("\n", array_map(fn (array $e): string => ($e[1] ?? '') !== '' ? $e[1] : ($e[3] ?? ''), $expressions));
+            // Names a v-for or a slot binds shadow a prop of the same name inside the template.
+            $scoped = [];
+            preg_match_all('~(?<![\w-])v-for\s*=\s*(["\'])\s*\(?(.*?)\)?\s+(?:in|of)\s~s', $template, $loops);
+            preg_match_all('~(?<![\w-])(?:v-slot(?::[\w.-]+)?|#[\w.-]+)\s*=\s*(["\'])(.*?)\1~s', $template, $slots);
+            foreach ([...$loops[2], ...$slots[2]] as $binding) {
+                preg_match_all('~[A-Za-z_$][\w$]*~', preg_replace('~:\s*[A-Za-z_$][\w$]*|=[^,}]*~', '', $binding) ?? '', $names);
+                $scoped = [...$scoped, ...$names[0]];
+            }
             foreach ($types[$match[1]] as $prop) {
                 $name = preg_quote($prop, '/');
-                preg_match_all('/(?<![\w.$])'.$name.'\s*\??\.\s*([A-Za-z_$][\w$]*)/', $template, $inTemplate);
+                preg_match_all('/(?<![\w.$])'.$name.'\s*\??\.\s*([A-Za-z_$][\w$]*)/', in_array($prop, $scoped, true) ? '' : $code, $inTemplate);
                 preg_match_all('/\bprops\s*\??\.\s*'.$name.'\s*\??\.\s*([A-Za-z_$][\w$]*)/', $script, $inScript);
                 $fields = array_values(array_unique([...$inTemplate[1], ...$inScript[1]]));
                 sort($fields);
@@ -64,7 +75,16 @@ final class ViewModelNestedReach
             foreach ($blocks as $block) {
                 $name = $block[1] !== '' ? $block[1] : $block[2];
                 $fields = [];
-                preg_match_all('/^\s*([A-Za-z_$][\w$]*)\??\s*:\s*([^\n]+?);?\s*$/m', $block[3], $lines, PREG_SET_ORDER);
+                // Top-level fields only: a line read at nesting depth 0. Fields of a nested object type are not the page's props.
+                $depth = 0;
+                $lines = [];
+                foreach (explode("\n", $block[3]) as $line) {
+                    if ($depth === 0 && preg_match('/^\s*([A-Za-z_$][\w$]*)\??\s*:\s*([^\n]+?);?\s*$/', $line, $field) === 1) {
+                        $lines[] = $field;
+                    }
+                    $depth += substr_count($line, '{') + substr_count($line, '[') + substr_count($line, '<') - substr_count($line, '}') - substr_count($line, ']') - substr_count($line, '>') + substr_count($line, '=>');
+                    $depth = max(0, $depth);
+                }
                 foreach ($lines as [, $field, $type]) {
                     $parts = array_map('trim', explode('|', trim($type)));
                     if (array_filter($parts, fn (string $part): bool => preg_match(self::SCALARS, $part) !== 1) !== []) {
