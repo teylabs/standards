@@ -251,7 +251,7 @@ final readonly class CoreCheck implements Check
 
     private function ciTriggers(): Result
     {
-        $parser = new CiTriggers($this->base, $this->config->get('preflight.ci.default_branches', ['main']), $this->config->get('preflight.ci.distribution'), $this->config->get('preflight.ci.drafts', 'lint'));
+        $parser = new CiTriggers($this->base, $this->config->get('preflight.ci.default_branches', ['main']), $this->config->get('preflight.ci.distribution'), $this->config->get('preflight.ci.drafts', 'lint'), pushToMain: (bool) $this->config->get('preflight.ci.push_to_main', false));
         $remedy = 'Apply docs/recipes/backend/ci-triggers.md; see tey/standards README (CI triggers) for findings and configuration.';
 
         if (! $this->config->get('preflight.ci.enforce', false)) {

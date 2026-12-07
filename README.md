@@ -366,6 +366,7 @@ new Configuration(
     ciDistribution: config('preflight.ci.distribution'),
     ciEnforce: config('preflight.ci.enforce', false),
     ciDrafts: config('preflight.ci.drafts', 'lint'),
+    ciPushToMain: config('preflight.ci.push_to_main', false),
 );
 ```
 
@@ -377,6 +378,7 @@ new Configuration(
 | `preflight.ci.default_branches` | `['main']` | Branches or globs a `push` trigger may list, such as `['main', '*.x']` for release branches. |
 | `preflight.ci.distribution` | `null` | `app` or `package` via `PREFLIGHT_CI_DISTRIBUTION`; otherwise Composer type, then `artisan`, then Unknown. |
 | `preflight.ci.drafts` / `Configuration::ciDrafts` | `lint` | `lint` or `full` via `PREFLIGHT_CI_DRAFTS`; only public repos may opt out of draft requirements with `full`. |
+| `preflight.ci.push_to_main` / `Configuration::ciPushToMain` | `false` | For apps that push straight to main (via `PREFLIGHT_CI_PUSH_TO_MAIN`). Main pushes may use `cancel-in-progress: true` when the concurrency group includes both `github.ref` and `github.event_name`, so only an older push on the same branch is cancelled and the newest SHA always finishes. A workflow must also run the full suite on `schedule` (nightly) and `workflow_dispatch`. Deploys must key off the newest green check (a deploy-on-green step or `workflow_run` on the check), never off the push itself. |
 
 `Configuration::ciDefaultBranches` accepts the same globs. List the exact glob in both the configuration and `on.push.branches`; GitHub matches release branches such as `1.x` against `*.x`, while the checker compares the declared patterns.
 

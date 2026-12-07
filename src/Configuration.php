@@ -87,6 +87,8 @@ final readonly class Configuration
         public ?string $ciDistribution = null,
         public bool $ciEnforce = false,
         public mixed $ciDrafts = 'lint',
+        /** rule 51: a push-to-main app may cancel older main runs (group keyed by github.ref and github.event_name) if a scheduled full suite exists */
+        public bool $ciPushToMain = false,
         public array $forbiddenNamespaces = ['Operations'],
         public ?string $mailComposer = null,
         public ?string $controllerResponseHelperPattern = null,

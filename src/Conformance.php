@@ -261,7 +261,7 @@ final class Conformance
 
         if ($rule === '51') {
             return array_map(fn (array $finding): array => ['target' => $finding['workflow'], 'check' => $finding['job'].' | '.$finding['reason']],
-                (new CiTriggers($this->config->base, $this->config->ciDefaultBranches, $this->config->ciDistribution, $this->config->ciDrafts))->findings());
+                (new CiTriggers($this->config->base, $this->config->ciDefaultBranches, $this->config->ciDistribution, $this->config->ciDrafts, pushToMain: $this->config->ciPushToMain))->findings());
         }
 
         if (in_array($rule, ['actions', 'toast', 'mail', 'providers', 'operator', 'integrations'], true)) {

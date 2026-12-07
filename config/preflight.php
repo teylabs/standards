@@ -15,6 +15,8 @@ return [
         'distribution' => env('PREFLIGHT_CI_DISTRIBUTION'),
         // lint: skip full suites on drafts; full: public repos may test drafts fully.
         'drafts' => env('PREFLIGHT_CI_DRAFTS', 'lint'),
+        // Push-to-main apps: main pushes run a fast check and may cancel older ones; the full suite runs nightly and on dispatch.
+        'push_to_main' => filter_var(env('PREFLIGHT_CI_PUSH_TO_MAIN', false), FILTER_VALIDATE_BOOLEAN),
     ],
     'brand' => [
         // Empty uses inertia.root_view (or app); override with every root Blade layout, relative to base_path().

@@ -16,6 +16,7 @@ final readonly class CiTriggers
         private ?string $distribution = null,
         private mixed $drafts = 'lint',
         private ?string $eventPath = null,
+        private bool $pushToMain = false,
     ) {}
 
     public function distribution(): string
@@ -63,6 +64,7 @@ final readonly class CiTriggers
         $advisories = [];
         $readyRunners = [];
         $hasCiWorkflow = false;
+        $hasSchedule = false;
         $distribution = $this->distribution();
         $fullDrafts = false;
 
@@ -98,6 +100,7 @@ final readonly class CiTriggers
 
             $events = $this->events($workflow);
             $hasCiWorkflow = $hasCiWorkflow || array_key_exists('push', $events) || array_key_exists('pull_request', $events);
+            $hasSchedule = $hasSchedule || array_key_exists('schedule', $events);
 
             foreach ($this->inspect($workflow, $fullDrafts) as $finding) {
                 $findings[] = ['workflow' => $file, ...$finding];
@@ -116,6 +119,10 @@ final readonly class CiTriggers
                     $readyRunners = [...$readyRunners, ...$this->readyRunners($job)];
                 }
             }
+        }
+
+        if ($this->pushToMain && $hasCiWorkflow && ! $hasSchedule) {
+            $findings[] = ['workflow' => '.github/workflows', 'job' => 'workflow', 'reason' => 'push-to-main: run the full suite on schedule (nightly) and workflow_dispatch; push runs may cancel each other only alongside it.'];
         }
 
         if ($distribution === 'unknown') {
@@ -242,7 +249,12 @@ final readonly class CiTriggers
         foreach (['workflow' => $workflow['concurrency'] ?? null, ...array_map(fn (mixed $job): mixed => is_array($job) ? ($job['concurrency'] ?? null) : null, $jobs)] as $name => $concurrency) {
             $cancel = is_array($concurrency) ? ($concurrency['cancel-in-progress'] ?? false) : false;
 
-            if ($cancel === true || (is_string($cancel) && preg_match('/^(?:true|\$\{\{\s*true\s*\}\})$/i', trim($cancel)) === 1)) {
+            $group = is_array($concurrency) ? (string) ($concurrency['group'] ?? '') : '';
+            // Push-to-main apps (sanctioned, Jasper 2026-12-07): a newer main push may cancel an older one when the group is keyed by ref and
+            // event, so a push never cancels a pull request, nightly or dispatched full run, and the newest SHA always finishes.
+            $sanctioned = $this->pushToMain && preg_match('/\bgithub\s*\.\s*ref\b/', $group) === 1 && preg_match('/\bgithub\s*\.\s*event_name\b/', $group) === 1;
+
+            if (! $sanctioned && ($cancel === true || (is_string($cancel) && preg_match('/^(?:true|\$\{\{\s*true\s*\}\})$/i', trim($cancel)) === 1))) {
                 $findings[] = ['job' => (string) $name, 'reason' => 'concurrency: condition cancel-in-progress on pull_request so push/main runs finish.'];
             }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.26.0 - 2026-12-07
+
+### Added
+
+- **Rule 51 option for push-to-main apps** (Jasper, Dec 7 CI diet). With `preflight.ci.push_to_main` / `Configuration::ciPushToMain`, a main push may cancel an older one (`cancel-in-progress: true`) when the concurrency group includes `github.ref` and `github.event_name`, so the newest SHA is always checked and a push never cancels a nightly, dispatched or pull-request run. The repo must run the full suite on `schedule`; otherwise rule 51 reports `push-to-main`. Deploys key off the newest green check. Apps with a dated rule-51 exception for this can drop it.
+
 ## v0.25.1 - 2026-12-07
 
 ### Fixed
