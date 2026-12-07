@@ -48,6 +48,7 @@ final class Conformance
         'ui.tag-list' => '[ui.tag-list] a record\'s flags and tags show through the kit TagList, not a hand-rolled row of Badges (warn only)',
         'tenant.queued-declared' => '[tenant.queued-declared] every queued job, notification, mailable and listener declares TenantAware or NotTenantAware (warn only)',
         'tenant.scoped-exists' => '[tenant.scoped-exists] an exists rule on workspace records is scoped to the current workspace',
+        'tenant.workspace-model' => '[tenant.workspace-model] a model on a workspace-keyed table uses BelongsToWorkspace',
         'browser.accessible' => '[browser.accessible] a browser test that visits a page checks it with axe (assertAccessible)',
         'notifications.chat-via-channel' => '[notifications.chat-via-channel] chat messages are Notifications sent through their channel (toSlack), not direct API calls',
         'media.image-scoped' => '[media.image-scoped] custom image transformations and drivers are registered in callAfterResolving(\'image\'), since the image manager is scoped (warn only)',
@@ -164,7 +165,7 @@ final class Conformance
         }
 
         // Advisory until an app opts in: static write detection can miss a write or flag a non-write.
-        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'nightwatch.schedule-sampling', 'rls.ci-role', 'rls.runtime-grants', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES, ...Checks\UiPolish::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
+        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'nightwatch.schedule-sampling', 'rls.ci-role', 'rls.runtime-grants', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'tenant.workspace-model', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES, ...Checks\UiPolish::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
             // An allowlisted advisory that stopped firing is stale, as a findings entry is: fail on it, else skip as advisory.
             $stale = $this->quietStale($rule, $this->ratchet->staleAdvisories($rule, $violations));
             expect($stale)->toBe([], implode("\n", $stale));
@@ -345,6 +346,10 @@ final class Conformance
 
         if ($rule === 'browser.accessible') {
             return (new Checks\BrowserAccessible($this->config))->violations();
+        }
+
+        if ($rule === 'tenant.workspace-model') {
+            return (new Checks\TenantAware($this->config, $this->source))->unscopedWorkspaceModels();
         }
 
         if ($rule === 'tenant.scoped-exists') {

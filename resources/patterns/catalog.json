@@ -2915,7 +2915,8 @@
             "make": "standards:make model --flavor=domain",
             "checks": [
                 "20",
-                "actions"
+                "actions",
+                "tenant.workspace-model"
             ],
             "paths": [
                 "app/Models/**",
