@@ -16,6 +16,7 @@ final readonly class CiTriggers
         private ?string $distribution = null,
         private mixed $drafts = 'lint',
         private ?string $eventPath = null,
+        private bool $pushToMain = false,
     ) {}
 
     public function distribution(): string
@@ -63,6 +64,7 @@ final readonly class CiTriggers
         $advisories = [];
         $readyRunners = [];
         $hasCiWorkflow = false;
+        $hasSchedule = false;
         $distribution = $this->distribution();
         $fullDrafts = false;
 
@@ -98,6 +100,7 @@ final readonly class CiTriggers
 
             $events = $this->events($workflow);
             $hasCiWorkflow = $hasCiWorkflow || array_key_exists('push', $events) || array_key_exists('pull_request', $events);
+            $hasSchedule = $hasSchedule || array_key_exists('schedule', $events);
 
             foreach ($this->inspect($workflow, $fullDrafts) as $finding) {
                 $findings[] = ['workflow' => $file, ...$finding];
@@ -116,6 +119,10 @@ final readonly class CiTriggers
                     $readyRunners = [...$readyRunners, ...$this->readyRunners($job)];
                 }
             }
+        }
+
+        if ($this->pushToMain && $hasCiWorkflow && ! $hasSchedule) {
+            $findings[] = ['workflow' => '.github/workflows', 'job' => 'workflow', 'reason' => 'push-to-main: run the full suite on schedule (nightly) and workflow_dispatch; push runs may cancel each other only alongside it.'];
         }
 
         if ($distribution === 'unknown') {
@@ -242,7 +249,12 @@ final readonly class CiTriggers
         foreach (['workflow' => $workflow['concurrency'] ?? null, ...array_map(fn (mixed $job): mixed => is_array($job) ? ($job['concurrency'] ?? null) : null, $jobs)] as $name => $concurrency) {
             $cancel = is_array($concurrency) ? ($concurrency['cancel-in-progress'] ?? false) : false;
 
-            if ($cancel === true || (is_string($cancel) && preg_match('/^(?:true|\$\{\{\s*true\s*\}\})$/i', trim($cancel)) === 1)) {
+            $group = is_array($concurrency) ? (string) ($concurrency['group'] ?? '') : '';
+            // Push-to-main apps (sanctioned, Jasper 2026-12-07): a newer main push may cancel an older one when the group is keyed by ref and
+            // event, so a push never cancels a pull request, nightly or dispatched full run, and the newest SHA always finishes.
+            $sanctioned = $this->pushToMain && preg_match('/\bgithub\s*\.\s*ref\b/', $group) === 1 && preg_match('/\bgithub\s*\.\s*event_name\b/', $group) === 1;
+
+            if (! $sanctioned && ($cancel === true || (is_string($cancel) && $this->mayCancelMain($cancel)))) {
                 $findings[] = ['job' => (string) $name, 'reason' => 'concurrency: condition cancel-in-progress on pull_request so push/main runs finish.'];
             }
 
@@ -259,6 +271,29 @@ final readonly class CiTriggers
         }
 
         return $findings;
+    }
+
+    /**
+     * A cancel-in-progress expression may cancel a main run unless every `||` branch is narrowed to pull requests (an event_name
+     * test for pull_request) or to a ref other than a default branch (ref is not main, or ref is a side branch such as kit/compliance).
+     * `false` never cancels; `true`, "event_name is not schedule" and anything else unread may.
+     */
+    private function mayCancelMain(string $cancel): bool
+    {
+        $expression = trim((string) preg_replace('/^\$\{\{(.*)\}\}$/s', '$1', trim($cancel)));
+        if (preg_match('/^false$/i', $expression) === 1) {
+            return false;
+        }
+        foreach (explode('||', $expression) as $branch) {
+            $prOnly = preg_match('/\bgithub\s*\.\s*event_name\s*==\s*[\'"]pull_request(?:_target)?[\'"]/', $branch) === 1;
+            $offMain = preg_match('/\bgithub\s*\.\s*ref\s*!=\s*[\'"]refs\/heads\/([^\'"]+)[\'"]/', $branch, $not) === 1 && in_array($not[1], $this->defaultBranches, true);
+            $otherRef = preg_match('/\bgithub\s*\.\s*ref\s*==\s*[\'"]refs\/heads\/([^\'"]+)[\'"]/', $branch, $is) === 1 && ! in_array($is[1], $this->defaultBranches, true);
+            if (! $prOnly && ! $offMain && ! $otherRef) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

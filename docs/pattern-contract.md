@@ -83,7 +83,7 @@ Returned by `find` at the end of a traversal or for a single match, and by `reci
 | `recipe` | string, the recipe id or name | stable |
 | `status` | `ready`, `draft`, `gap` or `byo` | stable |
 | `make` | string or null: `standards:make <unit> --flavor=<flavor>`, offline and deterministic | stable |
-| `recipe_make` | string or null: a recipe-package command such as `mod:butter/mcp-parity {Name}` | stable |
+| `recipe_make` | string or null: a recipe-package command such as `mod:bakery/mcp-parity {Name}` | stable |
 | `preferred_make`, `preferred_make_source` | the command to run (`recipe_make` when the recipe package is installed) and its source | experimental |
 | `summary`, `kit`, `checks`, `paths`, `keywords` | strings and lists | experimental |
 | `components` | list of `{name, kit_component, use, props_hint}`; each `kit_component` is a `@kit/ui` export | experimental |

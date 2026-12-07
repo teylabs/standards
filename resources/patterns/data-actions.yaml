@@ -15,6 +15,7 @@ nodes:
       - { answer: "A domain model or table: workspace-scoped or not, with enum or check-constraint fields, files or an order", next: data-actions.domain-model }
       - { answer: "Its history must be append-only", next: data-actions.ledger }
       - { answer: "It needs file or photo attachments", next: data-actions.record-extras }
+      - { answer: "Comments on a record (a discussion thread with replies and attachments)", next: data-actions.comments }
       - { answer: "None of these", next: data-actions.model.byo }
   - id: data-actions.output
     question: Which output?
@@ -69,7 +70,7 @@ nodes:
     evidence: { apps: 3, count: 5, prs: 5, past_apps: 9, past_count: 25 }
   - id: data-actions.document
     recipe: pdf-reports
-    recipe_make: "mod:butter/pdf-reports {Name}"
+    recipe_make: "mod:bakery/pdf-reports {Name}"
     summary: A frozen document rendered to PDF behind a Renderer contract and streamed inline or as a download, with a generated policy. Scaffold it with the Bakery's pdf-reports recipe; sending or attaching the PDF is not covered yet.
     kit: []
     checks: []
@@ -84,6 +85,24 @@ nodes:
       - "No PII in logs."
       - "The app requires mpdf/mpdf."
       - "Not covered yet: sending or attaching the PDF (mail). Build that part to the mail conventions and stamp it."
+  - id: data-actions.comments
+    recipe: comments
+    recipe_make: "mod:bakery/comments {Name}"
+    summary: Comments on any workspace record, with replies and attachments, shown in the kit's CommentThread and posted to the feed. Scaffold it with the Bakery's comments recipe (private, needs tey/kit and Storyfeed); it writes into a Discussion module unless --domain names another.
+    kit: ['tey/kit Media']
+    checks: []
+    paths: []
+    keywords: [comments, comment, discussion, reply, replies, comment thread, notes on a record, photos on a comment]
+    status: ready
+    rules:
+      - "One generic commentable table with replies; never a comments table per record type."
+      - "One write action for create, edit and delete, checked against the policy, with an intent key (a retried save is not written twice) and the version it read (a changed comment is refused, never overwritten)."
+      - "Attachments go through kit Media."
+      - "Screens draw the kit's CommentThread and CommentForm from the recipe's thread data; edit, reply and delete show only when the policy allows."
+      - "Posting publishes a feed story whose body is the comment text."
+      - "MCP read and write tools keep parity with the screens."
+      - "Not covered: mentions and notifications."
+    related: [data-actions.media-library]
   - id: data-actions.api-op
     recipe: Versioned API operation
     summary: An OpenAPI entry, controller and MCP mirror for each public, versioned API operation.

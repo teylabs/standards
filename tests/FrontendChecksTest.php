@@ -798,3 +798,83 @@ test('vue.unbound-input flags a kit input bound one way, and passes v-model, @up
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }
 });
+
+test('nightwatch.schedule-sampling flags every-minute tasks without per-task sampling, only in Nightwatch apps', function () {
+    $base = sys_get_temp_dir().'/standards-nwsched-'.bin2hex(random_bytes(4));
+    mkdir($base.'/routes', 0777, true);
+    file_put_contents($base.'/routes/console.php', <<<'PHP'
+        <?php
+        use Laravel\Nightwatch\Console\Sample;
+        Schedule::command('fleet:watch')->everyMinute();
+        Schedule::call(function () { Thing::poll(); })->everyThirtySeconds()->name('poll');
+        Schedule::command('fleet:sampled')->everyMinute()->tap(Sample::rate(0.01));
+        Schedule::call(fn () => Nightwatch::ignore(fn () => Thing::sync()))->cron('* * * * *');
+        Schedule::command('queue:prune-failed')->daily();
+        Schedule::command('fleet:cron')->cron('* * * * *');
+        PHP);
+    $run = fn (): array => array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('nightwatch.schedule-sampling'), 'check');
+    try {
+        expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('nightwatch.schedule-sampling');
+        expect($run())->toBe([]);
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/nightwatch' => '^1.0']]));
+        $checks = $run();
+        expect($checks)->toHaveCount(3)->and($checks[0])->toContain('line 3: fleet:watch')
+            ->and($checks[1])->toContain('line 4: a closure')->and($checks[2])->toContain('line 8: fleet:cron');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
+
+test('rls.runtime-grants flags a separate runtime role that later tables are not granted to', function () {
+    $base = sys_get_temp_dir().'/standards-rlsgrants-'.bin2hex(random_bytes(4));
+    mkdir($base.'/config', 0777, true);
+    mkdir($base.'/database/migrations', 0777, true);
+    $run = fn (): array => array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('rls.runtime-grants'), 'check');
+    $lock = fn (string $version) => file_put_contents($base.'/composer.lock', json_encode(['packages' => [['name' => 'tey/kit', 'version' => $version]]]));
+    try {
+        expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('rls.runtime-grants');
+        file_put_contents($base.'/config/database.php', "<?php\nreturn ['connections' => ['pgsql' => ['username' => env('DB_USERNAME')]]];\n");
+        expect($run())->toBe([]);
+        file_put_contents($base.'/config/database.php', "<?php\nreturn ['connections' => ['pgsql' => ['username' => env('DB_RUNTIME_USERNAME')], 'pgsql_admin' => ['username' => env('DB_USERNAME')]]];\n");
+        $lock('v0.74.2');
+        $checks = $run();
+        expect($checks)->toHaveCount(1)->and($checks[0])->toContain('tey/kit is 0.74.2');
+        // Default privileges for tables alone, with no sequences, are not enough.
+        file_put_contents($base.'/database/migrations/2026_12_03_000000_grant.php', "<?php\n\$db->statement(\"grant select on all tables in schema {\$s} to {\$r}\");\n\$db->statement(\"alter default privileges in schema {\$s} grant select on tables to {\$r}\");\n");
+        expect($run())->toHaveCount(1);
+        file_put_contents($base.'/database/migrations/2026_12_03_000000_grant.php', "<?php\n\$db->statement(\"grant select on all tables in schema {\$s} to {\$r}\");\n\$db->statement(\"grant usage on all sequences in schema {\$s} to {\$r}\");\n\$db->statement(\"alter default privileges in schema {\$s} grant select on tables to {\$r}\");\n\$db->statement(\"alter default privileges in schema {\$s} grant usage on sequences to {\$r}\");\n");
+        expect($run())->toBe([]);
+        unlink($base.'/database/migrations/2026_12_03_000000_grant.php');
+        $lock('v0.75.0');
+        expect($run())->toBe([]);
+        unlink($base.'/composer.lock');
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['tey/kit' => '^0.75']]));
+        expect($run())->toBe([]);
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['tey/kit' => 'dev-main']]));
+        expect($run()[0] ?? '')->toContain('no tey/kit version is pinned');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
+
+test('rls.ci-role flags CI and tests that connect as the postgres superuser, only in RLS apps', function () {
+    $base = sys_get_temp_dir().'/standards-rlsci-'.bin2hex(random_bytes(4));
+    mkdir($base.'/.github/workflows', 0777, true);
+    mkdir($base.'/tests', 0777, true);
+    mkdir($base.'/config', 0777, true);
+    $job = fn (string $user, string $extra = '') => "  {$user}:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:17\n        env:\n          POSTGRES_USER: app\n    env:\n      DB_USERNAME: app\n{$extra}    steps:\n      - run: vendor/bin/pest\n";
+    file_put_contents($base.'/.github/workflows/ci.yml', "on: push\njobs:\n".$job('superuser').$job('runtime', "      DB_RUNTIME_USERNAME: app_runtime\n"));
+    file_put_contents($base.'/tests/environment.php', "<?php\nforeach (['DB_RUNTIME_USERNAME' => (string) getenv('DB_USERNAME')] as \$k => \$v) {}\n");
+    $run = fn (): array => array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('rls.ci-role'), 'check');
+    try {
+        expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('rls.ci-role');
+        expect($run())->toBe([]);
+        file_put_contents($base.'/config/kit.php', "<?php\nreturn ['tenancy' => ['rls' => ['enabled' => filter_var(env('KIT_RLS', false))]]];\n");
+        expect($run())->toBe([]);
+        file_put_contents($base.'/.env.example', "KIT_RLS=true\n");
+        $checks = $run();
+        expect($checks)->toHaveCount(2)->and($checks[0])->toContain('job superuser')->and($checks[1])->toContain('DB_RUNTIME_USERNAME to DB_USERNAME');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});

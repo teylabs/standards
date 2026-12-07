@@ -212,17 +212,21 @@ test('--baseline appends each finding of the named rules that the allowlist lack
 
     $plan = AllowlistBaseliner::plan($base, 'tests/Arch/debt.php', $findings, ['VM-16b', '19'], '2027-02-01', 'Baseline: burn down.', new DateTimeImmutable('2026-11-05'));
 
-    expect($plan['added'])->toBe([['rule' => 'VM-16b', 'target' => "app/ViewModels/Bench's.php", 'check' => 'array prop without a shape | items']])
+    expect($plan['added'])->toBe([['rule' => 'VM-16b', 'target' => "app/ViewModels/Bench's.php", 'check' => 'array prop without a shape | items', 'count' => 2]])
         ->and($plan['kept'])->toBe(1);
 
     AllowlistBaseliner::apply($base, $plan);
     $after = (static fn (string $path): array => require $path)($base.'/tests/Arch/debt.php');
 
-    expect($after)->toBe([...$before, ['rule' => 'VM-16b', 'target' => "app/ViewModels/Bench's.php", 'check' => 'array prop without a shape | items', 'reason' => 'Baseline: burn down.', 'date' => '2026-11-05', 'expires' => '2027-02-01']])
+    expect($after)->toBe([...$before, ['rule' => 'VM-16b', 'target' => "app/ViewModels/Bench's.php", 'check' => 'array prop without a shape | items', 'reason' => 'Baseline: burn down.', 'date' => '2026-11-05', 'expires' => '2027-02-01', 'count' => 2]])
         ->and(file_get_contents($base.'/tests/Arch/debt.php'))->toContain('// Known debt, paid down by the dates below.');
     expect((new Ratchet($after))->failures('VM-16b', [['target' => "app/ViewModels/Bench's.php", 'check' => 'array prop without a shape | items']]))->toBe([]);
     expect((new Ratchet($after))->failures('VM-16b', [['target' => "app/ViewModels/Bench's.php", 'check' => 'array prop without a shape | items'], ['target' => 'app/ViewModels/New.php', 'check' => 'array prop without a shape | rows']]))
         ->toBe(['violation: app/ViewModels/New.php | array prop without a shape | rows']);
+    // A counted entry allows up to its count; one more identical finding in the file fails.
+    $items = ['target' => "app/ViewModels/Bench's.php", 'check' => 'array prop without a shape | items'];
+    expect((new Ratchet($after))->failures('VM-16b', [$items, $items]))->toBe([])
+        ->and((new Ratchet($after))->failures('VM-16b', [$items, $items, $items]))->toBe(["violation: app/ViewModels/Bench's.php | array prop without a shape | items (3 found, the exception allows 2)"]);
 });
 
 test('--baseline writes nothing when every finding is already listed, and into an empty list too', function () {
@@ -233,7 +237,7 @@ test('--baseline writes nothing when every finding is already listed, and into a
 
     $plan = AllowlistBaseliner::plan($base, 'tests/Arch/empty.php', [['rule' => 'VM-27', 'target' => 'a.vue', 'check' => 'x']], ['VM-27'], '2027-02-01', 'Baseline.', new DateTimeImmutable('2026-11-05'));
     AllowlistBaseliner::apply($base, $plan);
-    expect(require $base.'/tests/Arch/empty.php')->toBe([['rule' => 'VM-27', 'target' => 'a.vue', 'check' => 'x', 'reason' => 'Baseline.', 'date' => '2026-11-05', 'expires' => '2027-02-01']]);
+    expect(require $base.'/tests/Arch/empty.php')->toBe([['rule' => 'VM-27', 'target' => 'a.vue', 'check' => 'x', 'reason' => 'Baseline.', 'date' => '2026-11-05', 'expires' => '2027-02-01', 'count' => 1]]);
 });
 
 test('--baseline refuses no rules, an empty reason, and an expiry that is not a real future date', function (array $rules, string $expires, string $reason, string $message) {

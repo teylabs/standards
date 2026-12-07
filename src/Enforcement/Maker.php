@@ -144,13 +144,10 @@ final class Maker
         return [...$written, ...$this->declareRoutes($unit, self::base($unit, $name), $options)];
     }
 
-    /** The default reason on the uiOnly entry standards:make writes for a route it generates, so the route shows up in review. */
-    public const UI_ONLY_REASON = 'generated: confirm or map to an MCP tool';
-
     /**
      * Declares every mutating route this run wrote in the host's capability manifest (rule 55), merged idempotently: a route already listed anywhere is left
      * alone. A crud --mcp route goes in the `routes` of the manifest's `<table>.write` capability when that capability exists; every other route goes in a
-     * `uiOnly` entry `generated.<unit>.<name>` with UI_ONLY_REASON. A host without a manifest, or with one that is not a JSON object with a capabilities
+     * entry `generated.<unit>.<name>`: `uiOnly: "webhook"` for a webhook unit, else `status: "missing"`, a recorded gap rule 55 reports until the route gets its MCP tool. A host without a manifest, or with one that is not a JSON object with a capabilities
      * list, is left untouched: rule 55 already reports it.
      *
      * @param  list<string>  $options
@@ -208,7 +205,8 @@ final class Maker
             }
         }
         if ($target === null) {
-            $target = (object) ['id' => $placeholder, 'uiOnly' => self::UI_ONLY_REASON, 'routes' => []];
+            // A provider callback is a true rule 55 exception; any other generated write is a gap until its tool ships.
+            $target = (object) ['id' => $placeholder, ...($unit === 'webhook' ? ['uiOnly' => 'webhook'] : ['status' => 'missing']), 'routes' => []];
             $data->capabilities[] = $target;
         }
         $target->routes = array_values(array_unique([...(is_array($target->routes ?? null) ? $target->routes : []), ...$keys]));

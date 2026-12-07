@@ -55,6 +55,7 @@ final readonly class Configuration
      * @param  array<string, list<string>>  $boostSkills  Composer or npm package => required skills
      * @param  list<string>  $boostSkillRoots
      * @param  list<string>  $ciDefaultBranches
+     * @param  list<string>  $styleExemptRoots  for rule `styling.pure-tailwind`: project-relative folders (globs allowed) whose templates may use inline styles, such as mPDF and email views, which renderers without Tailwind need. Default `pdf`, `pdfs`, `mail`, `mails`, `email` and `emails` under `resources/views`; add e.g. `resources/views/filament` for custom Filament panel views
      * @param  array<string, string>  $firstPartyExceptions  for rule `packages.first-party`: composer package => the id of an approved exception in Checks\FirstParty::EXCEPTIONS (`['stripe/stripe-php' => 'stripe-connect']`). An unknown id, an id that doesn't cover the package, or a package the rule doesn't flag is a finding
      */
     public function __construct(
@@ -86,6 +87,8 @@ final readonly class Configuration
         public ?string $ciDistribution = null,
         public bool $ciEnforce = false,
         public mixed $ciDrafts = 'lint',
+        /** rule 51: a push-to-main app may cancel older main runs (group keyed by github.ref and github.event_name) if a scheduled full suite exists */
+        public bool $ciPushToMain = false,
         public array $forbiddenNamespaces = ['Operations'],
         public ?string $mailComposer = null,
         public ?string $controllerResponseHelperPattern = null,
@@ -138,5 +141,6 @@ final readonly class Configuration
         public array $guestSafeMiddleware = [],
         public array $declaredLibraries = [],
         public array $firstPartyExceptions = [],
+        public array $styleExemptRoots = ['resources/views/pdf', 'resources/views/pdfs', 'resources/views/mail', 'resources/views/mails', 'resources/views/email', 'resources/views/emails'],
     ) {}
 }

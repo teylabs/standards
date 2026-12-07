@@ -25,7 +25,7 @@ final class Gate
     public const OPTIONAL = ['ui plus', 'ui new-tab', 'ui dropzone', 'ui toast', 'ui header-actions', 'destructive-db', 'format-lint'];
 
     /** Rules reported as advisories, never drift, until an app lists them in Configuration::optionalRules. */
-    public const ADVISORY = ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...\Tey\Standards\Checks\Layout::RULES];
+    public const ADVISORY = ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'nightwatch.schedule-sampling', 'rls.ci-role', 'rls.runtime-grants', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...\Tey\Standards\Checks\Layout::RULES, ...\Tey\Standards\Checks\UiPolish::RULES];
 
     public function __construct(
         private readonly Configuration $config,
@@ -147,11 +147,16 @@ final class Gate
 
             $seen = $quiet;
 
+            $occurrences = [];
+
             foreach ($actual as $violation) {
                 $key = $violation['target'].' | '.$violation['check'];
                 $seen[$key] = true;
+                $occurrences[$key] = ($occurrences[$key] ?? 0) + 1;
+                // A counted entry allows that many identical findings; each one past it is a violation, as in the Pest suite's ratchet.
+                $over = isset($allowed[$key]) && $allowed[$key]['count'] !== null && $occurrences[$key] > $allowed[$key]['count'];
 
-                if (! isset($allowed[$key]) && $this->inScope($violation['target'], $paths)) {
+                if ((! isset($allowed[$key]) || $over) && $this->inScope($violation['target'], $paths)) {
                     // A check may name the line and its own fix; the ratchet key stays target and check, so an allowlist entry survives edits.
                     $violations[] = $this->finding($rule, 'violation', $violation['target'], $violation['check'], $violation['hint'] ?? null, $violation['line'] ?? null);
                 }

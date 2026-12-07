@@ -85,6 +85,21 @@ test('ui.action-group passes grouped controls and a Toolbar and lone or separate
         VUE]))->toBe([]);
 });
 
+test('ui.action-group passes a named role="group" and flags one without a name', function () {
+    expect(layoutFindings(Layout::ACTION_GROUP, ['pages/Posts.vue' => <<<'VUE'
+        <div role="group" aria-label="Actions for Tea"><button>Save</button><Button>Add</Button></div>
+        <div role="group" :aria-label="`Actions for ${item.name}`"><button>Save</button><Button>Add</Button></div>
+        <div role="group" aria-labelledby="h"><button>Save</button><Button>Add</Button></div>
+        <div role="group"><button>Save</button><Button>Add</Button></div>
+        <div role="toolbar" aria-label="x"><button>Save</button><Button>Add</Button></div>
+        <Card role="group" aria-label="x"><button>Save</button><Button>Add</Button></Card>
+        VUE]))->toBe([
+        'resources/js/pages/Posts.vue:5 adjacent action controls in <div> are not grouped: put them in a ButtonGroup, or render descriptors through ActionBar',
+        'resources/js/pages/Posts.vue:6 adjacent action controls in <div> are not grouped: put them in a ButtonGroup, or render descriptors through ActionBar',
+        'resources/js/pages/Posts.vue:7 adjacent action controls in <Card> are not grouped: put them in a ButtonGroup, or render descriptors through ActionBar',
+    ]);
+});
+
 test('ui.action-group passes the kit ActionGroup in a column, stacked full-width as on an auth card, and in a row', function () {
     expect(layoutFindings(Layout::ACTION_GROUP, [
         'pages/Auth/TwoFactor.vue' => <<<'VUE'
@@ -231,6 +246,17 @@ test('ui.page-title-dup flags a repeated title and a page-level SectionHeader an
         'resources/js/pages/Posts.vue:4 <SectionHeader size="page"> draws a second page heading inside a Page that draws its own: drop it, or pass the title to Page',
         'resources/js/pages/Posts.vue:6 create action (posts.create) sits outside the Page header: pass it in <Page :actions>',
         'resources/js/pages/Posts.vue:7 a "Add filter" action sits outside the Page header: if it creates the page\'s record, pass it in <Page :actions> [advisory]',
+    ]);
+});
+
+test('ui.page-title-dup flags a section bound to the same title expression as its Page, and passes a different one', function () {
+    expect(layoutFindings(Layout::PAGE_TITLE, ['pages/Lead.vue' => <<<'VUE'
+        <Page :title="lead.name">
+            <SectionHeader :title="lead .name" />
+            <PageSection :title="lead.company" />
+        </Page>
+        VUE]))->toBe([
+        'resources/js/pages/Lead.vue:3 <SectionHeader> repeats the Page title (:title="lead.name"): the heading is Page\'s; drop it or give the section its own title',
     ]);
 });
 

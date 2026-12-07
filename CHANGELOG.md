@@ -1,5 +1,160 @@
 # Changelog
 
+## v0.28.1 - 2026-12-07 (also tagged v0.27.1)
+
+### Fixed
+
+- **`standards:check` applies allowlist counts** ([L] Hubcommons). Before, only the Pest suite's ratchet failed a repeat past an entry's `count`; `standards:check` (the fast check on push-to-main apps) still reported 0 findings. Each identical finding past the count is now a violation there too.
+- **`--baseline` writes `'count' => 1`** for a finding that appears once, so a new baseline never allows unlimited repeats. Existing entries without a count still allow any number.
+
+## v0.28.0 - 2026-12-07
+
+### Added
+
+- **Pattern leaf `data-actions.comments`**, pointing at the Bakery's private `mod:bakery/comments {Name}` recipe (butter/bakery v0.22.0): comments on any workspace record with replies, kit Media attachments, the kit's CommentThread, a feed story and MCP parity tools. Reached from the model question.
+
+## v0.27.0 - 2026-12-07
+
+### Added
+
+- **Allowlist entries can carry a `count`** ([L] Hubcommons). Entries match by rule, file and message, so one entry used to cover any number of identical findings in its file. An entry with `'count' => N` now allows at most N; one more fails the gate as a violation. `standards:allowlist --baseline` writes the count when a file has the same finding more than once. Entries without a count behave as before; re-run the baseline (after deleting those entries) to add counts to existing ones.
+
+## v0.26.1 - 2026-12-07
+
+### Fixed
+
+- **Rule 51 reads `cancel-in-progress` expressions** ([L] Bluecone). Before, only a literal `true` was flagged, so `${{ github.event_name != 'schedule' }}`, which cancels main pushes, passed. An expression now passes only when every `||` branch is narrowed to pull requests or to a ref other than a default branch. Every fleet app's current workflows still pass.
+
+## v0.26.0 - 2026-12-07
+
+### Added
+
+- **Rule 51 option for push-to-main apps** (Jasper, Dec 7 CI diet). With `preflight.ci.push_to_main` / `Configuration::ciPushToMain`, a main push may cancel an older one (`cancel-in-progress: true`) when the concurrency group includes `github.ref` and `github.event_name`, so the newest SHA is always checked and a push never cancels a nightly, dispatched or pull-request run. The repo must run the full suite on `schedule`; otherwise rule 51 reports `push-to-main`. Deploys key off the newest green check. Apps with a dated rule-51 exception for this can drop it.
+
+## v0.25.1 - 2026-12-07
+
+### Fixed
+
+- **`ui.page-title-dup` catches bound titles.** A `SectionHeader` or `PageSection` whose `:title` is the same expression as its Page's `:title` (whitespace aside) is now flagged; before, only literal `title` attributes were compared.
+
+## v0.25.0 - 2026-12-06
+
+### Added
+
+- **Breadcrumb label convention** (Jasper, Dec 6) in `ui-page.page-tabs`: R1 index label, R2 record crumb (`#100441 Rose Apothecary bathroom`, `Request #100123`, `Rose Apothecary`, `Rule`, with fallbacks; a one-per-parent child shows only its type, people and companies no number), R3 children under their parent, R4 `New {type}`, R5 plain `Edit`, R6 settings trail, R7 labels sent in full for the kit's middle truncation.
+- **Advisory rule `ui.breadcrumb-labels`**: flags `Create`/`Add` on a `.create` crumb, `Edit {thing}` on an `.edit` crumb, and server-side cutting (`Str::limit`, `->limit(`, `substr`) in a `WorkspaceRoutes::page()` or `PersonalPages::page()` title. Never fails until an app opts in.
+
+### Known issue
+
+- Under Pest 5.4.0 (released Dec 6), `standards:check` reports two `preset laravel` findings the Pest suite does not, so the parity guarantee breaks. CI holds Pest 5 below 5.4 until it's fixed.
+
+## v0.24.0 - 2026-12-06
+
+### Added
+
+- **`inertia.pure` category `offline-sync`** ([L] TalkingFeed, on Jasper's call Dec 6): a client that mirrors server data into local storage (IndexedDB) so a screen keeps working offline, syncing by token in the background. It cannot be a prop because it must outlive the page and the network.
+
+## v0.23.0 - 2026-12-06
+
+### Added
+
+- **Advisory rules `ui.destructive-confirm`, `ui.action-label-length` and `ui.dismiss-placement`** ([L] Bluecone, from Jasper's Dec 6 ask to keep UX choices as rules). A destructive Action's confirm must say whether it can be undone; an Action label over 24 characters or 4 words is flagged so it fits one line at 390 px; an Alert or Banner puts its dismiss directly before its primary action, in one group. Reported by `standards:check`; never fail until an app opts in through `optionalRules`.
+
+## v0.22.0 - 2026-12-03
+
+### Added
+
+- **Pattern leaf `access-tenancy.shared-device`** (draft; HC Lane H). A shared device such as a kitchen tablet is paired once to a workspace and runs with no login. Its cookie lifetime is a workspace setting, up to 400 days, instead of device-pairing's 12 hours. In exchange, instant revoke, a per-request permission re-check against whoever paired it, and last-seen on the device list are required. Reached from the hardening question. Guidance only; no check enforces it.
+
+## v0.21.2 - 2026-12-03
+
+### Fixed
+
+- **`perf.defaults` reads renames done in a loop** ([L] InvoiceButter). The kit's `unprefix_and_protect_tags_tables` migration renames from a `RENAMES` map with `Schema::rename($from, $to)`; a `foreach` over a literal map (a class constant or an inline array) whose body calls `Schema::rename($from, $to)` with the loop's key and value now counts that map's `'old' => 'new'` pairs as renames; other maps in the file are not. v0.21.1 only read literal `Schema::rename('a', 'b')` calls.
+
+## v0.21.1 - 2026-12-03
+
+### Added
+
+- **Advisory rule `rls.runtime-grants`** ([L] HubCommons, Dec 2: a runtime role was never granted 18 tables created after it was set up). An app whose `config/database.php` serves as a separate runtime role needs tey/kit 0.75.0 or later (which grants after every migrate), or a migration that grants all tables and sequences and sets `ALTER DEFAULT PRIVILEGES` for both. Static.
+
+### Fixed
+
+- **`perf.defaults` follows `Schema::rename`** ([L] InvoiceButter). A foreign key created on a table a later migration renames (the kit's `kit_tags` → `tags`, `kit_taggables` → `taggables`, `kit_flag_dismissals` → `flag_dismissals`) now counts an index declared on either name, and an unindexed one is reported under the new name.
+
+## v0.21.0 - 2026-12-02
+
+### Changed
+
+- **Breaking for apps: rule 55 requires an MCP tool for every mutating route, and `uiOnly` takes only a named category** (ruling, Dec 2: agents act as the signed-in user, under the user's own abilities and policies, so keeping a write out of MCP is not the developer's choice). `uiOnly` used to accept any free-text reason, so an app could keep most of its writes out of MCP and stay green. It now accepts only `credential`, `public-visitor`, `auth`, `webhook` or `platform` (README, "MCP capability declarations"), with an optional `reason` note; any other value is a finding naming the capability and the allowed list. A known gap is recorded as `{"id", "status": "missing", "routes"}` and is reported as a finding of its own, with the app's count of write capabilities without a tool in its hint. A route with no entry still fails. The shipped capability schema matches. `standards:make` now declares the routes it generates in a `status: "missing"` entry (a webhook unit's in a `"uiOnly": "webhook"` one) instead of a free-text `uiOnly` placeholder, so a scaffold without `--mcp` leaves a recorded rule 55 gap.
+
+### Added
+
+- **Rule 55 checks the operation behind a tool.** A tool capability may name its `operation` (the class both the controller and the tool call, which authorises the principal) and its `ability` (the tool's `ABILITY` or `#[Capability]`, which the kit's `GatedByCapability` hides it by). When present, rule 55 checks statically that the operation has a source file, that the tool and each listed route's controller method reference it, and that the tool declares the ability. Tool capabilities without them are advisory findings, counted in the hint, and never fail yet.
+
+### Migration
+
+- Replace each `uiOnly` reason: with one of the five categories when it truly is one, with the capability's MCP tool, or with `"status": "missing"` (dropping `uiOnly`) for a write that needs a tool not yet built (member-portal routes included, until a member MCP exists). Generated `uiOnly` placeholders (`generated: confirm or map to an MCP tool`) become `"status": "missing"`, or `"uiOnly": "webhook"` for a generated webhook.
+- To keep CI green while the gaps are tracked, baseline them: `php artisan standards:allowlist --baseline --rule=55 --expires=<Y-m-d>`. Each shipped tool makes its entry stale, which fails until removed.
+- Apps that vendor `docs/schemas/mcp-capabilities.schema.json` should take the new copy.
+
+## v0.20.0 - 2026-12-02
+
+### Added
+
+- **`styling.pure-tailwind` can be scoped by folder** (ops port, Dec 2). New `Configuration::$styleExemptRoots` lists project-relative folders (globs allowed) whose templates may use inline styles. It defaults to the `pdf`, `pdfs`, `mail`, `mails`, `email` and `emails` folders under `resources/views`, because mPDF and email renderers need inline styles. Apps can add their own, such as `resources/views/filament`, instead of allowlisting file by file. The rule stays enforced; only the scanned folders change, so an allowlist entry for a file in those folders now reads as stale and fails the gate: delete those entries when you upgrade.
+
+## v0.19.1 - 2026-12-02
+
+### Changed
+
+- **`rls.ci-role`'s hint no longer suggests a CI-only fix.** In apps that share the starter's test harness, the harness must migrate and wipe each worker database as the owner, grant the runtime role per worker database, and keep `DB_RUNTIME_*` on it (starter#221).
+
+## v0.19.0 - 2026-12-02
+
+### Added
+
+- **Advisory rule `rls.ci-role`** ([L] Bluecone, Dec 2): in an app with row-level security, flags CI jobs and test bootstraps that connect as the postgres service's superuser or a BYPASSRLS role, which skips every policy. Reported by `standards:check`; never fails until an app opts in.
+
+## v0.18.1 - 2026-12-02
+
+### Changed
+
+- `ui.action-group` accepts a native element with `role="group"` and an accessible name (`aria-label` or `aria-labelledby`, static or bound) as an action group, so an app-owned card that may not import the kit, such as Bakery's item card, can group its favourite and add buttons in plain markup. An unnamed `role="group"` is still flagged.
+
+## v0.18.0 - 2026-12-01
+
+### Added
+
+- **Advisory rule `nightwatch.schedule-sampling`** (Jasper, Dec 1): a task scheduled every minute or more often, in an app with laravel/nightwatch, without per-task Nightwatch sampling (`->tap(Sample::rate(…))`, `Sample::never()`) or `Nightwatch::ignore()`/`dontSample()`/`sample()` for that task. Reported by `standards:check`; never fails until an app opts in. Sampling defaults are unchanged.
+
+## v0.17.0 - 2026-12-01
+
+Advisory UI polish checks
+
+### Added
+
+- **Advisory Refactoring UI polish rules** (`Checks\UiPolish`), reported by `standards:check` and never failing until an app lists them in `Configuration::$optionalRules`:
+  - `ui.one-primary` (RUI H8): a `Page.vue` with more than one filled `Button` (no `variant`, or `primary`) in the same state. Buttons in a dialog, sheet, menu, form or empty state, and in different branches of a `v-if`/`v-else` chain, count apart.
+  - `ui.row-name-link`: a row action labelled exactly "Open", as a PHP `new Action('Open', …)` / `Action::make('Open')` or a link or button in a table cell or a row component's slot. The record's name is the link instead.
+  - `ui.quiet-links` (RUI T6): an `a`, `Link` or `ModalLink` not styled as a button (no `variant`, `as="button"` or `bg-*`) with `text-primary`.
+  - `ui.server-labels`: a server `Action` descriptor with a literal label: Add/New/Create with an explicit `icon` other than `plus` (the kit adds plus only when no icon is set), or Submit, OK or Save changes (FRM-13).
+  - `ui.module-settings-layout`: module settings pages (`app/Modules/<Module>/resources/js/pages/settings/`) beside a `pages/*/Settings/Layout.vue`, while no frontend script reads both `::` and `settings/`, so the layout callback cannot put `<Module>::settings/…` pages in the settings frame.
+
+## v0.16.1 - 2026-12-01
+
+### Fixed
+
+- **The reusable `standards.yml` and `first-pass.yml` workflows point apt at the Azure mirror before setup-php** on Linux runners. Ubicloud's ubuntu24 image (20261123.1) points apt at archive.ubuntu.com, which its runners can't reach, so setup-php hung at `apt-get update`.
+
+(Also tagged as v0.15.1 by mistake, after v0.16.0 was out; use v0.16.1.)
+
+## v0.16.0 - 2026-12-01
+
+### Changed
+
+- Pattern recipes point at Bakery's renamed ids: `recipe_make` is `mod:bakery/<recipe>` (was `mod:butter/<recipe>`). Apps pick this up on their next standards update; generated code is unchanged.
+
 ## v0.15.0 - 2026-11-30
 
 ### Added

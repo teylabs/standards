@@ -6,12 +6,24 @@ namespace Tey\Standards\Checks;
 
 use Illuminate\Support\Str;
 use JsonException;
+use PhpParser\Error;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
 use stdClass;
 
 /** Validates declarations only; references are never executed or printed. */
 final class McpParity
 {
     private const CATEGORIES = ['success', 'authorization', 'validation', 'privacy', 'audit', 'retry', 'stale', 'confirmation', 'uncertain_outcome', 'handoff', 'status', 'no_bypass', 'error', 'recovery'];
+
+    /**
+     * The only reasons a mutating route may stay out of MCP. An agent acts as the signed-in user, and which tools it may use is the user's choice
+     * (allow, ask or off per tool), so "UI only" is not a developer's call: it is limited to what an agent acting as the user cannot or must not do.
+     */
+    public const UI_ONLY_CATEGORIES = ['credential', 'public-visitor', 'auth', 'webhook', 'platform'];
 
     /** Auth, framework and broadcasting routes an app may publish into its own route files; Fortify, Sanctum and other package routes live in vendor and are never scanned. */
     public const ROUTE_EXCLUSIONS = [
@@ -28,6 +40,12 @@ final class McpParity
     /** @var list<string> */
     private array $locked = [];
 
+    /** @var list<string> ids of capabilities recorded as `status: "missing"` */
+    private array $gaps = [];
+
+    /** @var list<array{id: string, operation: mixed, ability: mixed, tool: string, routes: list<string>}> capabilities whose MCP path is a tool */
+    private array $tools = [];
+
     /**
      * @param  list<string>  $routeRoots  route roots scanned for mutating routes, module globs included
      * @param  list<string>  $routeExclusions  Str::is patterns against a route's name or "/uri"
@@ -40,6 +58,8 @@ final class McpParity
         $this->findings = [];
         $this->routeFindings = [];
         $this->locked = [];
+        $this->gaps = [];
+        $this->tools = [];
         try {
             $lock = $this->readJson('composer.lock');
         } catch (JsonException) {
@@ -70,12 +90,16 @@ final class McpParity
             }
         }
 
-        return [...array_map(fn (string $check): array => ['target' => $this->manifest, 'check' => $check], $this->findings), ...$this->routeFindings];
+        $count = count($this->gaps);
+        $hint = sprintf('rule 55: %d write %s without a tool. Add the MCP tool, or keep the gap baselined (standards:allowlist --baseline --rule=55) until it ships.', $count, $count === 1 ? 'capability' : 'capabilities');
+        $gaps = array_map(fn (string $id): array => ['target' => $this->manifest, 'check' => 'capability '.$id.' has no MCP tool (status: missing)', 'hint' => $hint], $this->gaps);
+
+        return [...array_map(fn (string $check): array => ['target' => $this->manifest, 'check' => $check], $this->findings), ...$gaps, ...$this->routeFindings, ...$this->unbound()];
     }
 
     /**
      * Every mutating route in the app's route files needs a capability that lists it in `routes`, by name or as "METHOD /uri":
-     * one with an MCP path, or one marked `uiOnly` with the reason it stays out of MCP.
+     * one with an MCP path, one marked `uiOnly` with an allowed category, or one recorded as `status: "missing"` (a gap, reported as a finding).
      *
      * @param  array<string, list<string>>  $covered  capability label => declared route keys
      */
@@ -90,6 +114,7 @@ final class McpParity
                 $this->routeFindings[] = ['target' => $this->manifest, 'check' => $label.' lists route '.$stale.' that no route file defines'];
             }
         }
+        $this->operations($routes->routes);
         foreach ($routes->routes as $route) {
             $candidates = McpRoutes::keys($route);
             if (array_intersect($candidates, $keys) !== [] || $this->excluded($route)) {
@@ -97,10 +122,149 @@ final class McpParity
             }
             $this->routeFindings[] = [
                 'target' => $route['path'],
-                'check' => 'mutating route '.$route['methods'].' '.$route['uri'].($route['name'] === null ? '' : ' ('.$route['name'].')').($route['action'] === null ? '' : ' -> '.$route['action']).' has no MCP capability or uiOnly declaration',
+                'check' => 'mutating route '.$route['methods'].' '.$route['uri'].($route['name'] === null ? '' : ' ('.$route['name'].')').($route['action'] === null ? '' : ' -> '.$route['action']).' has no MCP capability, uiOnly category or status missing declaration',
                 'line' => $route['line'],
             ];
         }
+    }
+
+    /**
+     * A tool capability that names its `operation` (the class both the controller and the tool call, which authorises the principal itself) and its `ability`
+     * (what the kit's GatedByCapability hides the tool by) is checked statically: each listed route's controller method and the tool reference the operation
+     * class, and the tool declares the ability as its `ABILITY` constant or in its #[Capability] attribute.
+     *
+     * @param  list<array{path: string, line: int, methods: string, uri: string, name: ?string, action: ?string, middleware: list<string>}>  $routes
+     */
+    private function operations(array $routes): void
+    {
+        foreach ($this->tools as $tool) {
+            $label = 'capability '.$tool['id'];
+            $operation = $tool['operation'];
+            $ability = $tool['ability'];
+            if ($operation === null && $ability === null) {
+                continue;
+            }
+            $class = $this->classNode($tool['tool']);
+            if ($operation !== null) {
+                $operation = is_string($operation) ? ltrim($operation, '\\') : '';
+                if ($operation === '' || $this->classFile($operation) === null) {
+                    $this->routeFindings[] = ['target' => $this->manifest, 'check' => $label.' names an operation with no source file under the app\'s PSR-4 autoload'];
+                } else {
+                    if ($class === null || ! $this->references($class, $operation)) {
+                        $this->routeFindings[] = ['target' => $tool['tool'], 'check' => $label.'\'s tool does not reference its operation '.$operation];
+                    }
+                    foreach ($routes as $route) {
+                        if (array_intersect(McpRoutes::keys($route), $tool['routes']) === []) {
+                            continue;
+                        }
+                        [$controller, $method] = $route['action'] === null ? [null, null] : [...explode('@', $route['action'], 2), '__invoke'];
+                        $file = $controller === null ? null : $this->classFile($controller);
+                        $body = $file === null ? null : $this->classNode($file, $controller)?->getMethod((string) $method);
+                        if ($body === null || ! $this->references($body, $operation)) {
+                            $this->routeFindings[] = ['target' => $route['path'], 'check' => $label.': route '.$route['methods'].' '.$route['uri'].($route['action'] === null ? '' : ' -> '.$route['action']).' does not reference its operation '.$operation, 'line' => $route['line']];
+                        }
+                    }
+                }
+            }
+            if ($ability !== null && ($class === null || ! is_string($ability) || ! $this->declaresAbility($class, $ability))) {
+                $this->routeFindings[] = ['target' => $tool['tool'], 'check' => $label.'\'s tool does not declare its ability '.(is_string($ability) ? $ability : '').' as ABILITY or in #[Capability]'];
+            }
+        }
+    }
+
+    /**
+     * Advisory while apps adopt the operation pattern: one finding per tool capability without an `operation` or an `ability`, with the counts in the hint.
+     *
+     * @return list<array{target: string, check: string, hint: string, advisory: true}>
+     */
+    private function unbound(): array
+    {
+        $noOperation = array_values(array_filter($this->tools, fn (array $tool): bool => $tool['operation'] === null));
+        $noAbility = array_values(array_filter($this->tools, fn (array $tool): bool => $tool['ability'] === null));
+        $hint = sprintf('rule 55: %d of %d tool capabilities name no operation, %d no ability. Name the operation class the controller and tool both call, and the ability the tool is gated by.', count($noOperation), count($this->tools), count($noAbility));
+        $findings = [];
+        foreach ($this->tools as $tool) {
+            $missing = array_keys(array_filter(['operation' => $tool['operation'] === null, 'ability' => $tool['ability'] === null]));
+            if ($missing !== []) {
+                $findings[] = ['target' => $this->manifest, 'check' => 'capability '.$tool['id'].' names no '.implode(' or ', $missing), 'hint' => $hint, 'advisory' => true];
+            }
+        }
+
+        return $findings;
+    }
+
+    /** The project-relative file of a class under the app's PSR-4 autoload, or null. */
+    private function classFile(string $class): ?string
+    {
+        try {
+            $composer = $this->readJson('composer.json');
+        } catch (JsonException) {
+            return null;
+        }
+        foreach ([$composer->autoload ?? null, $composer->{'autoload-dev'} ?? null] as $autoload) {
+            foreach (get_object_vars(($autoload ?? null)?->{'psr-4'} ?? new stdClass) as $prefix => $directories) {
+                if ($prefix === '' || ! str_starts_with($class, $prefix)) {
+                    continue;
+                }
+                foreach ((array) $directories as $directory) {
+                    $path = ltrim(rtrim((string) $directory, '/').'/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php', './');
+                    if ($this->localFile($path)) {
+                        return $path;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** The class declared in a project file, names resolved: the named one, else the first. */
+    private function classNode(string $path, ?string $class = null): ?Node\Stmt\Class_
+    {
+        if (! $this->localFile($path)) {
+            return null;
+        }
+        try {
+            $nodes = (new NodeTraverser(new NameResolver))->traverse((new ParserFactory)->createForNewestSupportedVersion()->parse((string) file_get_contents($this->base.'/'.$path)) ?? []);
+        } catch (Error) {
+            return null;
+        }
+        foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Stmt\Class_::class) as $node) {
+            if ($class === null || ($node->namespacedName?->toString() === ltrim($class, '\\'))) {
+                return $node;
+            }
+        }
+
+        return null;
+    }
+
+    private function references(Node $node, string $class): bool
+    {
+        return (new NodeFinder)->findFirst([$node], fn (Node $name): bool => $name instanceof Node\Name && ltrim($name->toString(), '\\') === $class) !== null;
+    }
+
+    private function declaresAbility(Node\Stmt\Class_ $class, string $ability): bool
+    {
+        foreach ($class->getConstants() as $constants) {
+            foreach ($constants->consts as $constant) {
+                if ($constant->name->toString() === 'ABILITY' && $constant->value instanceof Node\Scalar\String_ && $constant->value->value === $ability) {
+                    return true;
+                }
+            }
+        }
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if (in_array($attribute->name->getLast(), ['Capability'], true)) {
+                    foreach ($attribute->args as $argument) {
+                        if ($argument->value instanceof Node\Scalar\String_ && $argument->value->value === $ability) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     /** @param array{name: ?string, uri: string, middleware: list<string>} $route */
@@ -138,12 +302,27 @@ final class McpParity
             } elseif (property_exists($capability, 'routes')) {
                 $routeKeys[$label] = array_map(self::routeKey(...), $capability->routes);
             }
-            if (property_exists($capability, 'uiOnly')) {
-                if (! $this->text($capability->uiOnly)) {
-                    $this->findings[] = $label.' is uiOnly without a reason';
+            if (property_exists($capability, 'status')) {
+                if ($capability->status !== 'missing' || property_exists($capability, 'uiOnly')) {
+                    $this->findings[] = $label.' ('.$name.') may only carry status "missing", and not together with uiOnly';
+                } else {
+                    $this->gaps[] = $name;
                 }
                 if (! property_exists($capability, 'routes')) {
-                    $this->findings[] = $label.' is uiOnly but lists no routes';
+                    $this->findings[] = $label.' ('.$name.') is status missing but lists no routes';
+                }
+
+                continue;
+            }
+            if (property_exists($capability, 'uiOnly')) {
+                if (! in_array($capability->uiOnly, self::UI_ONLY_CATEGORIES, true)) {
+                    $this->findings[] = $label.' ('.$name.') is uiOnly without an allowed category ('.implode(', ', self::UI_ONLY_CATEGORIES).'): give it an MCP tool or record it as status "missing"';
+                }
+                if (property_exists($capability, 'reason') && ! $this->text($capability->reason)) {
+                    $this->findings[] = $label.' ('.$name.') has a blank reason';
+                }
+                if (! property_exists($capability, 'routes')) {
+                    $this->findings[] = $label.' ('.$name.') is uiOnly but lists no routes';
                 }
 
                 continue;
@@ -169,6 +348,9 @@ final class McpParity
             }
             if (! in_array($mcp->kind ?? null, ['tool', 'resource', 'protocol'], true) || ! $this->text($mcp->name ?? null) || ! $this->reference($mcp->entrypoint ?? null) || ! $this->strings($mcp->scopes ?? null)) {
                 $this->findings[] = $label.' needs an MCP entrypoint, name, kind and explicit scopes';
+            }
+            if (($mcp->kind ?? null) === 'tool' && $this->reference($mcp->entrypoint ?? null)) {
+                $this->tools[] = ['id' => $name, 'operation' => $capability->operation ?? null, 'ability' => $capability->ability ?? null, 'tool' => $mcp->entrypoint->path, 'routes' => $routeKeys[$label] ?? []];
             }
             $required = ['success', 'authorization', 'validation', 'privacy'];
             if (in_array($kind, ['write', 'external'], true)) {

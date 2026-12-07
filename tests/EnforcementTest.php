@@ -477,7 +477,7 @@ test('the artisan commands are registered and print the lookup, gaps and a fail-
             ->and($artisan->output())->toContain('? What are you building?')->toContain('8. A connection to another service → integrations');
         expect($artisan->call('standards:pattern', ['--answer' => ['3', '1', '2']]))->toBe(0)
             ->and($artisan->output())->toContain('■ mcp.write [ready] mcp-parity')->toContain('make (tey/standards): php artisan standards:make capability-tool --flavor=write <Name>')
-            ->toContain('with the Bakery installed: php artisan mod:butter/mcp-parity <Name>');
+            ->toContain('with the Bakery installed: php artisan mod:bakery/mcp-parity <Name>');
         expect($artisan->call('standards:pattern', ['query' => 'manage records with bulk actions']))->toBe(0)
             ->and($artisan->output())->toContain('Plan: manage-records')->toContain('bulk actions (when bulk=yes): ui-page.data-table [ready]');
         expect($artisan->call('standards:pattern', ['--recipe' => 'ui-page.index']))->toBe(0)

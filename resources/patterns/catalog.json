@@ -965,7 +965,7 @@
                 "date"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/detail-page {Name}",
+            "recipe_make": "mod:bakery/detail-page {Name}",
             "components": [
                 {
                     "name": "page shell",
@@ -1025,6 +1025,7 @@
                 "actions",
                 "descriptors",
                 "tenant.scoped-exists",
+                "rls.ci-role",
                 "ui.page-purpose",
                 "ui.page-view-model"
             ],
@@ -1206,15 +1207,21 @@
                 "tey/kit Registry::modulePage()"
             ],
             "make": null,
-            "checks": [],
+            "checks": [
+                "ui.breadcrumb-labels"
+            ],
             "paths": [
                 "resources/js/pages/**/Layout.vue",
                 "app/**/Providers/*ServiceProvider.php",
-                "app/**/ViewModels/**"
+                "app/**/ViewModels/**",
+                "routes/**",
+                "app/**/routes/**"
             ],
             "keywords": [
                 "breadcrumbs",
                 "breadcrumb bar",
+                "breadcrumb label",
+                "crumb label",
                 "trail",
                 "tabs",
                 "page tabs",
@@ -1246,7 +1253,15 @@
                 "Breadcrumbs = bar, always (Jasper, fleet-wide): the shell's Layout draws the whole trail under the header, the current page last, so every page with route breadcrumbs shows one trail in the same place (a page with no trail gets no bar). Don't pass breadcrumbs=\"page\" and don't draw a trail inside a page. The trail comes from the route's breadcrumbs through the page ViewModel's layout().",
                 "A module's sibling pages = PageTabs. Register each with Registry::modulePage($module, $ability, $label, $suffix, order:, active:) in the module's service provider, its suffix nested under the module's prefix (`bookings/calendar`, as ui-page.module-urls says; the kit warns in development otherwise). The server sends the ones the viewer may open as the page's layout.navigation, and a top-level <Page> draws them. Don't hand-write the tab list in a page.",
                 "A record's sections = PageTabs, as AppraisalBench's case pages do: the record ViewModel sets its own layout.navigation, and the record's frame (its folder Layout.vue) renders one <PageTabs> from it under the record's header. That replaces the module's tabs, so a page never has two tab rows.",
-                "No hand-rolled sub-nav strips: no row of links under the header or above the heading built from a page's own array, and no new use of the kit's deprecated SubNav strip (Layout sub-nav=\"strip\")."
+                "No hand-rolled sub-nav strips: no row of links under the header or above the heading built from a page's own array, and no new use of the kit's deprecated SubNav strip (Layout sub-nav=\"strip\").",
+                "Breadcrumb labels (Jasper, Dec 6), applied in order. R1 index: the nav or settings sidebar label, verbatim (Jobs, Inbox).",
+                "R2 record crumb, by two questions about the model: is it a piece of work or a document (job, request, quote, invoice, order, ticket, task, booking), and does it have a user-typed name or title? Work with a name: `#{number} {name}` (#100441 Rose Apothecary bathroom). Work without: `{Type} #{number}` (Request #100123). Not work, with a name: `{name}` (Rose Apothecary). Neither: `{Type}` (Rule). The number is the record's number field, else the URL id; a prefixed reference is used verbatim without # (INV-0042 Spring order). {Type} is the singular of the index noun. Fallbacks: an empty name gives the no-name form (Job #100441), no number yet gives `Draft {type}` (Draft invoice), a record that can't load gives `{Type}`. People and companies show no number.",
+                "R3 children hang under their parent record, even with a flat URL: many per parent use R2 (Jobs › #100441 Rose Apothecary bathroom › Estimate #100002); exactly one per parent shows just its type (Jobs › #100441 Rose Apothecary bathroom › Invoice); a record's tabs use the tab label (… › Customer view).",
+                "R4 create: `New {type}` under its index, or under the parent record for a child (Jobs › New job; Jobs › #100441 … › New estimate). Never Create, Add or Create new.",
+                "R5 edit: plain `Edit` under the record crumb (Customers › Rose Apothecary › Edit). A record whose only page is its edit form has no Edit crumb; an action page is named for its action (Change plan, Merge).",
+                "R6 settings: `Settings › {section} › …`, the section named as in the settings sidebar; records inside follow R2 to R5 (Settings › Crews › North crew › Edit).",
+                "R7 labels go out in full: no Str::limit or character cut on the server. The kit's Breadcrumbs cuts each crumb in the middle (MiddleTruncate), so the number stays visible, shows the full label on hover, and cuts the current crumb last.",
+                "Check ui.breadcrumb-labels (advisory) catches what a grep can: Create/Add on a .create crumb, `Edit {thing}` on an .edit crumb, and server-side cutting. R2's form needs the model, so it is reviewed by hand."
             ]
         },
         "ui-page.module-urls": {
@@ -1393,7 +1408,15 @@
                 "ui.no-outer-margins",
                 "ui.page-grid",
                 "ui.primitive-pointers",
-                "ui.row-action-label"
+                "ui.row-action-label",
+                "ui.one-primary",
+                "ui.row-name-link",
+                "ui.quiet-links",
+                "ui.server-labels",
+                "ui.module-settings-layout",
+                "ui.destructive-confirm",
+                "ui.action-label-length",
+                "ui.dismiss-placement"
             ],
             "paths": [],
             "keywords": [
@@ -1415,7 +1438,7 @@
             ],
             "status": "draft",
             "rules": [
-                "Two or more adjacent action controls (Button, button, DropdownConfirm, a Link with as=button or a variant) sit in a ButtonGroup, an ActionBar, a Toolbar (mixed controls such as a search box and buttons count), FormActions, the kit's ActionGroup (tey/kit 0.21, unimported or imported from @kit/ui or @/components/Kit; direction row, or column for an auth-style card's stacked full-width actions, primary first; a class such as gap-4 is fine), or a Page or SectionHeader actions slot. Hand-rolled stacked full-width controls (each w-full) point to <ActionGroup direction=\"column\">.",
+                "Two or more adjacent action controls (Button, button, DropdownConfirm, a Link with as=button or a variant) sit in a ButtonGroup, an ActionBar, a Toolbar (mixed controls such as a search box and buttons count), FormActions, the kit's ActionGroup (tey/kit 0.21, unimported or imported from @kit/ui or @/components/Kit; direction row, or column for an auth-style card's stacked full-width actions, primary first; a class such as gap-4 is fine), a native element with role=\"group\" and an aria-label or aria-labelledby, or a Page or SectionHeader actions slot. Hand-rolled stacked full-width controls (each w-full) point to <ActionGroup direction=\"column\">.",
                 "Row actions are descriptors on the row (ActionDescriptor[] as actions), rendered by the DataTable's row ActionBar, not Buttons or menus in a #cell-* or #row-actions slot; a hand-rolled table with actions in its cells becomes a DataTable.",
                 "A SectionHeader or PageSection does not repeat the Page title, and no SectionHeader size=page sits in a Page that draws its own heading. A page-level create action (a link to a *.create route) goes in <Page :actions>; the New, Create or Add label test is English-only and stays advisory.",
                 "No mt-*, mb-*, my-* or space-y-* on a Page's direct children or on the root of a component a Page renders directly: the Page's gap owns the spacing; use Stack (BlockStack on a kit before the rename) with a gap-* class, or PageSection. A flush Page holds one full-bleed child (teleports, dialogs and absolute or fixed elements aside).",
@@ -2812,6 +2835,10 @@
                     "next": "data-actions.record-extras"
                 },
                 {
+                    "answer": "Comments on a record (a discussion thread with replies and attachments)",
+                    "next": "data-actions.comments"
+                },
+                {
                     "answer": "None of these",
                     "next": "data-actions.model.byo"
                 }
@@ -2965,7 +2992,7 @@
                 "invoice"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/pdf-reports {Name}",
+            "recipe_make": "mod:bakery/pdf-reports {Name}",
             "evidence": {
                 "apps": 3,
                 "count": 11,
@@ -2980,6 +3007,41 @@
                 "No PII in logs.",
                 "The app requires mpdf/mpdf.",
                 "Not covered yet: sending or attaching the PDF (mail). Build that part to the mail conventions and stamp it."
+            ]
+        },
+        "data-actions.comments": {
+            "id": "data-actions.comments",
+            "recipe": "comments",
+            "summary": "Comments on any workspace record, with replies and attachments, shown in the kit's CommentThread and posted to the feed. Scaffold it with the Bakery's comments recipe (private, needs tey/kit and Storyfeed); it writes into a Discussion module unless --domain names another.",
+            "kit": [
+                "tey/kit Media"
+            ],
+            "make": null,
+            "checks": [],
+            "paths": [],
+            "keywords": [
+                "comments",
+                "comment",
+                "discussion",
+                "reply",
+                "replies",
+                "comment thread",
+                "notes on a record",
+                "photos on a comment"
+            ],
+            "status": "ready",
+            "recipe_make": "mod:bakery/comments {Name}",
+            "rules": [
+                "One generic commentable table with replies; never a comments table per record type.",
+                "One write action for create, edit and delete, checked against the policy, with an intent key (a retried save is not written twice) and the version it read (a changed comment is refused, never overwritten).",
+                "Attachments go through kit Media.",
+                "Screens draw the kit's CommentThread and CommentForm from the recipe's thread data; edit, reply and delete show only when the policy allows.",
+                "Posting publishes a feed story whose body is the comment text.",
+                "MCP read and write tools keep parity with the screens.",
+                "Not covered: mentions and notifications."
+            ],
+            "related": [
+                "data-actions.media-library"
             ]
         },
         "data-actions.api-op": {
@@ -3270,14 +3332,21 @@
                 "parity"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/mcp-parity {Name}",
+            "recipe_make": "mod:bakery/mcp-parity {Name}",
             "evidence": {
                 "apps": 1,
                 "count": 4,
                 "prs": 4,
                 "past_apps": 1,
                 "past_count": 23
-            }
+            },
+            "rules": [
+                "Agents act as the signed-in user, under the user's own abilities and policies: every mutating route needs an MCP tool, and keeping one UI only is not the developer's call.",
+                "Rule 55: a route stays UI only just with `uiOnly` set to a category: credential (entering a secret), public-visitor (a page for people who are not signed-in users), auth (the account's own sign-in, sessions, passkeys and second factors), webhook (an inbound provider callback) or platform (an operator route outside any workspace). Any other value fails. Member-portal routes are not an exception.",
+                "A tool returning a signed upload URL, or a hosted link such as Stripe Checkout or Connect onboarding, covers its route.",
+                "A write with no tool yet is recorded as `status: missing` with its routes. Each one is a rule 55 finding; baseline them with `standards:allowlist --baseline --rule=55` to adopt the rule, and add the tool to clear one.",
+                "One operation class per action, called by both the controller and the tool, authorises the principal itself (Access::authorize, Gate::forUser). The tool declares its ABILITY or #[Capability], and the kit's GatedByCapability hides it from users without it. Name both as `operation` and `ability` on the capability."
+            ]
         },
         "mcp.queued": {
             "id": "mcp.queued",
@@ -3318,7 +3387,7 @@
                 "manifest"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/agent-docs {Name}",
+            "recipe_make": "mod:bakery/agent-docs {Name}",
             "evidence": {
                 "apps": 7,
                 "count": 10,
@@ -3491,7 +3560,7 @@
                 "preferences form"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/settings-page {Name}",
+            "recipe_make": "mod:bakery/settings-page {Name}",
             "components": [
                 {
                     "name": "settings shell",
@@ -3619,7 +3688,7 @@
                 "tenant settings"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/connection-settings {Name}",
+            "recipe_make": "mod:bakery/connection-settings {Name}",
             "evidence": {
                 "apps": 3,
                 "count": 9,
@@ -3968,7 +4037,7 @@
                 "parse"
             ],
             "status": "ready",
-            "recipe_make": "mod:butter/email-intake {Name}",
+            "recipe_make": "mod:bakery/email-intake {Name}",
             "rules": [
                 "Receive through the InboundDriver contract (verify and parse); ResendDriver is the default.",
                 "Verify the provider signature: Svix-style HMAC-SHA256 over id.timestamp.body, keyed with the base64 secret after whsec_, compared with hash_equals against the v1 entries, with a 300-second tolerance. A missing secret or an unsigned or stale request gets 401 invalid_signature.",
@@ -3976,7 +4045,7 @@
                 "Queued processing: the webhook only stores the envelope (sender and subject, truncated) and dispatches a ShouldQueue job; extraction runs in the job behind the Extractor contract (Simple or Ai).",
                 "Nothing becomes a record without review: extraction produces a Draft a person accepts or discards (AcceptDraft, DiscardDraft), authorized through a generated policy.",
                 "No PII in logs: never log the email's text; store attachment metadata as JSON.",
-                "Rule 55: the webhook is a provider callback, not a user operation; declare it uiOnly or exclude it."
+                "Rule 55: the webhook is a provider callback, not a user operation; declare it uiOnly with the webhook category or exclude it."
             ]
         },
         "mail-notifications.byo": {
@@ -4248,6 +4317,10 @@
                     "next": "access-tenancy.device-pairing"
                 },
                 {
+                    "answer": "A shared device paired once to a workspace, with no login (a kitchen tablet, a front-desk kiosk)",
+                    "next": "access-tenancy.shared-device"
+                },
+                {
                     "answer": "None of these",
                     "next": "access-tenancy.hardening.byo"
                 }
@@ -4348,7 +4421,9 @@
             "summary": "Workspace membership.",
             "kit": [],
             "make": null,
-            "checks": [],
+            "checks": [
+                "rls.runtime-grants"
+            ],
             "paths": [],
             "keywords": [
                 "workspace",
@@ -4561,6 +4636,41 @@
             ],
             "graduate": "Graduate to standards:make pairing when a second app needs it."
         },
+        "access-tenancy.shared-device": {
+            "id": "access-tenancy.shared-device",
+            "recipe": "Shared device (kiosk pairing)",
+            "summary": "A shared device (a kitchen tablet, a front-desk kiosk) is paired once to a workspace and runs with no login, acting for the person who paired it, re-authorised on every request. The pairing lasts as long as a workspace setting allows, so revoke, re-check and last-seen are required. Build your own; there is no generator yet.",
+            "kit": [],
+            "make": null,
+            "checks": [],
+            "paths": [],
+            "keywords": [
+                "kiosk",
+                "shared device",
+                "kitchen tablet",
+                "pair a tablet",
+                "front desk",
+                "no login device",
+                "device list",
+                "long-lived pairing"
+            ],
+            "status": "draft",
+            "rules": [
+                "Only a person with the feature's permission mints the pairing link, by an explicit action in Settings. The link is one-time, short-lived and burned on use.",
+                "Pairing sets a host-only, HttpOnly, Secure, SameSite=Lax (or Strict) cookie carrying a device id and a secret. Only the secret's hash is stored.",
+                "The cookie's lifetime is a workspace setting with a short default. The app sets a maximum, at most 400 days (the browser cap). A longer lifetime than device-pairing's 12 hours is allowed only with the next three rules.",
+                "Every request re-authorises against the person who paired the device. If they lose the permission or leave the workspace, the device stops working.",
+                "Staff see the paired devices with name, paired by, paired at and last seen, and revoke one instantly by rotating its secret.",
+                "The device does only its own feature's work, through the same Actions as the signed-in UI. It never reaches settings, other features or account pages.",
+                "Throttles on pair and on commands. Command endpoints are CSRF-protected (or token-bound).",
+                "Tests: a reused link, a revoked device, lost permission, an expired cookie, and the throttle."
+            ],
+            "related": [
+                "access-tenancy.device-pairing",
+                "ui-page.kiosk"
+            ],
+            "graduate": "Graduate to standards:make pairing when a second app needs it."
+        },
         "access-tenancy.membership.byo": {
             "id": "access-tenancy.membership.byo",
             "recipe": "Build your own",
@@ -4645,10 +4755,12 @@
         "integrations.monitoring": {
             "id": "integrations.monitoring",
             "recipe": "Monitoring install",
-            "summary": "A token-gated Nightwatch install with request sampling at 0.1, off in tests, checked by preflight. Queue dashboards and debug tooling belong here too.",
+            "summary": "A token-gated Nightwatch install with request sampling at 0.1, off in tests, checked by preflight. A task scheduled every minute or more often gets per-task sampling (->tap(Sample::rate(0.01))) or Nightwatch::ignore() for its body; the 1.0 defaults for commands, scheduled tasks and exceptions stay. Queue dashboards and debug tooling belong here too.",
             "kit": [],
             "make": null,
-            "checks": [],
+            "checks": [
+                "nightwatch.schedule-sampling"
+            ],
             "paths": [],
             "keywords": [
                 "monitoring",

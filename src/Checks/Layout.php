@@ -134,7 +134,8 @@ final class Layout
     }
 
     /**
-     * In (or under) an action container, a *Toolbar, the kit's ActionGroup (either direction, any class), or a Page or SectionHeader #actions slot.
+     * In (or under) an action container, a *Toolbar, the kit's ActionGroup (either direction, any class), a native element with role="group" and an
+     * accessible name (aria-label or aria-labelledby), or a Page or SectionHeader #actions slot.
      *
      * @param  list<string>  $actionGroups  the tags the file binds to the kit's ActionGroup
      */
@@ -146,6 +147,21 @@ final class Layout
                 return true;
             }
             if ($node->tag !== 'template' && (in_array($node->tag, [...self::ACTION_CONTAINERS, ...$actionGroups], true) || str_ends_with($node->tag, 'Toolbar'))) {
+                return true;
+            }
+            if ($node->native() && $node->attribute('role') === 'group' && self::named($node)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** An element with an accessible name: a non-empty aria-label or aria-labelledby, static or bound. */
+    private static function named(VueTemplate $node): bool
+    {
+        foreach (['aria-label', 'aria-labelledby'] as $name) {
+            if (trim((string) $node->attribute($name)) !== '' || trim((string) $node->bound($name)) !== '') {
                 return true;
             }
         }
@@ -1127,11 +1143,20 @@ final class Layout
 
     // ui.page-title-dup
 
+    private static function expression(?string $bound): ?string
+    {
+        $bound = $bound === null ? null : preg_replace('~\s+~', '', $bound);
+
+        return $bound === '' ? null : $bound;
+    }
+
     private function pageTitles(string $path, VueTemplate $template): array
     {
         $found = [];
         foreach (self::pages($template) as $page) {
             $title = $page->attribute('title');
+            // A bound title (`:title="page.title"`) is compared as the expression, whitespace aside: the same expression is the same value.
+            $boundTitle = self::expression($page->bound('title'));
             $draws = $page->attribute('heading') !== 'false' && $page->bound('heading') !== 'false';
             foreach ($page->descendants() as $node) {
                 if (! in_array($node->tag, ['SectionHeader', 'PageSection'], true)) {
@@ -1140,6 +1165,8 @@ final class Layout
                 $own = $node->attribute('title');
                 if ($title !== null && $own !== null && strcasecmp(trim($own), trim($title)) === 0) {
                     $found[] = $this->finding($path, $node, "<{$node->tag}> repeats the Page title \"{$title}\": the heading is Page's; drop it or give the section its own title");
+                } elseif ($boundTitle !== null && $boundTitle === self::expression($node->bound('title'))) {
+                    $found[] = $this->finding($path, $node, "<{$node->tag}> repeats the Page title (:title=\"{$boundTitle}\"): the heading is Page's; drop it or give the section its own title");
                 } elseif ($node->tag === 'SectionHeader' && $node->attribute('size') === 'page' && $draws) {
                     $found[] = $this->finding($path, $node, '<SectionHeader size="page"> draws a second page heading inside a Page that draws its own: drop it, or pass the title to Page');
                 }

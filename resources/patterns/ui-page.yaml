@@ -166,7 +166,7 @@ nodes:
       - "Every rendered page extends PageViewModel; widgets and partials use ViewModel; `$standalone = true` opts a deliberate exception out (rule ui.page-view-model)."
   - id: ui-page.show
     recipe: Inertia show page
-    recipe_make: "mod:butter/detail-page {Name}"
+    recipe_make: "mod:bakery/detail-page {Name}"
     summary: A show method passes one record's ViewModel to resources/js/pages/<Area>/Show/Page.vue; dates render relative to the viewer's timezone, never by hand. Scaffold it with the Bakery's detail-page recipe (pure Tailwind, --frontend=inertia-vue or inertia-react), which lays out the record at a focused width with its heading, status and actions, then its sections.
     kit: ['@kit/ui Page', '@kit/ui Section', '@kit/ui DescriptionList', '@kit/ui ButtonGroup', '@kit/ui InertiaAction', '@kit/ui DropdownAction']
     components:
@@ -194,7 +194,7 @@ nodes:
       - { name: "input", kit_component: Input, use: "Text input inside a Field", props_hint: "v-model, name" }
       - { name: "submit", kit_component: FormActions, use: "Submit and cancel buttons", props_hint: "processing" }
     make: standards:make crud --flavor=resource
-    checks: ['20', '21', 'toast', 'actions', 'descriptors', 'tenant.scoped-exists', 'ui.page-purpose', 'ui.page-view-model']
+    checks: ['20', '21', 'toast', 'actions', 'descriptors', 'tenant.scoped-exists', 'rls.ci-role', 'ui.page-purpose', 'ui.page-view-model']
     paths: ['app/**/Http/Requests/**', 'resources/js/pages/**/Form/Page.vue']
     keywords: [form, create, edit, store, update, save, toast, feedback]
     status: ready
@@ -274,15 +274,23 @@ nodes:
     components:
       - { name: "page tabs", kit_component: PageTabs, use: "A module's sibling pages, or a record's sections: route links with the current one marked", props_hint: "tabs, label" }
       - { name: "page", kit_component: Page, use: "Draws the page's layout.navigation as PageTabs above its heading", props_hint: "default slot" }
-    checks: []
-    paths: ['resources/js/pages/**/Layout.vue', 'app/**/Providers/*ServiceProvider.php', 'app/**/ViewModels/**']
-    keywords: [breadcrumbs, breadcrumb bar, trail, tabs, page tabs, sub nav, subnav, sub-navigation, module pages, sibling pages, record tabs, section tabs, modulePage]
+    checks: ['ui.breadcrumb-labels']
+    paths: ['resources/js/pages/**/Layout.vue', 'app/**/Providers/*ServiceProvider.php', 'app/**/ViewModels/**', 'routes/**', 'app/**/routes/**']
+    keywords: [breadcrumbs, breadcrumb bar, breadcrumb label, crumb label, trail, tabs, page tabs, sub nav, subnav, sub-navigation, module pages, sibling pages, record tabs, section tabs, modulePage]
     status: draft
     rules:
       - "Breadcrumbs = bar, always (Jasper, fleet-wide): the shell's Layout draws the whole trail under the header, the current page last, so every page with route breadcrumbs shows one trail in the same place (a page with no trail gets no bar). Don't pass breadcrumbs=\"page\" and don't draw a trail inside a page. The trail comes from the route's breadcrumbs through the page ViewModel's layout()."
       - "A module's sibling pages = PageTabs. Register each with Registry::modulePage($module, $ability, $label, $suffix, order:, active:) in the module's service provider, its suffix nested under the module's prefix (`bookings/calendar`, as ui-page.module-urls says; the kit warns in development otherwise). The server sends the ones the viewer may open as the page's layout.navigation, and a top-level <Page> draws them. Don't hand-write the tab list in a page."
       - "A record's sections = PageTabs, as AppraisalBench's case pages do: the record ViewModel sets its own layout.navigation, and the record's frame (its folder Layout.vue) renders one <PageTabs> from it under the record's header. That replaces the module's tabs, so a page never has two tab rows."
       - "No hand-rolled sub-nav strips: no row of links under the header or above the heading built from a page's own array, and no new use of the kit's deprecated SubNav strip (Layout sub-nav=\"strip\")."
+      - "Breadcrumb labels (Jasper, Dec 6), applied in order. R1 index: the nav or settings sidebar label, verbatim (Jobs, Inbox)."
+      - "R2 record crumb, by two questions about the model: is it a piece of work or a document (job, request, quote, invoice, order, ticket, task, booking), and does it have a user-typed name or title? Work with a name: `#{number} {name}` (#100441 Rose Apothecary bathroom). Work without: `{Type} #{number}` (Request #100123). Not work, with a name: `{name}` (Rose Apothecary). Neither: `{Type}` (Rule). The number is the record's number field, else the URL id; a prefixed reference is used verbatim without # (INV-0042 Spring order). {Type} is the singular of the index noun. Fallbacks: an empty name gives the no-name form (Job #100441), no number yet gives `Draft {type}` (Draft invoice), a record that can't load gives `{Type}`. People and companies show no number."
+      - "R3 children hang under their parent record, even with a flat URL: many per parent use R2 (Jobs › #100441 Rose Apothecary bathroom › Estimate #100002); exactly one per parent shows just its type (Jobs › #100441 Rose Apothecary bathroom › Invoice); a record's tabs use the tab label (… › Customer view)."
+      - "R4 create: `New {type}` under its index, or under the parent record for a child (Jobs › New job; Jobs › #100441 … › New estimate). Never Create, Add or Create new."
+      - "R5 edit: plain `Edit` under the record crumb (Customers › Rose Apothecary › Edit). A record whose only page is its edit form has no Edit crumb; an action page is named for its action (Change plan, Merge)."
+      - "R6 settings: `Settings › {section} › …`, the section named as in the settings sidebar; records inside follow R2 to R5 (Settings › Crews › North crew › Edit)."
+      - "R7 labels go out in full: no Str::limit or character cut on the server. The kit's Breadcrumbs cuts each crumb in the middle (MiddleTruncate), so the number stays visible, shows the full label on hover, and cuts the current crumb last."
+      - "Check ui.breadcrumb-labels (advisory) catches what a grep can: Create/Add on a .create crumb, `Edit {thing}` on an .edit crumb, and server-side cutting. R2's form needs the model, so it is reviewed by hand."
   - id: ui-page.module-urls
     recipe: Module URL nesting
     summary: >-
@@ -376,12 +384,12 @@ nodes:
       components carry no outer margins, and spacing, columns, action groups and row actions come from the kit's primitives. Advisory until listed in
       Configuration::$optionalRules, then fail-on-new against a baseline (standards:allowlist --baseline) that only shrinks.
     kit: ['@kit/ui Page', '@kit/ui Stack', '@kit/ui BlockStack', '@kit/ui ButtonGroup', '@kit/ui ActionBar', '@kit/ui Toolbar', '@kit/ui DataTable', '@kit/ui SectionHeader']
-    checks: ['ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label']
+    checks: ['ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout', 'ui.destructive-confirm', 'ui.action-label-length', 'ui.dismiss-placement']
     paths: []
     keywords: [ui.action-group, ui.row-actions, ui.page-title-dup, ui.no-outer-margins, ui.page-grid, ui.primitive-pointers, ui.row-action-label, row action label, layout rhythm, outer margin, button group, row actions, page grid, flush, stack]
     status: draft
     rules:
-      - "Two or more adjacent action controls (Button, button, DropdownConfirm, a Link with as=button or a variant) sit in a ButtonGroup, an ActionBar, a Toolbar (mixed controls such as a search box and buttons count), FormActions, the kit's ActionGroup (tey/kit 0.21, unimported or imported from @kit/ui or @/components/Kit; direction row, or column for an auth-style card's stacked full-width actions, primary first; a class such as gap-4 is fine), or a Page or SectionHeader actions slot. Hand-rolled stacked full-width controls (each w-full) point to <ActionGroup direction=\"column\">."
+      - "Two or more adjacent action controls (Button, button, DropdownConfirm, a Link with as=button or a variant) sit in a ButtonGroup, an ActionBar, a Toolbar (mixed controls such as a search box and buttons count), FormActions, the kit's ActionGroup (tey/kit 0.21, unimported or imported from @kit/ui or @/components/Kit; direction row, or column for an auth-style card's stacked full-width actions, primary first; a class such as gap-4 is fine), a native element with role=\"group\" and an aria-label or aria-labelledby, or a Page or SectionHeader actions slot. Hand-rolled stacked full-width controls (each w-full) point to <ActionGroup direction=\"column\">."
       - "Row actions are descriptors on the row (ActionDescriptor[] as actions), rendered by the DataTable's row ActionBar, not Buttons or menus in a #cell-* or #row-actions slot; a hand-rolled table with actions in its cells becomes a DataTable."
       - "A SectionHeader or PageSection does not repeat the Page title, and no SectionHeader size=page sits in a Page that draws its own heading. A page-level create action (a link to a *.create route) goes in <Page :actions>; the New, Create or Add label test is English-only and stays advisory."
       - "No mt-*, mb-*, my-* or space-y-* on a Page's direct children or on the root of a component a Page renders directly: the Page's gap owns the spacing; use Stack (BlockStack on a kit before the rename) with a gap-* class, or PageSection. A flush Page holds one full-bleed child (teleports, dialogs and absolute or fixed elements aside)."

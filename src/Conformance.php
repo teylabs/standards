@@ -61,6 +61,9 @@ final class Conformance
         'vm.typed-pages' => '[vm.typed-pages] a page declares its props as its generated ViewModel type',
         'vm.shaped-arrays' => '[vm.shaped-arrays] a ViewModel prop that returns an array declares its shape',
         'vm.nested-reach' => '[vm.nested-reach] a page hands a structured prop whole to its child and reads none of its fields',
+        'rls.ci-role' => '[rls.ci-role] with row-level security, CI and tests connect as a non-superuser, NOBYPASSRLS app role',
+        'rls.runtime-grants' => '[rls.runtime-grants] a separate runtime database role is granted every table the migrator creates, not only those there at setup',
+        'nightwatch.schedule-sampling' => '[nightwatch.schedule-sampling] a task scheduled every minute or more often has per-task Nightwatch sampling or ignoring',
         'vue.unbound-input' => '[vue.unbound-input] a kit InputSelect, InlineDropdown, InputRichText or InputCalendarDate is bound with v-model or @update:model-value',
         'vue.bare-handler-argument' => '[vue.bare-handler-argument] a native event bound to a bare handler name passes the Event as its first argument',
         'vm.page-size' => '[vm.page-size] a page stays under '.Checks\ViewModelPageSize::LIMIT.' lines; a larger one splits along its component tree into nested ViewModels',
@@ -70,6 +73,15 @@ final class Conformance
         'ui.no-outer-margins' => '[ui.no-outer-margins] a Page\'s children carry no outer margins, and a flush Page holds one full-bleed child',
         'ui.page-grid' => '[ui.page-grid] page-level columns are a PageGrid, not grid-cols and col-span utilities',
         'ui.primitive-pointers' => '[ui.primitive-pointers] hand-rolled versions of kit layout primitives point to the primitive',
+        'ui.one-primary' => '[ui.one-primary] a page shows at most one filled (primary) button',
+        'ui.row-name-link' => '[ui.row-name-link] a row links its record by name, not through an Open action',
+        'ui.quiet-links' => '[ui.quiet-links] text links take the link, ink or muted tone, not text-primary',
+        'ui.server-labels' => '[ui.server-labels] server Action labels: add actions keep the plus icon; no Submit, OK or Save changes',
+        'ui.module-settings-layout' => '[ui.module-settings-layout] module settings pages render in the settings frame',
+        'ui.destructive-confirm' => '[ui.destructive-confirm] a destructive action\'s confirm says whether it can be undone',
+        'ui.action-label-length' => '[ui.action-label-length] action labels fit one line on a phone (24 characters, 4 words)',
+        'ui.breadcrumb-labels' => '[ui.breadcrumb-labels] breadcrumb titles follow the label convention (New {type}, plain Edit, sent in full)',
+        'ui.dismiss-placement' => '[ui.dismiss-placement] an Alert or Banner\'s dismiss sits directly before its primary action',
         'inertia.pure' => '[inertia.pure] your own UI uses props and visits, not JSON endpoints or fetch/axios/useHttp; allowed surfaces carry a categorised one-line reason',
 
         '14' => '[rule 14] UI does not build host routes',
@@ -149,7 +161,7 @@ final class Conformance
         }
 
         // Advisory until an app opts in: static write detection can miss a write or flag a non-write.
-        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
+        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'nightwatch.schedule-sampling', 'rls.ci-role', 'rls.runtime-grants', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES, ...Checks\UiPolish::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
             // An allowlisted advisory that stopped firing is stale, as a findings entry is: fail on it, else skip as advisory.
             $stale = $this->quietStale($rule, $this->ratchet->staleAdvisories($rule, $violations));
             expect($stale)->toBe([], implode("\n", $stale));
@@ -171,6 +183,16 @@ final class Conformance
         if (in_array($rule, Checks\Layout::RULES, true)) {
             $quiet = array_map(fn (array $violation): string => 'violation: '.$violation['target'].' | '.$violation['check'], $advisory);
             $failures = $this->quietStale($rule, array_values(array_diff($this->ratchet->failures($rule, $violations), $quiet)));
+            expect($failures)->toBe([], implode("\n", $failures));
+
+            return;
+        }
+
+        // Rule 55 counts tool capabilities without an operation or ability as advisory while apps adopt the pattern: only its failing findings ratchet,
+        // and a baselined advisory still counts as firing.
+        if ($rule === '55') {
+            $quiet = array_map(fn (array $violation): string => 'violation: '.$violation['target'].' | '.$violation['check'], $advisory);
+            $failures = array_values(array_diff($this->ratchet->failures($rule, $violations), $quiet));
             expect($failures)->toBe([], implode("\n", $failures));
 
             return;
@@ -224,9 +246,13 @@ final class Conformance
             'vm.nested-reach' => (new Checks\ViewModelNestedReach)->violations($this->config),
             'vue.bare-handler-argument' => (new Checks\VueBareHandlerArgument)->violations($this->config),
             'vue.unbound-input' => (new Checks\VueUnboundInput)->violations($this->config),
+            'nightwatch.schedule-sampling' => (new Checks\NightwatchScheduleSampling)->violations($this->config),
+            'rls.ci-role' => (new Checks\RlsCiRole)->violations($this->config),
+            'rls.runtime-grants' => (new Checks\RlsRuntimeGrants)->violations($this->config),
             'inertia.pure' => (new Checks\InertiaPure)->violations($this->config, $this->source),
             'vm.page-size' => (new Checks\ViewModelPageSize)->violations($this->config),
             'ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.row-actions-declared' => (new Checks\Layout($this->config))->violations($rule),
+            'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout', 'ui.destructive-confirm', 'ui.action-label-length', 'ui.dismiss-placement', 'ui.breadcrumb-labels' => (new Checks\UiPolish($this->config))->violations($rule),
             default => null,
         };
         if ($frontend !== null) {
@@ -235,7 +261,7 @@ final class Conformance
 
         if ($rule === '51') {
             return array_map(fn (array $finding): array => ['target' => $finding['workflow'], 'check' => $finding['job'].' | '.$finding['reason']],
-                (new CiTriggers($this->config->base, $this->config->ciDefaultBranches, $this->config->ciDistribution, $this->config->ciDrafts))->findings());
+                (new CiTriggers($this->config->base, $this->config->ciDefaultBranches, $this->config->ciDistribution, $this->config->ciDrafts, pushToMain: $this->config->ciPushToMain))->findings());
         }
 
         if (in_array($rule, ['actions', 'toast', 'mail', 'providers', 'operator', 'integrations'], true)) {

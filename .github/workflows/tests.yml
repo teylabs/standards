@@ -41,7 +41,7 @@ jobs:
       - name: Validate package
         run: composer validate --strict
       - name: Install dependencies
-        run: composer require --dev "pestphp/pest:^${{ matrix.pest == 4 && '4.7' || '5.0' }}" "pestphp/pest-plugin-arch:^${{ matrix.pest }}.0" -W --no-interaction --prefer-dist
+        run: composer require --dev "pestphp/pest:^${{ matrix.pest == 4 && '4.7' || '5.0 <5.4' }}" "pestphp/pest-plugin-arch:^${{ matrix.pest }}.0" -W --no-interaction --prefer-dist
       - name: Check CI standards
         env:
           PREFLIGHT_CI_ENFORCE: 'true'
