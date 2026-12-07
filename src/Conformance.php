@@ -20,6 +20,9 @@ use ReflectionClass;
 
 final class Conformance
 {
+    /** Rules that only warn, whatever optionalRules says: reported, never failing. */
+    public const WARN_ONLY = ['ui.dashboard-composition', 'ui.page-purpose', 'ui.surface-on-tinted-ground', 'brand.no-env-colours', 'tenant.queued-declared', 'flags.via-api', 'ui.tag-list', 'media.image-scoped', Checks\StoryfeedSideEffect::RULE];
+
     public const TESTS = [
         'actions' => '[actions] backend units use configured Action namespaces',
         'toast' => '[toast] outcomes use Toastable feedback',
@@ -171,7 +174,7 @@ final class Conformance
         }
 
         // Warn only, whatever optionalRules says: the findings are reported, the test never fails on them.
-        if (in_array($rule, ['ui.dashboard-composition', 'ui.page-purpose', 'ui.surface-on-tinted-ground', 'brand.no-env-colours', 'tenant.queued-declared', 'flags.via-api', 'ui.tag-list', 'media.image-scoped', Checks\StoryfeedSideEffect::RULE], true)) {
+        if (in_array($rule, self::WARN_ONLY, true)) {
             Assert::markTestSkipped('Rule ['.$rule.'] warns only ('.count($violations).' findings).'.implode('', array_map(fn (array $violation): string => "\n".$violation['check'], $violations)));
         }
 
