@@ -443,12 +443,12 @@ final class Installer
             '',
             $leaf->make === null ? 'No generator yet; follow the summary and stamp the file `'.Hook::STAMP.' '.$leaf->id.'`.' : 'Scaffold: `php artisan '.$leaf->make.' <Name>`.'.($leaf->recipeMake === null ? '' : ' With the Bakery ('.Lookup::RECIPE_PACKAGE.') installed, prefer `php artisan '.str_replace('{Name}', '<Name>', $leaf->recipeMake).'`.'),
             '',
-            'Kit: '.($leaf->kit === [] ? 'none' : implode(', ', $leaf->kit)).'.',
+            // The check ids, the standards:check reminder and the graduation note are left out: findings name their rule,
+            // the pre-push and Claude Code hooks run standards:check, and graduation is the catalog maintainers' concern.
+            ...($leaf->kit === [] ? [] : ['Kit: '.implode(', ', $leaf->kit).'.']),
             ...array_map(fn (array $c): string => "- `{$c['kit_component']}` from `@kit/ui` for the {$c['name']}: {$c['use']} (props: {$c['props_hint']}).", $leaf->components),
-            'Checks: '.($leaf->checks === [] ? 'none' : implode(', ', $leaf->checks)).'. Run `php artisan standards:check --changed` before committing.',
             ...($leaf->rules === [] ? [] : ['', 'Conventions:', ...array_map(fn (string $rule): string => '- '.$rule, $leaf->rules)]),
             ...($leaf->related === [] ? [] : ['', 'Related: '.implode(', ', array_map(fn (string $id): string => '`'.$id.'`', $leaf->related)).'.']),
-            ...($leaf->graduate === null ? [] : ['', 'Graduates: '.$leaf->graduate]),
             $parent instanceof Branch ? "\nNot sure this is the right leaf? It answers \"{$parent->question}\" Call bakery.find, or run `php artisan standards:pattern --recipe={$leaf->id}` to see its siblings." : '',
             '',
         ]);

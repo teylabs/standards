@@ -109,6 +109,20 @@ test('the shipped catalog.json is the compiled YAML', function () {
     expect(file_get_contents(patternSources().'/catalog.json'))->toBe($compiled, 'Run php bin/standards patterns:compile.');
 });
 
+test('catalog prose carries no attributions or decision dates', function () {
+    // Leaf text is generated into every app's skills; who decided a rule and when belongs in git history.
+    $found = [];
+    foreach ([...glob(patternSources().'/*.yaml'), ...glob(patternSources().'/features/*.yaml')] as $file) {
+        foreach (file($file) as $number => $line) {
+            if (preg_match('/\((Jasper|Owner)\b|\b20\d\d-\d\d-\d\d\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/', $line) === 1) {
+                $found[] = basename($file).':'.($number + 1);
+            }
+        }
+    }
+
+    expect($found)->toBe([]);
+});
+
 test('the tree starts at "What are you building?" with the eight branches', function () {
     $root = TreeCatalog::shipped()->root();
 
@@ -898,7 +912,8 @@ test('a draft leaf\'s conventions reach its generated skill', function () {
 
         expect($skill)->toContain("Conventions:\n- The page's actions are server action descriptors")
             ->toContain('Related: `background.job`, `ui-page.external-link`.')
-            ->toContain('Graduates: Graduate to a kit recipe when a second app needs it.');
+            ->not->toContain('Graduates:')
+            ->not->toContain('Checks:');
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }
