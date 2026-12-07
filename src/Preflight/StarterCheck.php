@@ -135,12 +135,13 @@ final readonly class StarterCheck implements Check
                 if ($job['timeout'] !== null && $job['timeout'] > $timeout) {
                     $long[] = "{$class}::\$timeout ({$job['timeout']}) is above the worker's --timeout={$timeout}; the worker kills it first. Lower it, or give it its own queue and worker.";
                 }
-                if ($tries !== null && $job['tries'] !== null && $job['tries'] > $tries) {
-                    $many[] = "{$class}::\$tries ({$job['tries']}) is above the worker's --tries={$tries}. Lower it, or raise the worker's --tries.";
+                // Laravel's worker uses a job's own $tries first ($job->maxTries() ?? --tries), so a job's own value is honoured either way.
+                if ($tries !== null && $job['tries'] !== null && $job['tries'] !== $tries) {
+                    $many[] = "{$class}::\$tries ({$job['tries']})";
                 }
             }
             $add('queue.job-timeouts', $long === [] ? 'pass' : 'fail', $long === [] ? 'No job outlasts the worker timeout.' : implode(' ', $long));
-            $add('queue.job-tries', $many === [] ? 'pass' : 'fail', $many === [] ? "No job asks for more tries than the worker's." : implode(' ', $many));
+            $add('queue.job-tries', 'pass', $many === [] ? "Every job uses the worker's tries." : 'These jobs set their own tries, which the worker uses instead of --tries='.$tries.': '.implode(', ', $many).'.');
         }
 
         $this->scheduled('queue:prune-failed', 'PruneFailedJobsCommand')
