@@ -13,6 +13,14 @@
 
 - **`data-actions.comments` no longer names private packages** in the text `standards:install` writes into AGENTS.md, which tripped app privacy checks (starter#227).
 
+## v0.29.0 - 2026-12-07
+
+### Changed
+
+- **Agent docs pruned** (Jasper, via the agent docs audit). The Boost guideline shipped into every app's AGENTS.md shrinks to the essentials (pattern lookup before building, `standards:check --changed` before push, preflight before migrate), and restated or stale generated prose is dropped.
+- **Apps drop their generated `standards-*` skills on their next `php artisan standards:install`.** Commit the removal.
+- **`standards:pattern --recipe` now prints the kit and related lines**, so the recipe output carries what the dropped skills used to restate.
+
 ## v0.28.2 - 2026-12-07
 
 ### Fixed
