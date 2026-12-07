@@ -61,9 +61,9 @@ final class AllowlistBaseliner
                 continue;
             }
             if (isset($added[$key($identity)])) {
-                $added[$key($identity)]['count'] = ($added[$key($identity)]['count'] ?? 1) + 1;
+                $added[$key($identity)]['count'] = $added[$key($identity)]['count'] + 1;
             } elseif (! isset($listed[$key($identity)])) {
-                $added[$key($identity)] = $identity;
+                $added[$key($identity)] = [...$identity, 'count' => 1];
             }
         }
 

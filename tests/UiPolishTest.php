@@ -99,3 +99,28 @@ test('ui.breadcrumb-labels flags Create/Add crumbs, Edit-thing crumbs and server
         'app/routes.php' => "<?php\nWorkspaceRoutes::page(Route::get('new', 'create'), \$full, 'app', 'job.jobs.create', 'Create job', ['app', 'job.jobs.index']);\nWorkspaceRoutes::page(Route::get('new', 'create'), \$full, 'app', 'crew.crews.create', 'New crew', ['app', 'crew.crews.index']);\nWorkspaceRoutes::page(Route::get('{id}/edit', 'edit'), \$full, 'app', 'job.jobs.edit', 'Edit job', ['app', 'job.jobs.show']);\nWorkspaceRoutes::page(Route::get('{id}/edit', 'edit'), \$full, 'app', 'customer.customers.edit', 'Edit', ['app', 'customer.customers.show']);\nWorkspaceRoutes::page(Route::get('', 'edit'), \$full, 'app', 'invoicing.getting-paid.edit', 'Getting paid', ['session-ui', 'workspaces.settings.index']);\nWorkspaceRoutes::page(Route::get('{id}', 'show'), \$full, 'app', 'customer.customers.show', fn (\$r) => Str::limit(\$r->name, 20), ['app', 'customer.customers.index']);\nWorkspaceRoutes::page(Route::get('add', 'create'), \$full, 'app', 'lead.leads.create', 'Add a lead', ['app', 'lead.leads.index']);\n",
     ]))->toBe(['app/routes.php:2', 'app/routes.php:4', 'app/routes.php:7', 'app/routes.php:8']);
 });
+
+test('standards:check applies an allowlist count: a repeat past it is a violation', function () {
+    $base = sys_get_temp_dir().'/standards-count-'.bin2hex(random_bytes(6));
+    mkdir($base.'/app', 0777, true);
+    mkdir($base.'/resources/js', 0777, true);
+    $label = "\$a = new Action('Add statutory holidays for Ontario', \$u, 'post');\n";
+    file_put_contents($base.'/app/Rows.php', "<?php\n".$label.$label);
+    $check = 'action label "Add statutory holidays for Ontario" is over 24 characters or 4 words: shorten it to fit one line at 390 px ("Add holidays")';
+    $run = fn (int $count): array => array_values(array_filter((new Gate(new Configuration(
+        base: $base, classRoots: [], sourceRoots: ['app'], uiRoots: [], uiNamespaces: [], hostNamespaces: [],
+        controllerRoots: [], routeRoots: [], controllerSuffix: 'Controller', routeDirectory: 'routes',
+        viewModelRoots: [], viewModelBases: [], typedViewModel: '', viewModelSuffix: 'ViewModel',
+        pageRoots: [], pageScaffolds: [], placements: [], retired: [], discoveryRoots: [],
+        developmentNamespaces: [], safeAttributes: [], mediaTrait: '', mediaInterface: '',
+        allowlist: [['rule' => UiPolish::ACTION_LABEL_LENGTH, 'target' => 'app/Rows.php', 'check' => $check, 'reason' => 'x', 'date' => '2026-12-01', 'expires' => '2027-03-01', 'count' => $count]],
+        frontendRoots: ['resources/js'], optionalRules: [UiPolish::ACTION_LABEL_LENGTH],
+    ), new DateTimeImmutable('2026-12-07')))->run()['violations'], fn (array $v): bool => $v['rule'] === UiPolish::ACTION_LABEL_LENGTH));
+
+    try {
+        expect($run(2))->toBe([])
+            ->and(array_column($run(1), 'kind'))->toBe(['violation']);
+    } finally {
+        (new Filesystem)->deleteDirectory($base);
+    }
+});

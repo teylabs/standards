@@ -147,11 +147,16 @@ final class Gate
 
             $seen = $quiet;
 
+            $occurrences = [];
+
             foreach ($actual as $violation) {
                 $key = $violation['target'].' | '.$violation['check'];
                 $seen[$key] = true;
+                $occurrences[$key] = ($occurrences[$key] ?? 0) + 1;
+                // A counted entry allows that many identical findings; each one past it is a violation, as in the Pest suite's ratchet.
+                $over = isset($allowed[$key]) && $allowed[$key]['count'] !== null && $occurrences[$key] > $allowed[$key]['count'];
 
-                if (! isset($allowed[$key]) && $this->inScope($violation['target'], $paths)) {
+                if ((! isset($allowed[$key]) || $over) && $this->inScope($violation['target'], $paths)) {
                     // A check may name the line and its own fix; the ratchet key stays target and check, so an allowlist entry survives edits.
                     $violations[] = $this->finding($rule, 'violation', $violation['target'], $violation['check'], $violation['hint'] ?? null, $violation['line'] ?? null);
                 }

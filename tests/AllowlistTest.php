@@ -237,7 +237,7 @@ test('--baseline writes nothing when every finding is already listed, and into a
 
     $plan = AllowlistBaseliner::plan($base, 'tests/Arch/empty.php', [['rule' => 'VM-27', 'target' => 'a.vue', 'check' => 'x']], ['VM-27'], '2027-02-01', 'Baseline.', new DateTimeImmutable('2026-11-05'));
     AllowlistBaseliner::apply($base, $plan);
-    expect(require $base.'/tests/Arch/empty.php')->toBe([['rule' => 'VM-27', 'target' => 'a.vue', 'check' => 'x', 'reason' => 'Baseline.', 'date' => '2026-11-05', 'expires' => '2027-02-01']]);
+    expect(require $base.'/tests/Arch/empty.php')->toBe([['rule' => 'VM-27', 'target' => 'a.vue', 'check' => 'x', 'reason' => 'Baseline.', 'date' => '2026-11-05', 'expires' => '2027-02-01', 'count' => 1]]);
 });
 
 test('--baseline refuses no rules, an empty reason, and an expiry that is not a real future date', function (array $rules, string $expires, string $reason, string $message) {
