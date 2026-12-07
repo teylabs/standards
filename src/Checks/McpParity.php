@@ -25,6 +25,9 @@ final class McpParity
      */
     public const UI_ONLY_CATEGORIES = ['credential', 'public-visitor', 'auth', 'webhook', 'platform'];
 
+    /** MCP-only tool arguments a variant's UI mode never takes; they may appear in either adapter's options. */
+    private const PROTOCOL_OPTIONS = ['intent_key', 'confirm_token'];
+
     /** Auth, framework and broadcasting routes an app may publish into its own route files; Fortify, Sanctum and other package routes live in vendor and are never scanned. */
     public const ROUTE_EXCLUSIONS = [
         'login', 'logout', 'register', 'password.*', 'verification.*', 'two-factor.*', 'user-password.*', 'user-profile-information.*', 'sanctum.*', 'broadcasting.*', 'livewire.*',
@@ -554,7 +557,10 @@ final class McpParity
             return null;
         }
 
-        return json_encode($this->canonical((object) ['options' => $value->options, 'defaults' => $value->defaults, 'effects' => $value->effects]), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+        // The MCP protocol's own arguments (a replay key, a confirmation token) have no UI counterpart, so they are left out of the comparison.
+        $options = (object) array_diff_key((array) $value->options, array_flip(self::PROTOCOL_OPTIONS));
+
+        return json_encode($this->canonical((object) ['options' => $options, 'defaults' => $value->defaults, 'effects' => $value->effects]), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
     }
 
     private function canonical(mixed $value): mixed
