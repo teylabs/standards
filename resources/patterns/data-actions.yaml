@@ -88,7 +88,7 @@ nodes:
   - id: data-actions.comments
     recipe: comments
     recipe_make: "mod:bakery/comments {Name}"
-    summary: Comments on any workspace record, with replies and attachments, shown in the kit's CommentThread and posted to the feed. Scaffold it with the Bakery's comments recipe (private, needs tey/kit and Storyfeed); it writes into a Discussion module unless --domain names another.
+    summary: Comments on any workspace record, with replies and attachments, shown in the kit's CommentThread and posted to the feed. Scaffold it with the Bakery's comments recipe; it writes into a Discussion module unless --domain names another.
     kit: ['tey/kit Media']
     checks: []
     paths: []
