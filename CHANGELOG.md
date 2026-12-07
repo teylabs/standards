@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.29.3 - 2026-12-07
+
+### Fixed
+
+From the Dec 7 weekly review:
+
+- **`Configuration::$ciPushToMain` moves to the end of the constructor**, so code that builds `Configuration` positionally keeps its argument order (v0.26.0 inserted it mid-list).
+- **Rule 55 reads the tool class the manifest's `entrypoint.symbol` names**, not the first class in the file.
+- **Rule 51's push-to-main option needs `schedule` and `workflow_dispatch` in the same workflow.**
+- **`rls.ci-role` sees `'rls' => ['enabled' => true]`** in config/kit.php, not only the `KIT_RLS` env lookup.
+- **`ui.module-settings-layout` names the module** (`Billing::settings/…`), not `resources`.
+
 ## v0.29.2 - 2026-12-07
 
 ### Fixed

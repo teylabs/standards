@@ -100,7 +100,7 @@ final readonly class CiTriggers
 
             $events = $this->events($workflow);
             $hasCiWorkflow = $hasCiWorkflow || array_key_exists('push', $events) || array_key_exists('pull_request', $events);
-            $hasSchedule = $hasSchedule || array_key_exists('schedule', $events);
+            $hasSchedule = $hasSchedule || (array_key_exists('schedule', $events) && array_key_exists('workflow_dispatch', $events));
 
             foreach ($this->inspect($workflow, $fullDrafts) as $finding) {
                 $findings[] = ['workflow' => $file, ...$finding];
