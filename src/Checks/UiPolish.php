@@ -259,7 +259,7 @@ final class UiPolish
                 return [];
             }
         }
-        $modules = array_map(fn (string $dir): string => basename(dirname($dir, 3)), $pages);
+        $modules = array_map(fn (string $dir): string => basename(dirname($dir, 4)), $pages);
         $entry = is_file($base.'/resources/js/app.ts') ? 'resources/js/app.ts' : 'resources/js/app.js';
 
         return [['target' => $entry, 'check' => 'module settings pages ('.implode(', ', $modules).'::settings/…) are not mapped to '.substr($frames[0], strlen($base) + 1).': the layout callback only matches folder Layout.vue files, so they render outside the settings frame']];

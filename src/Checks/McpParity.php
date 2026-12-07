@@ -147,7 +147,7 @@ final class McpParity
             if ($operation === null && $ability === null) {
                 continue;
             }
-            $class = $this->classNode($tool['tool']);
+            $class = $this->classNode($tool['tool'], $tool['symbol']);
             if ($operation !== null) {
                 $operation = is_string($operation) ? ltrim($operation, '\\') : '';
                 if ($operation === '' || $this->classFile($operation) === null) {
@@ -233,7 +233,7 @@ final class McpParity
             return null;
         }
         foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Stmt\Class_::class) as $node) {
-            if ($class === null || ($node->namespacedName?->toString() === ltrim($class, '\\'))) {
+            if ($class === null || ($node->namespacedName?->toString() === ltrim($class, '\\')) || $node->name?->toString() === $class) {
                 return $node;
             }
         }
@@ -353,7 +353,7 @@ final class McpParity
                 $this->findings[] = $label.' needs an MCP entrypoint, name, kind and explicit scopes';
             }
             if (($mcp->kind ?? null) === 'tool' && $this->reference($mcp->entrypoint ?? null)) {
-                $this->tools[] = ['id' => $name, 'operation' => $capability->operation ?? null, 'ability' => $capability->ability ?? null, 'tool' => $mcp->entrypoint->path, 'routes' => $routeKeys[$label] ?? []];
+                $this->tools[] = ['id' => $name, 'operation' => $capability->operation ?? null, 'ability' => $capability->ability ?? null, 'tool' => $mcp->entrypoint->path, 'symbol' => $mcp->entrypoint->symbol, 'routes' => $routeKeys[$label] ?? []];
             }
             $required = ['success', 'authorization', 'validation', 'privacy'];
             if (in_array($kind, ['write', 'external'], true)) {
