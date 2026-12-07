@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.29.1 - 2026-12-07
+
+### Fixed
+
+- **`data-actions.comments` no longer names private packages** in the text `standards:install` writes into AGENTS.md, which tripped app privacy checks (starter#227).
+
 ## v0.28.2 - 2026-12-07
 
 ### Fixed
