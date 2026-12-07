@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.27.1 - 2026-12-07
+
+### Fixed
+
+- **`standards:check` applies allowlist counts** ([L] Hubcommons). Before, only the Pest suite's ratchet failed a repeat past an entry's `count`; `standards:check` (the fast check on push-to-main apps) still reported 0 findings. Each identical finding past the count is now a violation there too.
+- **`--baseline` writes `'count' => 1`** for a finding that appears once, so a new baseline never allows unlimited repeats. Existing entries without a count still allow any number.
+
 ## v0.28.0 - 2026-12-07
 
 ### Added
