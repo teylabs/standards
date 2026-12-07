@@ -106,7 +106,7 @@ final class Gate
                 }
             }
 
-            if (in_array($rule, self::ADVISORY, true) && ! in_array($rule, $this->config->optionalRules, true)) {
+            if (in_array($rule, \Tey\Standards\Conformance::WARN_ONLY, true) || (in_array($rule, self::ADVISORY, true) && ! in_array($rule, $this->config->optionalRules, true))) {
                 $listed = [];
 
                 foreach ($ratchet->entries() as $entry) {

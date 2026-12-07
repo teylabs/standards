@@ -152,7 +152,8 @@ final class TenantAware
      */
     public function undeclaredQueued(): array
     {
-        if (! $this->active()) {
+        // TenantAware and NotTenantAware come from spatie/laravel-multitenancy; without it (tey/kit alone) there is nothing to declare.
+        if (! $this->active() || (! $this->configured() && ! $this->installed('spatie/laravel-multitenancy'))) {
             return [];
         }
 
@@ -413,6 +414,18 @@ final class TenantAware
         }
 
         return $classes;
+    }
+
+    private function installed(string $package): bool
+    {
+        $composer = is_file($this->config->base.'/composer.json') ? json_decode((string) file_get_contents($this->config->base.'/composer.json'), true) : null;
+        $lock = is_file($this->config->base.'/composer.lock') ? json_decode((string) file_get_contents($this->config->base.'/composer.lock'), true) : null;
+        $names = [
+            ...array_keys(is_array($composer) ? ($composer['require'] ?? []) + ($composer['require-dev'] ?? []) : []),
+            ...array_column(is_array($lock) ? [...($lock['packages'] ?? []), ...($lock['packages-dev'] ?? [])] : [], 'name'),
+        ];
+
+        return in_array($package, $names, true);
     }
 
     private function active(): bool

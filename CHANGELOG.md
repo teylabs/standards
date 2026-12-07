@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.29.2 - 2026-12-07
+
+### Fixed
+
+- **`tenant.queued-declared` is quiet without spatie/laravel-multitenancy** ([L] Ops). A tey/kit app with no multitenancy package has no TenantAware or NotTenantAware to implement, so the rule no longer fires there.
+- **`standards:check` reports warn-only rules as advisories**, not violations, matching the Pest suite (which skips them).
+
 ## v0.29.1 - 2026-12-07
 
 ### Fixed
