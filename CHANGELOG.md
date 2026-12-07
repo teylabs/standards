@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.28.2 - 2026-12-07
+
+### Fixed
+
+- **`queue.job-tries` no longer fails a job whose `$tries` differs from the worker's `--tries`** ([L] Bluecone). Laravel's worker uses the job's own value first (`$job->maxTries() ?? --tries`), so a higher `$tries` is honoured. The check now passes and lists the jobs that set their own tries, so the kit's setup row stops warning on production dashboards.
+
 ## v0.28.1 - 2026-12-07 (also tagged v0.27.1)
 
 ### Fixed
