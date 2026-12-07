@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.1 - 2026-12-07
+
+### Fixed
+
+- **Frontend rules skip type files the TypeScript transformer writes** ([L] Bluecone). Any `*.generated.d.ts`, and the `output_file` that `config/typescript-transformer.php` names (`resource_path(...)` or a path relative to the app), are left out of the app-code frontend rules. They restate PHP shapes the PHP-side rules already read, so `descriptors` flagged wire fields such as `can_dig_from` as a "boolean can-map".
+
 ## v0.30.0 - 2026-12-07
 
 ### Added
