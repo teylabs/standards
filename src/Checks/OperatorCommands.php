@@ -61,6 +61,14 @@ final class OperatorCommands
                         $signature = $property->default->value;
                     }
                 }
+                // Laravel's #[Signature('…')] attribute declares it as well as the property does.
+                foreach ($class->attrGroups as $group) {
+                    foreach ($group->attrs as $attribute) {
+                        if ($attribute->name->getLast() === 'Signature' && ($attribute->args[0]->value ?? null) instanceof Node\Scalar\String_) {
+                            $signature = $attribute->args[0]->value->value;
+                        }
+                    }
+                }
                 $command = (string) preg_split('/[\s{]/', trim($signature), 2)[0];
                 if (in_array($name, $scheduledClasses, true) || ($command !== '' && in_array($command, $scheduledNames, true))) {
                     continue;

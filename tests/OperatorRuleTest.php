@@ -40,6 +40,8 @@ test('Operator::run, or both hand-rolled halves, satisfy it; each half alone doe
     expect(($this->rule)(OPERATOR_HEAD."final class Sweep extends Command { protected \$signature = 'app:sweep {--apply} {--force}'; public function handle(): int { return Operator::run(\$this, fn (\$run) => \$run->write(fn () => DB::table('jobs')->delete())); } }"))->toBe([]);
     expect(($this->rule)(OPERATOR_HEAD."final class Sweep extends Command { protected \$signature = 'app:sweep {--dry-run}'; public function handle(): int { if (app()->environment('production')) { return 1; } DB::table('jobs')->delete(); return 0; } }"))->toBe([]);
     expect(($this->rule)(OPERATOR_HEAD."final class Sweep extends Command { protected \$signature = 'app:sweep {--apply}'; public function handle(): int { DB::table('jobs')->delete(); return 0; } }"))->toHaveCount(1);
+    // Laravel's #[Signature] attribute declares the dry run as well as the property does.
+    expect(($this->rule)(OPERATOR_HEAD."#[\\Illuminate\\Console\\Attributes\\Signature('app:sweep {--apply}')] final class Sweep extends Command { public function handle(): int { DB::table('jobs')->delete(); return 0; } }"))->toHaveCount(1);
     expect(($this->rule)(OPERATOR_HEAD."final class Sweep extends Command { protected \$signature = 'app:sweep'; public function handle(): int { if (\$this->laravel->isProduction()) { return 1; } DB::table('jobs')->delete(); return 0; } }"))->toHaveCount(1);
 });
 
