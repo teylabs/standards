@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.3 - 2026-12-08
+
+### Changed
+
+- **Rule 51 `ciPushToMain` accepts a manual-only full suite** ([S] Fleet, [L] Hubcommons, [L] Bluecone; Jasper's standing rule that full suites run in each thread's own environment). A push-to-main app passes when a workflow runs the full suite on `workflow_dispatch`; a nightly `schedule` is no longer required. The orb's `composer test` result in the push note is the gate.
+
 ## v0.30.2 - 2026-12-07
 
 ### Fixed
