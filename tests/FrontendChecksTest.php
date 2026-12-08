@@ -356,6 +356,21 @@ test('descriptors skips type files the TypeScript transformer writes: any *.gene
     }
 });
 
+test('descriptors skips can_* names the app declares as domain data, and still flags the rest', function () {
+    $base = sys_get_temp_dir().'/standards-descriptors-'.bin2hex(random_bytes(6));
+    mkdir($base.'/resources/js', 0777, true);
+    mkdir($base.'/routes');
+    file_put_contents($base.'/resources/js/SitePrep.vue', "<script setup></script>\n<template><input v-model=\"form.can_dig_from\" /></template>");
+    file_put_contents($base.'/resources/js/Texts.vue', "<script setup></script>\n<template><button v-if=\"texts.can_send\" /></template>");
+    $config = frontendConfiguration('Bad', ['base' => $base, 'descriptorDomainFields' => ['can_dig_from']]);
+
+    try {
+        expect(array_column((new Conformance($config))->violations('descriptors'), 'target'))->toBe(['resources/js/Texts.vue']);
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
+
 test('js-imports hints the parent\'s range for an undeclared package another declared one depends on (@inertiajs/core under @inertiajs/vue3)', function () {
     $base = dirname(__DIR__).'/.phpunit.cache/inertia-'.bin2hex(random_bytes(5));
     mkdir($base.'/client', 0777, true);

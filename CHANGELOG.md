@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.0 - 2026-12-08
+
+### Added
+
+- **`Configuration::$descriptorDomainFields`** ([L] Bluecone). An app lists `can_*` names that are domain data, not permissions (a locate ticket's `can_dig_from` date), and `descriptors` leaves them out of its boolean can-map match. Every other `can_*` is still flagged. Added last in the constructor, so positional callers keep their order.
+
 ## v0.30.5 - 2026-12-08
 
 ### Fixed

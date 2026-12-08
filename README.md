@@ -1144,6 +1144,7 @@ All options below are trailing named constructor arguments. Defaults preserve op
 | `frontendRoots`           | `null`: existing `resources/js` plus `uiRoots`; configure module frontend roots explicitly. |
 | `frontendAliases`         | `['@/', '~/']` prefix matches; include the app's actual Vite aliases.                       |
 | `descriptorResponseRoots` | `null`: `sourceRoots`; narrow this to response/ViewModel roots if needed.                   |
+| `descriptorDomainFields` | `[]`: `can_*` names that are domain data, not permissions (`['can_dig_from']`); `descriptors` skips them in its boolean can-map match. |
 | `optionalRules`           | `[]`; assertions report skipped for disabled optional rules, never behavioural PASS.        |
 | `uiActionComponents`      | `['Button', 'button', 'ModalLink', 'Link', 'a', 'DropdownMenuItem']`                        |
 | `uiPlusIcons`             | `['Plus', 'PlusIcon']`                                                                      |
