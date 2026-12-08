@@ -100,7 +100,8 @@ final readonly class CiTriggers
 
             $events = $this->events($workflow);
             $hasCiWorkflow = $hasCiWorkflow || array_key_exists('push', $events) || array_key_exists('pull_request', $events);
-            $hasSchedule = $hasSchedule || (array_key_exists('schedule', $events) && array_key_exists('workflow_dispatch', $events));
+            // The full suite runs on demand (workflow_dispatch); a nightly schedule is optional, since the orb runs it before each push.
+            $hasSchedule = $hasSchedule || array_key_exists('workflow_dispatch', $events);
 
             foreach ($this->inspect($workflow, $fullDrafts) as $finding) {
                 $findings[] = ['workflow' => $file, ...$finding];
@@ -122,7 +123,7 @@ final readonly class CiTriggers
         }
 
         if ($this->pushToMain && $hasCiWorkflow && ! $hasSchedule) {
-            $findings[] = ['workflow' => '.github/workflows', 'job' => 'workflow', 'reason' => 'push-to-main: run the full suite on schedule (nightly) and workflow_dispatch; push runs may cancel each other only alongside it.'];
+            $findings[] = ['workflow' => '.github/workflows', 'job' => 'workflow', 'reason' => 'push-to-main: run the full suite on workflow_dispatch (a nightly schedule is optional; the orb runs it before each push); push runs may cancel each other only alongside it.'];
         }
 
         if ($distribution === 'unknown') {
