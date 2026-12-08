@@ -318,6 +318,11 @@ test('rule 55 checks a tool capability\'s operation and ability statically, and 
     $data->capabilities[0]->ability = 'records.update';
     $write();
     expect($run())->toBe(['docs/mcp-capabilities.json capability records.update has no MCP tool (status: missing)']);
+    // A symbol naming the method ("Class::method", as TalkingFeed's manifest does) finds the same class.
+    $data->capabilities[0]->mcp->entrypoint->symbol = 'SaveRecordTool::handle';
+    $write();
+    expect($run())->toBe(['docs/mcp-capabilities.json capability records.update has no MCP tool (status: missing)']);
+    $data->capabilities[0]->mcp->entrypoint->symbol = 'SaveRecordTool';
 
     // The #[Capability] attribute declares the ability as well as the ABILITY constant does.
     file_put_contents($this->base.'/app/Mcp/Tools/SaveRecordTool.php', str_replace(["public const ABILITY = 'records.update';", 'final class'], ['', "#[\\Tey\\Kit\\Features\\Mcp\\Capability('records', scope: 'records.update')]\nfinal class"], $tool));

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.4 - 2026-12-08
+
+### Fixed
+
+- **Rule 55 finds a tool whose manifest symbol names a method** ([L] TalkingFeed). An `entrypoint.symbol` of `Class::method` now resolves to the class, so the operation and ability checks see the tool's `ABILITY` and its Action instead of reporting both missing.
+
 ## v0.30.3 - 2026-12-08
 
 ### Changed
