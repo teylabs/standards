@@ -243,9 +243,48 @@ final class McpParity
         return null;
     }
 
-    private function references(Node $node, string $class): bool
+    /**
+     * Whether the node names $class, directly or through a trait it uses (resolved under the app's PSR-4 autoload, traits of traits included).
+     *
+     * @param  array<string, true>  $seen
+     */
+    private function references(Node $node, string $class, array $seen = []): bool
     {
-        return (new NodeFinder)->findFirst([$node], fn (Node $name): bool => $name instanceof Node\Name && ltrim($name->toString(), '\\') === $class) !== null;
+        if ((new NodeFinder)->findFirst([$node], fn (Node $name): bool => $name instanceof Node\Name && ltrim($name->toString(), '\\') === $class) !== null) {
+            return true;
+        }
+        if (! $node instanceof Node\Stmt\ClassLike) {
+            return false;
+        }
+        foreach ($node->getTraitUses() as $use) {
+            foreach ($use->traits as $trait) {
+                $name = ltrim($trait->toString(), '\\');
+                $file = isset($seen[$name]) ? null : $this->classFile($name);
+                $seen[$name] = true;
+                $traitNode = $file === null ? null : $this->traitNode($file, $name);
+                if ($traitNode !== null && $this->references($traitNode, $class, $seen)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private function traitNode(string $path, string $trait): ?Node\Stmt\Trait_
+    {
+        try {
+            $nodes = (new NodeTraverser(new NameResolver))->traverse((new ParserFactory)->createForNewestSupportedVersion()->parse((string) file_get_contents($this->base.'/'.$path)) ?? []);
+        } catch (Error) {
+            return null;
+        }
+        foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Stmt\Trait_::class) as $node) {
+            if ($node->namespacedName?->toString() === $trait) {
+                return $node;
+            }
+        }
+
+        return null;
     }
 
     private function declaresAbility(Node\Stmt\Class_ $class, string $ability): bool

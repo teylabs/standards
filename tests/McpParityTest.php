@@ -324,6 +324,17 @@ test('rule 55 checks a tool capability\'s operation and ability statically, and 
     expect($run())->toBe(['docs/mcp-capabilities.json capability records.update has no MCP tool (status: missing)']);
     $data->capabilities[0]->mcp->entrypoint->symbol = 'SaveRecordTool';
 
+    // A tool that reaches its operation only through a trait it uses (a trait of a trait here) references it; one that doesn't still fails.
+    $this->files->ensureDirectoryExists($this->base.'/app/Mcp/Concerns');
+    file_put_contents($this->base.'/app/Mcp/Concerns/SavesRecords.php', "<?php\n\nnamespace App\\Mcp\\Concerns;\n\ntrait SavesRecords\n{\n    use SavesInner;\n}\n");
+    file_put_contents($this->base.'/app/Mcp/Concerns/SavesInner.php', "<?php\n\nnamespace App\\Mcp\\Concerns;\n\nuse App\\Operations\\SaveRecord;\n\ntrait SavesInner\n{\n    public function save(): void { app(SaveRecord::class); }\n}\n");
+    $viaTrait = "<?php\n\nnamespace App\\Mcp\\Tools;\n\nuse App\\Mcp\\Concerns\\SavesRecords;\n\nfinal class SaveRecordTool\n{\n    use SavesRecords;\n\n    public const ABILITY = 'records.update';\n}\n";
+    file_put_contents($this->base.'/app/Mcp/Tools/SaveRecordTool.php', $viaTrait);
+    expect($run())->toBe(['docs/mcp-capabilities.json capability records.update has no MCP tool (status: missing)']);
+    file_put_contents($this->base.'/app/Mcp/Concerns/SavesInner.php', "<?php\n\nnamespace App\\Mcp\\Concerns;\n\ntrait SavesInner\n{\n}\n");
+    expect($run())->toContain('app/Mcp/Tools/SaveRecordTool.php capability record.read\'s tool does not reference its operation App\\Operations\\SaveRecord');
+    file_put_contents($this->base.'/app/Mcp/Tools/SaveRecordTool.php', $tool);
+
     // The #[Capability] attribute declares the ability as well as the ABILITY constant does.
     file_put_contents($this->base.'/app/Mcp/Tools/SaveRecordTool.php', str_replace(["public const ABILITY = 'records.update';", 'final class'], ['', "#[\\Tey\\Kit\\Features\\Mcp\\Capability('records', scope: 'records.update')]\nfinal class"], $tool));
     expect($run())->toBe(['docs/mcp-capabilities.json capability records.update has no MCP tool (status: missing)']);
