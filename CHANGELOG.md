@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.1 - 2026-12-08
+
+### Fixed
+
+- **The `operator` rule reads Laravel's `#[Signature]` attribute** ([L] TalkingFeed). A command declared with `#[Signature('… {--apply}')]` instead of a `$signature` property is no longer reported as writing without a dry run.
+
 ## v0.31.0 - 2026-12-08
 
 ### Added
