@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.5 - 2026-12-08
+
+### Fixed
+
+- **Rule 55 sees an operation a tool reaches through a trait** ([L] TalkingFeed). The operation check also reads the traits the tool class uses (and their traits), found under the app's PSR-4 autoload, so a tool that calls its Action from a shared concern no longer reports "does not reference its operation".
+
 ## v0.30.4 - 2026-12-08
 
 ### Fixed
