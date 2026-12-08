@@ -232,6 +232,8 @@ final class McpParity
         } catch (Error) {
             return null;
         }
+        // A manifest symbol may name a method ("Class::method"); the class is the part before "::".
+        $class = $class === null ? null : explode('::', $class, 2)[0];
         foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Stmt\Class_::class) as $node) {
             if ($class === null || ($node->namespacedName?->toString() === ltrim($class, '\\')) || $node->name?->toString() === $class) {
                 return $node;
