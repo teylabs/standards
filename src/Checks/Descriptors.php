@@ -101,8 +101,10 @@ final class Descriptors
                 'role or permission check' => '~\b(?:hasRole|hasAnyRole|hasAllRoles|hasPermission|hasPermissionTo|hasAnyPermission|is_?admin|is_?super_?admin)\b|(?:\.|\?\.|\[)\s*roles\b|\bpermissions\s*(?:\?\.|\.|\[)~i',
                 'boolean can-map' => '~\bcan\s*(?:\?\.|\.|\[|:\s*\{)|\bcan_[a-zA-Z]\w*\b~',
             ];
+            // Domain fields the app declares (Configuration::$descriptorDomainFields) are data, not permissions: left out of the can-map match.
+            $domain = $config->descriptorDomainFields === [] ? $code : (preg_replace('~\\b(?:'.implode('|', array_map(fn (string $f): string => preg_quote($f, '~'), $config->descriptorDomainFields)).')\\b~', '__field', $code) ?? $code);
             foreach ($patterns as $check => $pattern) {
-                if (preg_match($pattern, $code)) {
+                if (preg_match($pattern, $check === 'boolean can-map' ? $domain : $code)) {
                     $violations[] = ['target' => $path, 'check' => $check];
                 }
             }
