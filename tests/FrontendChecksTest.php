@@ -152,6 +152,9 @@ test('frontend static UI checks cover self-closing actions, rel tokens, raw inpu
 })->with([
     'self-closing add' => ['ui plus', '<template><Button label="Add post" /></template>', true],
     'self-closing add icon' => ['ui plus', '<template><Button label="Add post" icon="Plus" /></template>', false],
+    'plus-family icon' => ['ui plus', '<template><Button label="Add to calendar" icon="CalendarPlus" /></template>', false],
+    'plus-family component' => ['ui plus', '<template><button><UserPlus class="size-4" />Add member</button></template>', false],
+    'another icon is not plus' => ['ui plus', '<template><Button label="Add to calendar" icon="Calendar" /></template>', true],
     'new label' => ['ui plus', '<template><button>New order</button></template>', true],
     'ordinary label' => ['ui plus', '<template><button>Recreate order</button></template>', false],
     'text link in a sentence' => ['ui plus', '<template><p>New here? <Link :href="register" class="underline">Create an account</Link></p></template>', false],
