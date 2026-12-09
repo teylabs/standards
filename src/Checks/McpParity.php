@@ -76,6 +76,13 @@ final class McpParity
             }
         }
 
+        if (! file_exists($this->base.'/'.$this->manifest) && ! is_link($this->base.'/'.$this->manifest) && ! $this->requiresMcp()) {
+            // An app with no MCP server and no mutating routes (a static site) has nothing to declare.
+            $routes = new McpRoutes($this->base, $this->routeRoots);
+            if ($routes->routes === [] && array_filter($routes->errors, fn (array $e): bool => ! str_contains($e['check'], 'no route files')) === []) {
+                return [];
+            }
+        }
         if (! $this->localFile($this->manifest)) {
             $this->findings[] = 'capability inventory is missing or is a symlink';
         } else {
@@ -241,6 +248,19 @@ final class McpParity
         }
 
         return null;
+    }
+
+    /** Whether the app requires or locks laravel/mcp. */
+    private function requiresMcp(): bool
+    {
+        try {
+            $composer = $this->readJson('composer.json');
+        } catch (JsonException) {
+            $composer = null;
+        }
+        $required = [...array_keys(get_object_vars($composer->require ?? new stdClass)), ...array_keys(get_object_vars($composer->{'require-dev'} ?? new stdClass))];
+
+        return in_array('laravel/mcp', [...$required, ...$this->locked], true);
     }
 
     /**

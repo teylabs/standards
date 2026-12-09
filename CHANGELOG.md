@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.2 - 2026-12-09
+
+### Fixed
+
+- **Rule 55 passes an app with no MCP server and no writes** ([L] Fleetbox, butter.pub). When the app has no capability manifest, doesn't require laravel/mcp, and its route files define no mutating routes, there is nothing to declare. A single POST/PUT/PATCH/DELETE route, or laravel/mcp, still requires the manifest.
+
 ## v0.31.1 - 2026-12-08
 
 ### Fixed
