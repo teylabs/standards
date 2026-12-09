@@ -371,6 +371,15 @@ test('rule 55 passes an app with no MCP server and no mutating routes, and still
         file_put_contents($base.'/routes/web.php', "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => view('home'));\n");
         file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/mcp' => '^1.0']]));
         expect($checks())->toContain('capability inventory is missing or is a symlink');
+
+        // laravel/boost in require-dev is the only route to laravel/mcp: dev tooling, not an MCP server.
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/framework' => '^13.0'], 'require-dev' => ['laravel/boost' => '^2.0']]));
+        file_put_contents($base.'/composer.lock', json_encode(['packages' => [['name' => 'laravel/framework']], 'packages-dev' => [['name' => 'laravel/boost', 'require' => ['laravel/mcp' => '^1.0']], ['name' => 'laravel/mcp']]]));
+        expect($checks())->toBe([]);
+
+        // A production package that depends on laravel/mcp counts.
+        file_put_contents($base.'/composer.lock', json_encode(['packages' => [['name' => 'acme/agent', 'require' => ['laravel/mcp' => '^1.0']], ['name' => 'laravel/mcp']], 'packages-dev' => []]));
+        expect($checks())->toContain('capability inventory is missing or is a symlink');
     } finally {
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }

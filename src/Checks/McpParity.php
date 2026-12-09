@@ -258,9 +258,22 @@ final class McpParity
         } catch (JsonException) {
             $composer = null;
         }
-        $required = [...array_keys(get_object_vars($composer->require ?? new stdClass)), ...array_keys(get_object_vars($composer->{'require-dev'} ?? new stdClass))];
+        // Only production use counts: laravel/boost in require-dev pulls laravel/mcp into the lock without the app serving MCP.
+        if (array_key_exists('laravel/mcp', get_object_vars($composer->require ?? new stdClass))) {
+            return true;
+        }
+        try {
+            $lock = $this->readJson('composer.lock');
+        } catch (JsonException) {
+            return false;
+        }
+        foreach (is_array($lock->packages ?? null) ? $lock->packages : [] as $package) {
+            if (array_key_exists('laravel/mcp', get_object_vars($package->require ?? new stdClass))) {
+                return true;
+            }
+        }
 
-        return in_array('laravel/mcp', [...$required, ...$this->locked], true);
+        return false;
     }
 
     /**

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.3 - 2026-12-09
+
+### Fixed
+
+- **Rule 55 ignores laravel/mcp pulled in by dev tools** ([L] Fleetbox, butter.pub). laravel/mcp counts only when `require` lists it or a non-dev locked package depends on it, so laravel/boost in `require-dev` no longer makes a static site look like an MCP server.
+
 ## v0.31.2 - 2026-12-09
 
 ### Fixed
