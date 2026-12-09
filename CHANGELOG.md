@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.4 - 2026-12-09
+
+### Fixed
+
+- **`ui plus` accepts Lucide's Plus-family icons** ([L] Hubcommons). An add action may carry CalendarPlus, UserPlus, FolderPlus and the like, as a component or an `icon` name, as well as `Plus`. Another icon, such as `Calendar`, still fails.
+
 ## v0.31.3 - 2026-12-09
 
 ### Fixed
