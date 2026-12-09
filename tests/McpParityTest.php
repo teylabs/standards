@@ -195,7 +195,7 @@ test('MCP route coverage reports undeclared mutating routes and accepts MCP or c
 
     $data->capabilities[1]->uiOnly = ' ';
     file_put_contents($this->manifest, json_encode($data));
-    expect(array_column((new McpParity($this->base, routeRoots: ['routes'], routeExclusions: [...McpParity::ROUTE_EXCLUSIONS, 'admin.*', 'notes.update', '/webhooks/*']))->violations(), 'check'))->toBe(['capability 2 (notes.ui) is uiOnly without an allowed category (credential, public-visitor, auth, webhook, platform): give it an MCP tool or record it as status "missing"']);
+    expect(array_column((new McpParity($this->base, routeRoots: ['routes'], routeExclusions: [...McpParity::ROUTE_EXCLUSIONS, 'admin.*', 'notes.update', '/webhooks/*']))->violations(), 'check'))->toBe(['capability 2 (notes.ui) is uiOnly without an allowed category (credential, public-visitor, auth, webhook, platform, person-only): give it an MCP tool or record it as status "missing"']);
 });
 
 test('MCP route coverage fails closed when routes cannot be enumerated and keeps the missing-manifest finding alone', function () {
@@ -243,6 +243,7 @@ test('rule 55 accepts uiOnly only with an allowed category, counts status missin
     $data->capabilities[] = (object) ['id' => 'sessions.ui', 'uiOnly' => 'auth', 'routes' => ['sessions.destroy']];
     $data->capabilities[] = (object) ['id' => 'hooks.ui', 'uiOnly' => 'webhook', 'routes' => ['hooks.provider']];
     $data->capabilities[] = (object) ['id' => 'workspaces.admin', 'uiOnly' => 'platform', 'routes' => ['admin.workspaces.store']];
+    expect(McpParity::UI_ONLY_CATEGORIES)->toContain('person-only')->not->toContain('confirmation');
     $data->capabilities[] = (object) ['id' => 'exports.write', 'status' => 'missing', 'routes' => ['exports.store']];
     file_put_contents($this->manifest, json_encode($data));
     $run = fn (): array => (new McpParity($this->base))->violations();
@@ -258,7 +259,7 @@ test('rule 55 accepts uiOnly only with an allowed category, counts status missin
     expect(array_column($run(), 'check'))->toBe(['capability exports.write has no MCP tool (status: missing)', 'capability imports.write has no MCP tool (status: missing)'])
         ->and(array_unique(array_column($run(), 'hint')))->toBe(['rule 55: 2 write capabilities without a tool. Add the MCP tool, or keep the gap baselined (standards:allowlist --baseline --rule=55) until it ships.']);
 
-    $allowed = 'is uiOnly without an allowed category (credential, public-visitor, auth, webhook, platform): give it an MCP tool or record it as status "missing"';
+    $allowed = 'is uiOnly without an allowed category (credential, public-visitor, auth, webhook, platform, person-only): give it an MCP tool or record it as status "missing"';
     foreach (['Bulk editing is easier in the UI', 'early-access', 'later', 'Credential', ' ', true] as $reason) {
         $data->capabilities[1]->uiOnly = $reason;
         file_put_contents($this->manifest, json_encode($data));
