@@ -23,7 +23,7 @@ final class McpParity
      * The only reasons a mutating route may stay out of MCP. An agent acts as the signed-in user, and which tools it may use is the user's choice
      * (allow, ask or off per tool), so "UI only" is not a developer's call: it is limited to what an agent acting as the user cannot or must not do.
      */
-    public const UI_ONLY_CATEGORIES = ['credential', 'public-visitor', 'auth', 'webhook', 'platform'];
+    public const UI_ONLY_CATEGORIES = ['credential', 'public-visitor', 'auth', 'webhook', 'platform', 'person-only'];
 
     /** MCP-only tool arguments a variant's UI mode never takes; they may appear in either adapter's options. */
     private const PROTOCOL_OPTIONS = ['intent_key', 'confirm_token'];

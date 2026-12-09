@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.5 - 2026-12-09
+
+### Added
+
+- **Rule 55 `uiOnly` category `person-only`** ([L] TalkingFeed; Jasper, Dec 9). A destructive or irreversible step a person must take themselves, behind a deliberate confirmation (such as typing a deck's title to replace it from its source), may stay out of MCP. Give a `reason`. The manifest schema accepts it too.
+
 ## v0.31.4 - 2026-12-09
 
 ### Fixed
