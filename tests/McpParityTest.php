@@ -354,3 +354,24 @@ test('rule 55 checks a tool capability\'s operation and ability statically, and 
     $write();
     expect($run())->toContain('docs/mcp-capabilities.json capability record.read names an operation with no source file under the app\'s PSR-4 autoload');
 });
+
+test('rule 55 passes an app with no MCP server and no mutating routes, and still fails one with a write or laravel/mcp', function () {
+    $base = sys_get_temp_dir().'/standards-static-'.bin2hex(random_bytes(6));
+    mkdir($base.'/routes', 0777, true);
+    file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/framework' => '^13.0']]));
+    file_put_contents($base.'/routes/web.php', "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => view('home'));\nRoute::view('/about', 'about');\n");
+    $checks = fn (): array => array_column((new McpParity($base))->violations(), 'check');
+
+    try {
+        expect($checks())->toBe([]);
+
+        file_put_contents($base.'/routes/web.php', "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => view('home'));\nRoute::post('/contact', fn () => back());\n");
+        expect($checks())->toContain('capability inventory is missing or is a symlink');
+
+        file_put_contents($base.'/routes/web.php', "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => view('home'));\n");
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/mcp' => '^1.0']]));
+        expect($checks())->toContain('capability inventory is missing or is a symlink');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
