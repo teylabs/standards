@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.6 - 2026-12-10
+
+### Fixed
+
+- **The reusable Standards workflow runs on Node 24 only.** `actions/upload-artifact` moves from v4.6.2 (Node 20) to v7.0.2, pinned by SHA. Checkout and setup-php were already on Node 24.
+
 ## v0.31.5 - 2026-12-09
 
 ### Added
