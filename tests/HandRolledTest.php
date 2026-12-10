@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Filesystem\Filesystem;
+use Tey\Standards\Checks\HandRolled;
+use Tey\Standards\Configuration;
+use Tey\Standards\Conformance;
+use Tey\Standards\Enforcement\Gate;
+
+/**
+ * @param  array<string, string>  $files  project-relative path => contents
+ * @param  list<string>  $roots
+ */
+function handRolledFindings(string $rule, array $files, array $roots = ['resources/js']): array
+{
+    $base = sys_get_temp_dir().'/standards-hand-rolled-'.bin2hex(random_bytes(6));
+    foreach ($files as $path => $body) {
+        is_dir(dirname($base.'/'.$path)) || mkdir(dirname($base.'/'.$path), 0777, true);
+        file_put_contents($base.'/'.$path, $body);
+    }
+    is_dir($base.'/app') || mkdir($base.'/app', 0777, true);
+
+    try {
+        $found = array_map(fn (array $v): string => $v['target'].':'.$v['line'],
+            (new Conformance(new Configuration(
+                base: $base, classRoots: [], sourceRoots: ['app'], uiRoots: [], uiNamespaces: [], hostNamespaces: [],
+                controllerRoots: [], routeRoots: [], controllerSuffix: 'Controller', routeDirectory: 'routes',
+                viewModelRoots: [], viewModelBases: [], typedViewModel: '', viewModelSuffix: 'ViewModel',
+                pageRoots: [], pageScaffolds: [], placements: [], retired: [], discoveryRoots: [],
+                developmentNamespaces: [], safeAttributes: [], mediaTrait: '', mediaInterface: '',
+                frontendRoots: $roots,
+            )))->violations($rule));
+        sort($found);
+
+        return $found;
+    } finally {
+        (new Filesystem)->deleteDirectory($base);
+    }
+}
+
+test('the hand-rolled rules are registered and advisory until opted in', function () {
+    expect(Gate::ADVISORY)->toContain(...HandRolled::RULES)
+        ->and(array_keys(Conformance::TESTS))->toContain(...HandRolled::RULES);
+});
+
+test('ui.hand-list flags a divide-y list of rows, not one row, another divider or the kit List', function () {
+    expect(handRolledFindings(HandRolled::LIST, [
+        'resources/js/pages/Clients.vue' => <<<'VUE'
+            <template>
+              <ul class="divide-y divide-border">
+                <li v-for="client in clients" :key="client.id">{{ client.name }}</li>
+              </ul>
+              <div class="md:divide-y">
+                <div>Ana</div>
+                <div>Zed</div>
+              </div>
+              <div class="divide-y"><p>Only one</p></div>
+              <ul class="divide-x"><li>a</li><li>b</li></ul>
+              <List><ListRow v-for="c in clients" :key="c.id" :title="c.name" /></List>
+            </template>
+            VUE,
+        'resources/js/components/Rows.vue' => <<<'VUE'
+            <template>
+              <ol class="divide-y">
+                <template v-for="row in rows" :key="row.id"><li>{{ row.name }}</li></template>
+              </ol>
+            </template>
+            VUE,
+    ]))->toBe(['resources/js/components/Rows.vue:2', 'resources/js/pages/Clients.vue:2', 'resources/js/pages/Clients.vue:5']);
+});
+
+test('ui.hand-card flags a rounded bordered bg-card padded panel, not one missing a part or the kit Card', function () {
+    expect(handRolledFindings(HandRolled::CARD, [
+        'resources/js/pages/Show.vue' => <<<'VUE'
+            <template>
+              <div class="rounded-lg border bg-card p-6 shadow-sm">Totals</div>
+              <section class="rounded border bg-card px-4 py-3">Notes</section>
+              <div class="rounded-lg border bg-card">No padding</div>
+              <div class="rounded-lg border-b bg-card p-4">A divider, not a frame</div>
+              <div class="rounded-lg border bg-muted p-4">Another ground</div>
+              <span class="rounded border bg-card p-1">Inline</span>
+              <Card class="p-4">Kit</Card>
+            </template>
+            VUE,
+    ]))->toBe(['resources/js/pages/Show.vue:2', 'resources/js/pages/Show.vue:3']);
+});
+
+test('ui.hand-dl flags a dl grid of terms and values, on the dl or its rows, not a stacked dl', function () {
+    expect(handRolledFindings(HandRolled::DL, [
+        'resources/js/pages/Member.vue' => <<<'VUE'
+            <template>
+              <dl class="grid grid-cols-2 gap-2">
+                <dt>Email</dt><dd>{{ member.email }}</dd>
+              </dl>
+              <dl class="divide-y">
+                <div class="grid grid-cols-3 py-2"><dt>Plan</dt><dd>{{ member.plan }}</dd></div>
+              </dl>
+              <dl class="space-y-2"><dt>Since</dt><dd>2024</dd></dl>
+              <DescriptionList :items="items" />
+            </template>
+            VUE,
+    ]))->toBe(['resources/js/pages/Member.vue:2', 'resources/js/pages/Member.vue:5']);
+});
+
+test('ui.hand-error flags a text-destructive p showing errors outside Field or Alert, not other destructive text', function () {
+    expect(handRolledFindings(HandRolled::ERROR, [
+        'resources/js/pages/Join.vue' => <<<'VUE'
+            <template>
+              <input v-model="form.email" />
+              <p v-if="form.errors.email" class="mt-1 text-sm text-destructive">{{ form.errors.email }}</p>
+              <p class="text-destructive">{{ errors?.name }}</p>
+              <p class="text-destructive" v-text="errors['company']" />
+              <Field label="Phone" :error="form.errors.phone">
+                <p class="text-destructive">{{ form.errors.phone }}</p>
+              </Field>
+              <Alert tone="danger"><p class="text-destructive">{{ form.errors._form }}</p></Alert>
+              <p class="text-destructive">This cannot be undone.</p>
+              <span class="text-destructive">{{ form.errors.name }}</span>
+            </template>
+            VUE,
+    ]))->toBe(['resources/js/pages/Join.vue:3', 'resources/js/pages/Join.vue:4', 'resources/js/pages/Join.vue:5']);
+});
+
+test('ui.raw-controls flags raw controls in any pages folder, module pages too, but not a hidden input or a component', function () {
+    $page = <<<'VUE'
+        <template>
+          <form>
+            <input type="hidden" name="token" :value="token" />
+            <label for="name">Name</label>
+            <input id="name" v-model="form.name" />
+            <select v-model="form.plan"><option>Basic</option></select>
+            <textarea v-model="form.notes" />
+            <button type="submit">Save</button>
+            <Input v-model="form.email" />
+            <Button>Kit</Button>
+          </form>
+        </template>
+        VUE;
+
+    expect(handRolledFindings(HandRolled::RAW_CONTROLS, [
+        'resources/js/pages/Contact.vue' => $page,
+        'app/Modules/Booking/resources/js/pages/Public/Book.vue' => '<template><button @click="book">Book</button></template>',
+        'resources/js/components/RawButton.vue' => '<template><button><slot /></button></template>',
+    ], ['resources/js', 'app/Modules']))->toBe([
+        'app/Modules/Booking/resources/js/pages/Public/Book.vue:1',
+        'resources/js/pages/Contact.vue:4',
+        'resources/js/pages/Contact.vue:5',
+        'resources/js/pages/Contact.vue:6',
+        'resources/js/pages/Contact.vue:7',
+        'resources/js/pages/Contact.vue:8',
+    ]);
+});

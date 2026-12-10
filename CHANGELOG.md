@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.32.0 - 2026-12-10
+
+### Added
+
+- **Advisory rules `ui.hand-list`, `ui.hand-card`, `ui.hand-dl`, `ui.hand-error` and `ui.raw-controls`** ([L] Hubcommons). They flag hand-rolled versions of kit components in an app's own Vue templates:
+  - a `divide-y` list of rows (List and ListRow)
+  - a rounded, bordered, padded `bg-card` panel (Card or Surface)
+  - a `dl` grid of terms and values (DescriptionList)
+  - a `text-destructive` `p` showing `errors.*` outside a Field or Alert
+  - a raw `input`, `button`, `select`, `textarea` or `label` in a page (hidden inputs allowed)
+
+  The raw-control rule reads every `pages/` folder, module pages included, so it replaces an app's own test that covered only `resources/js/pages`. Like the polish rules, each is advisory until listed in `Configuration::$optionalRules`. To make one fail on new findings only, baseline it first with `standards:allowlist --baseline --rule=<rule>`, then opt in. Kit-owned files are not scanned. Checked in tests/HandRolledTest.php.
+
 ## v0.31.5 - 2026-12-09
 
 ### Added
