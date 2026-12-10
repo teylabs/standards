@@ -1412,7 +1412,12 @@
                 "ui.module-settings-layout",
                 "ui.destructive-confirm",
                 "ui.action-label-length",
-                "ui.dismiss-placement"
+                "ui.dismiss-placement",
+                "ui.hand-list",
+                "ui.hand-card",
+                "ui.hand-dl",
+                "ui.hand-error",
+                "ui.raw-controls"
             ],
             "paths": [],
             "keywords": [

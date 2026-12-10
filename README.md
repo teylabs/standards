@@ -538,6 +538,14 @@ The generated test proves the contract against a table it creates if it's missin
 - **`ui.server-labels`**: a PHP `Action` with a literal label starting Add, New or Create that sets an `icon` other than `plus` (the kit's renderers add plus only when no icon is set), and a label of Submit, OK or Save changes (FRM-13). A label built from an expression is not read.
 - **`ui.module-settings-layout`**: an app with module settings pages (`app/Modules/<Module>/resources/js/pages/settings/`) and a `resources/js/pages/*/Settings/Layout.vue` but no frontend script (outside `pages/`) that reads both `::` and `settings/` is flagged once on `app.ts`: a layout callback that only matches folder `Layout.vue` files never puts `<Module>::settings/…` pages in the settings frame. It reads for the mapping's presence, not its correctness.
 
+**Hand-rolled kit components (advisory).** Five checks read the app's own Vue templates for shapes the kit already ships ([L] Hubcommons). Like the polish rules, each is advisory until listed in `Configuration::$optionalRules`, and kit-owned files are not scanned.
+
+- **`ui.hand-list`**: a `ul`, `ol` or `div` with `divide-y` holding rows (two or more, or a `v-for`) becomes the kit's `List` and `ListRow`.
+- **`ui.hand-card`**: a `div`, `section`, `article` or `aside` that is `rounded*`, `border`, `bg-card` and padded (`p-*`, `px-*`, `py-*`) becomes `Card` or `Surface`.
+- **`ui.hand-dl`**: a `dl` of `dt`/`dd` pairs with `grid` on the `dl` or its rows becomes `DescriptionList`.
+- **`ui.hand-error`**: a `p` in `text-destructive` showing `errors.*` or `errors[…]`, outside a `Field` or `Alert`. Put the control in `Field`, which shows its own error, or use an `Alert` for a form-level one.
+- **`ui.raw-controls`**: a raw `input` (except `type="hidden"`), `button`, `select`, `textarea` or `label` in a page, in any `pages/` folder (module pages too), becomes the kit's `Input`, `Button`, `Select`, `Textarea` or `Field`. It replaces an app's own raw-control test, which covered only `resources/js/pages`.
+
 Rollout: each rule is advisory (reported by `standards:check`, never failing) until listed in `Configuration::$optionalRules`. To make one fail on new findings only, record the existing ones first with `php artisan standards:allowlist --baseline --rule=<rule> --expires=<Y-m-d> --reason=...`, then opt in. The baseline only shrinks: an entry whose finding is gone is stale and fails. Lexical: dynamic class bindings (`:class="computed"`), components outside the app's sources and titles bound from the server are not seen.
 
 ## Integrations: inbound webhooks and API clients
