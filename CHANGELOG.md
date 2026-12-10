@@ -12,6 +12,11 @@
   - a raw `input`, `button`, `select`, `textarea` or `label` in a page (hidden inputs allowed)
 
   The raw-control rule reads every `pages/` folder, module pages included, so it replaces an app's own test that covered only `resources/js/pages`. Like the polish rules, each is advisory until listed in `Configuration::$optionalRules`. To make one fail on new findings only, baseline it first with `standards:allowlist --baseline --rule=<rule>`, then opt in. Kit-owned files are not scanned. Checked in tests/HandRolledTest.php.
+## v0.31.6 - 2026-12-10
+
+### Fixed
+
+- **The reusable Standards workflow runs on Node 24 only.** `actions/upload-artifact` moves from v4.6.2 (Node 20) to v7.0.2, pinned by SHA. Checkout and setup-php were already on Node 24.
 
 ## v0.31.5 - 2026-12-09
 
