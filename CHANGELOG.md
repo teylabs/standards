@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.33.0 - 2026-12-10
+
+### Added
+
+- **`uses.components` reads Blade views** ([L] Starter · kit). A Blade view under `resources/views` that renders kit's no-JS component (`<x-kit::button>`, the kebab-case name of `uses.components`' `Button`) counts as adoption evidence, as a Vue `<Button>` does. A longer name, such as `<x-kit::button-group>`, doesn't count for Button.
+
 ## v0.32.0 - 2026-12-10
 
 ### Added

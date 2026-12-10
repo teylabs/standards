@@ -752,6 +752,14 @@ final class Scanner
                     }
                 }
             }
+            // Kit's Blade no-JS components: `<x-kit::button>` renders Button (the kebab-case name).
+            $blade = 'x-kit::'.\Illuminate\Support\Str::kebab($component);
+            foreach ($this->owned($this->app->views()) as $path) {
+                $source = $this->app->source($path);
+                if (preg_match('~<'.preg_quote($blade, '~').'(?=[\s/>])~', $source, $match, PREG_OFFSET_CAPTURE) === 1) {
+                    $evidence[] = self::evidence($path, App::line($source, $match[0][1]), 'renders <'.$blade.'>');
+                }
+            }
         }
         foreach ($uses['files'] ?? [] as $file) {
             // A `resources/js/...` feature file also counts at the same place inside a tey/mod module frontend root.
