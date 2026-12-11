@@ -160,3 +160,11 @@ test('ui.connection-card flags a FormCard replacing a saved key with no Connecti
         ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Profile/Page.vue' => "<template>\n  <FormCard submit-label=\"Update profile\"><Input v-model=\"form.name\" /></FormCard>\n</template>\n"]))->toBe([])
         ->and(Gate::ADVISORY)->toContain('ui.connection-card');
 });
+
+test('ui.connection-card reads every string in a bound submit-label, and finds the credential in the card\'s fields ([L] Bluecone)', function () {
+    $slack = "<template>\n  <FormCard :submit-label=\"username ? 'Replace token' : 'Connect'\"><Field label=\"Bot token\"><Input v-model=\"form.token\" /></Field></FormCard>\n</template>\n";
+    $telegram = "<template>\n  <FormCard :submit-label=\"clientId ? 'Replace' : 'Save'\"><Field label=\"Client secret\"><Input v-model=\"form.secret\" /></Field></FormCard>\n</template>\n";
+    $profile = "<template>\n  <FormCard :submit-label=\"saved ? 'Update' : 'Save'\"><Field label=\"Name\"><Input v-model=\"form.name\" /></Field></FormCard>\n</template>\n";
+    expect(handRolledFindings('ui.connection-card', ['resources/js/pages/Slack/Page.vue' => $slack, 'resources/js/pages/Telegram/Page.vue' => $telegram, 'resources/js/pages/Profile/Page.vue' => $profile]))
+        ->toBe(['resources/js/pages/Slack/Page.vue:2', 'resources/js/pages/Telegram/Page.vue:2']);
+});
