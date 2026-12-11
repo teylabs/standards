@@ -90,6 +90,7 @@ final class Conformance
         'ui.hand-card' => '[ui.hand-card] a bordered bg-card panel is the kit\'s Card or Surface',
         'ui.hand-dl' => '[ui.hand-dl] a grid of terms and values is the kit\'s DescriptionList',
         'ui.hand-error' => '[ui.hand-error] a field\'s error shows in the kit\'s Field (or an Alert), not a text-destructive p',
+        'ui.connection-card' => '[ui.connection-card] a FormCard that replaces a saved credential or connection sits beside the kit\'s ConnectionCard',
         'ui.raw-controls' => '[ui.raw-controls] pages use the kit\'s Input, Button, Select, Textarea and Field, not raw controls',
         'inertia.pure' => '[inertia.pure] your own UI uses props and visits, not JSON endpoints or fetch/axios/useHttp; allowed surfaces carry a categorised one-line reason',
 
@@ -262,7 +263,7 @@ final class Conformance
             'vm.page-size' => (new Checks\ViewModelPageSize)->violations($this->config),
             'ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.row-actions-declared' => (new Checks\Layout($this->config))->violations($rule),
             'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout', 'ui.destructive-confirm', 'ui.action-label-length', 'ui.dismiss-placement', 'ui.breadcrumb-labels' => (new Checks\UiPolish($this->config))->violations($rule),
-            'ui.hand-list', 'ui.hand-card', 'ui.hand-dl', 'ui.hand-error', 'ui.raw-controls' => (new Checks\HandRolled($this->config))->violations($rule),
+            'ui.hand-list', 'ui.hand-card', 'ui.hand-dl', 'ui.hand-error', 'ui.raw-controls', 'ui.connection-card' => (new Checks\HandRolled($this->config))->violations($rule),
             default => null,
         };
         if ($frontend !== null) {
