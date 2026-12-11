@@ -151,3 +151,12 @@ test('ui.raw-controls flags raw controls in any pages folder, module pages too, 
         'resources/js/pages/Contact.vue:8',
     ]);
 });
+
+test('ui.connection-card flags a FormCard replacing a saved key with no ConnectionCard, and is advisory', function () {
+    $card = '<FormCard submit-label="Replace key"><Field label="API key"><Input v-model="form.key" /></Field></FormCard>';
+    expect(handRolledFindings('ui.connection-card', ['resources/js/pages/Keys/Page.vue' => "<template>\n  {$card}\n</template>\n"]))->toBe(['resources/js/pages/Keys/Page.vue:2'])
+        ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Keys/Page.vue' => "<template>\n  <FormCard :submit=\"{ label: 'Update connection' }\" />\n</template>\n"]))->toBe(['resources/js/pages/Keys/Page.vue:2'])
+        ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Keys/Page.vue' => "<template>\n  <ConnectionCard />\n  {$card}\n</template>\n"]))->toBe([])
+        ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Profile/Page.vue' => "<template>\n  <FormCard submit-label=\"Update profile\"><Input v-model=\"form.name\" /></FormCard>\n</template>\n"]))->toBe([])
+        ->and(Gate::ADVISORY)->toContain('ui.connection-card');
+});

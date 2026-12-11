@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.0 - 2026-12-11
+
+### Added
+
+- **Advisory rule `ui.connection-card`** (Jasper via [L] Bluecone). A FormCard whose submit says Replace or Update for a saved credential or connection (key, token, secret, password, credential, connection), in a file that renders no ConnectionCard, is flagged: the kit's ConnectionCard is the standard. Advisory until an app lists it in `Configuration::$optionalRules`.
+
 ## v0.33.1 - 2026-12-11
 
 ### Fixed

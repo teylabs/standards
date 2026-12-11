@@ -14,6 +14,8 @@ use Tey\Standards\Configuration;
  * - ui.hand-card: a `div`, `section`, `article` or `aside` that is `rounded`, `border`, `bg-card` and padded: Card or Surface.
  * - ui.hand-dl: a `dl` of `dt`/`dd` pairs laid out as a grid (on the `dl` or its rows): DescriptionList.
  * - ui.hand-error: a `p` in `text-destructive` showing `errors.*` (or `errors[…]`) outside a Field or Alert: Field shows its own error.
+ * - ui.connection-card: a FormCard whose submit says Replace or Update for a saved credential or connection (key, token, secret, password,
+ *   credential, connection) in a file that renders no ConnectionCard: the kit's ConnectionCard shows what is saved and owns replacing it.
  * - ui.raw-controls: a raw `input` (but `type="hidden"`), `button`, `select`, `textarea` or `label` in a page (any `pages/` folder, module pages
  *   included): the kit's Input, Button, Select, Textarea or Field.
  */
@@ -29,7 +31,9 @@ final class HandRolled
 
     public const RAW_CONTROLS = 'ui.raw-controls';
 
-    public const RULES = [self::LIST, self::CARD, self::DL, self::ERROR, self::RAW_CONTROLS];
+    public const CONNECTION = 'ui.connection-card';
+
+    public const RULES = [self::LIST, self::CARD, self::DL, self::ERROR, self::RAW_CONTROLS, self::CONNECTION];
 
     private const KIT_CONTROL = ['input' => 'Input', 'button' => 'Button', 'select' => 'Select', 'textarea' => 'Textarea', 'label' => 'Field'];
 
@@ -49,6 +53,7 @@ final class HandRolled
             if ($rule === self::RAW_CONTROLS && ! str_contains('/'.$path, '/pages/')) {
                 continue;
             }
+            $connectionCard = array_filter($template->descendants(), fn (VueTemplate $n): bool => $n->tag === 'ConnectionCard') !== [];
             foreach ($template->descendants() as $node) {
                 $check = match ($rule) {
                     self::LIST => $this->list($node),
@@ -56,6 +61,7 @@ final class HandRolled
                     self::DL => $this->dl($node),
                     self::ERROR => $this->error($node),
                     self::RAW_CONTROLS => $this->rawControl($node),
+                    self::CONNECTION => $connectionCard ? null : $this->connection($node),
                 };
                 if ($check !== null) {
                     $found[] = ['target' => $path, 'check' => $check, 'line' => $node->line];
@@ -106,6 +112,18 @@ final class HandRolled
 
         return preg_match('~\berrors(?:\??\.|\[)~', $node->attributes.' '.$node->text()) === 1
             ? "hand-rolled field error (a p in text-destructive showing errors): put the control in the kit's Field, which shows its error, or use an Alert"
+            : null;
+    }
+
+    private function connection(VueTemplate $node): ?string
+    {
+        if ($node->tag !== 'FormCard' || preg_match('~(?:submit-label|submitLabel)\s*=\s*["\']\'?([^"\']+)|\blabel\s*:\s*[\'"]([^\'"]+)~', $node->attributes, $m) !== 1) {
+            return null;
+        }
+        $label = $m[1] !== '' ? $m[1] : ($m[2] ?? '');
+
+        return preg_match('~^(Replace|Update)\b~', $label) === 1 && preg_match('~\b(?:keys?|tokens?|secrets?|passwords?|credentials?|connections?)\b~i', $label.' '.$node->text()) === 1
+            ? "FormCard '{$label}' replaces a saved credential or connection with no ConnectionCard: show it in the kit's ConnectionCard"
             : null;
     }
 

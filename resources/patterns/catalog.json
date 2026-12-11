@@ -1417,7 +1417,8 @@
                 "ui.hand-card",
                 "ui.hand-dl",
                 "ui.hand-error",
-                "ui.raw-controls"
+                "ui.raw-controls",
+                "ui.connection-card"
             ],
             "paths": [],
             "keywords": [
