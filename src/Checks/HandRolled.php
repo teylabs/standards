@@ -117,13 +117,30 @@ final class HandRolled
 
     private function connection(VueTemplate $node): ?string
     {
-        if ($node->tag !== 'FormCard' || preg_match('~(?:submit-label|submitLabel)\s*=\s*["\']\'?([^"\']+)|\blabel\s*:\s*[\'"]([^\'"]+)~', $node->attributes, $m) !== 1) {
+        if ($node->tag !== 'FormCard') {
             return null;
         }
-        $label = $m[1] !== '' ? $m[1] : ($m[2] ?? '');
+        // Every label the card can show: a plain submit-label, each quoted string in a bound one (a ternary such as
+        // `username ? 'Replace token' : 'Connect'`), or a `submit` descriptor's label.
+        $labels = [];
+        foreach (['submit-label', 'submitLabel', 'submit'] as $name) {
+            if (($plain = $node->attribute($name)) !== null && $name !== 'submit') {
+                $labels[] = $plain;
+            }
+            if (($bound = $node->bound($name)) !== null) {
+                preg_match_all('~([\'"`])((?:(?!\1).)*)\1~', $bound, $quoted);
+                array_push($labels, ...$quoted[2]);
+            }
+        }
+        $replacing = array_values(array_filter($labels, fn (string $label): bool => preg_match('~^(Replace|Update)\b~', trim($label)) === 1));
+        if ($replacing === []) {
+            return null;
+        }
+        // The credential noun may sit in the label or in the card's fields (`<Field label="Client secret">`).
+        $context = implode(' ', [...$labels, $node->attributes, $node->text(), ...array_map(fn (VueTemplate $child): string => $child->attributes, $node->descendants())]);
 
-        return preg_match('~^(Replace|Update)\b~', $label) === 1 && preg_match('~\b(?:keys?|tokens?|secrets?|passwords?|credentials?|connections?)\b~i', $label.' '.$node->text()) === 1
-            ? "FormCard '{$label}' replaces a saved credential or connection with no ConnectionCard: show it in the kit's ConnectionCard"
+        return preg_match('~\b(?:keys?|tokens?|secrets?|passwords?|credentials?|connections?)\b~i', $context) === 1
+            ? "FormCard '{$replacing[0]}' replaces a saved credential or connection with no ConnectionCard: show it in the kit's ConnectionCard"
             : null;
     }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.1 - 2026-12-11
+
+### Fixed
+
+- **`ui.connection-card` reads a bound submit label** ([L] Bluecone). A `:submit-label` expression such as `username ? 'Replace token' : 'Connect'` is checked string by string, and the credential word may come from the card's fields (`<Field label="Client secret">`), so the bare `'Replace'` label counts too. A card about something else, such as a name, still passes.
+
 ## v0.34.0 - 2026-12-11
 
 ### Added
