@@ -345,7 +345,9 @@ final class Scanner
                 array_push($uses, ...$adoptedBy);
                 $migrationFired = $migrationFired || ($signal['kind'] === 'migration' && $fired !== []);
             }
-            $matched = $this->uses($inventory, $surface['uses']);
+            // A Blade surface (its hand-rolled signal reads only Blade views) is adopted only by Blade views, never by Vue components of the same name.
+            $bladeOnly = array_filter($surface['handRolled'], fn (array $signal): bool => $signal['kind'] === 'template-tag' && ($signal['in'] ?? []) === ['blade']) !== [];
+            $matched = $this->uses($inventory, $surface['uses'], $bladeOnly);
             // A yielded file that uses() already cites is evidence once.
             $cited = array_column($matched, 'file');
             $uses = [...array_values(array_filter($uses, fn (array $e): bool => ! str_ends_with($e['detail'], '(file name yields to uses)') || ! in_array($e['file'], $cited, true))), ...$matched];
@@ -719,7 +721,7 @@ final class Scanner
      * @param  array<string, list<string>>  $uses
      * @return list<array{file: string, line: ?int, detail: string}>
      */
-    private function uses(Inventory $inventory, array $uses): array
+    private function uses(Inventory $inventory, array $uses, bool $bladeOnly = false): array
     {
         $evidence = [];
         // The inventory's declared alias and npm module name are one module: `uses.imports` through either counts (and, for a package that
@@ -742,7 +744,7 @@ final class Scanner
             }
         }
         foreach ($uses['components'] ?? [] as $component) {
-            foreach ($this->owned($this->app->vue()) as $path) {
+            foreach ($bladeOnly ? [] : $this->owned($this->app->vue()) as $path) {
                 $source = $this->app->source($path);
                 $imports = Code::imports($source);
                 foreach (Code::tags($source) as $tag) {

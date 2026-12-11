@@ -164,3 +164,11 @@ test('a Blade view rendering kit\'s no-JS component <x-kit::button> is adoption 
     expect(usesComponentsRow(['resources/views/welcome.blade.php' => "<x-kit::button-group />\n"])['status'])->not->toBe('adopted');
     expect(usesComponentsRow(['resources/views/welcome.blade.php' => "<x-kit::description-list />\n"], components: ['DescriptionList'])['status'])->toBe('adopted');
 });
+
+test('a Blade surface (hand-rolled read only in Blade) counts only Blade views, never a Vue <Button>', function () {
+    $blade = [['kind' => 'template-tag', 'tags' => ['button', 'label'], 'in' => ['blade'], 'min' => 1]];
+    $vue = usesComponentsPage("import { Button } from '@/components/Kit';", '<Button>Save</Button>');
+    expect(usesComponentsRow($vue, $blade)['status'])->not->toBe('adopted');
+    expect(usesComponentsRow(['resources/views/form.blade.php' => "<x-kit::button>Save</x-kit::button>\n"], $blade)['status'])->toBe('adopted');
+    expect(usesComponentsRow($vue)['status'])->toBe('adopted');
+});
