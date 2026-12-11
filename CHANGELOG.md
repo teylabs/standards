@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.33.1 - 2026-12-11
+
+### Fixed
+
+- **A Blade surface counts only Blade views** ([L] Hubcommons via [L] Starter · kit). A surface whose hand-rolled signal reads only Blade (kit's `form.blade`) no longer counts Vue `<Button>`, `<Input>`, `<Field>` or `<FormCard>` as adoption, so a Vue-only app no longer shows it adopted.
+
 ## v0.33.0 - 2026-12-10
 
 ### Added
