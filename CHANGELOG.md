@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.2 - 2026-12-13
+
+### Fixed
+
+- **Page rules read pages not named `Page.vue`** ([L] Ops). `vm.typed-pages`, `vm.nested-reach`, `vm.page-size` and `ui.one-primary` read only `Page.vue`, so pages named `Index.vue`, `Show.vue` or `Form.vue` were never checked and reported clean. A `.vue` under `pageRoots` now counts as a page when the app's PHP renders it by name (`Inertia::render('X/Index')`, `inertia('X/Index')`, `Route::inertia('/x', 'X/Index')`); components nothing renders still don't count.
+
 ## v0.34.1 - 2026-12-11
 
 ### Fixed

@@ -58,6 +58,20 @@ test('a page names its generated ViewModel type; inline, untyped or other types 
     expect(array_column(($this->page)('defineProps<OrderProps>();'), 'check'))->toBe(['page props name OrderProps, not a generated ViewModel type']);
 });
 
+test('a page named for its render (Index.vue, Show.vue) is judged like Page.vue; a component under pageRoots that nothing renders is not', function () {
+    mkdir($this->vmBase.'/routes', 0777, true);
+    mkdir($this->vmBase.'/resources/js/pages/Next/Customers/Partials', 0777, true);
+    file_put_contents($this->vmBase.'/routes/web.php', "<?php\nRoute::get('/c', fn () => Inertia::render('Next/Customers/Index'));\nRoute::inertia('/c/1', 'Next/Customers/Show');\n");
+    $untyped = "<script setup lang=\"ts\">\ndefineProps<{ title: string }>();\n</script>\n<template><div /></template>\n";
+    foreach (['Index', 'Show', 'Form', 'Partials/Row'] as $name) {
+        file_put_contents($this->vmBase.'/resources/js/pages/Next/Customers/'.$name.'.vue', $untyped);
+    }
+
+    $targets = array_column((new Conformance(($this->configuration)(['pageRoots' => ['resources/js/pages'], 'routeDirectory' => 'routes', 'routeRoots' => ['routes']])))->violations('vm.typed-pages'), 'target');
+
+    expect($targets)->toEqualCanonicalizing(['resources/js/pages/Next/Customers/Index.vue', 'resources/js/pages/Next/Customers/Show.vue']);
+});
+
 test('both rules are advisory in standards:check until an app opts in, then they are drift', function () {
     ($this->viewModel)('public function rows(): array { return []; }');
     ($this->page)('defineProps<{ title: string }>();');

@@ -10,7 +10,7 @@ use Tey\Standards\Source;
 /**
  * Refactoring UI polish rules that read literal source. All advisory until an app lists them in Configuration::$optionalRules.
  *
- * - ui.one-primary (RUI H8): a page component (`Page.vue`) renders at most one filled button: a `Button` with no `variant` or `variant="primary"`.
+ * - ui.one-primary (RUI H8): a page component (`Page.vue`, or a page the PHP renders by name under pageRoots) renders at most one filled button: a `Button` with no `variant` or `variant="primary"`.
  *   Buttons in a dialog, sheet, menu or form are not counted, and buttons in different branches of a v-if / v-else chain are counted apart.
  * - ui.row-name-link: a row action labelled "Open" (a PHP `new Action('Open', …)` / `Action::make('Open')`, or a Link or Button reading "Open" in a
  *   table cell or a DataTable/ScrollList slot): the record's name is the link instead.
@@ -54,13 +54,15 @@ final class UiPolish
 
     private const ROWS = '~^(?:DataTable|ScrollList|ScrollListRow|Workbench|RowActions)$~';
 
+    private ?FrontendSource $pages = null;
+
     public function __construct(private readonly Configuration $config) {}
 
     /** @return list<array{target: string, check: string, line?: int}> */
     public function violations(string $rule): array
     {
         $found = match ($rule) {
-            self::ONE_PRIMARY => $this->vue(fn (string $path, VueTemplate $template): array => str_ends_with($path, '/Page.vue') ? $this->onePrimary($path, $template) : []),
+            self::ONE_PRIMARY => $this->vue(fn (string $path, VueTemplate $template): array => ($this->pages ??= new FrontendSource($this->config))->page($path) ? $this->onePrimary($path, $template) : []),
             self::ROW_NAME_LINK => [...$this->vue($this->rowOpen(...)), ...$this->php('~^Open$~', 'row action "Open": make the record\'s name the row link and drop the Open action')],
             self::QUIET_LINKS => $this->vue($this->quietLinks(...)),
             self::SERVER_LABELS => $this->serverLabels(),
