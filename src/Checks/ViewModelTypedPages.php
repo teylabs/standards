@@ -7,7 +7,7 @@ namespace Tey\Standards\Checks;
 use Tey\Standards\Configuration;
 
 /**
- * [vm.typed-pages] A page (`Page.vue`) declares its props as its generated ViewModel type, `defineProps<XViewModel>()`, and restates nothing: no inline
+ * [vm.typed-pages] A page (`Page.vue`, or a page the PHP renders by name under pageRoots) declares its props as its generated ViewModel type, `defineProps<XViewModel>()`, and restates nothing: no inline
  * `{ ... }` type and no untyped `defineProps([...])`. A page with no props is fine. Advisory until an app opts in.
  */
 final class ViewModelTypedPages
@@ -16,8 +16,9 @@ final class ViewModelTypedPages
     public function violations(Configuration $config): array
     {
         $violations = [];
-        foreach ((new FrontendSource($config))->appFiles() as $path => $source) {
-            if (basename($path) !== 'Page.vue') {
+        $pages = new FrontendSource($config);
+        foreach ($pages->appFiles() as $path => $source) {
+            if (! $pages->page($path)) {
                 continue;
             }
             $script = FrontendSource::script($path, $source);

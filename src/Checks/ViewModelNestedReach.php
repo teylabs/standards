@@ -24,7 +24,7 @@ final class ViewModelNestedReach
         $types = self::types($source->files());
         $violations = [];
         foreach ($source->appFiles() as $path => $contents) {
-            if (basename($path) !== 'Page.vue') {
+            if (! $source->page($path)) {
                 continue;
             }
             $script = FrontendSource::script($path, $contents);

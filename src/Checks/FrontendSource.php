@@ -9,7 +9,47 @@ use Tey\Standards\Source;
 
 final class FrontendSource
 {
+    /** @var list<string>|null */
+    private ?array $rendered = null;
+
     public function __construct(private readonly Configuration $config) {}
+
+    /**
+     * Whether a file is a page component: a `Page.vue`, or a `.vue` under pageRoots that the app's PHP renders by name (`Inertia::render('X/Index')`,
+     * `inertia('X/Index')`, `Route::inertia('/x', 'X/Index')`), so pages named Index.vue, Show.vue or Form.vue count too.
+     */
+    public function page(string $path): bool
+    {
+        if (basename($path) === 'Page.vue') {
+            return true;
+        }
+        if (! str_ends_with($path, '.vue') || ! (new Source($this->config))->inside($path, $this->config->pageRoots)) {
+            return false;
+        }
+        $this->rendered ??= $this->renderedPages();
+        foreach ($this->rendered as $name) {
+            if (str_ends_with($path, '/'.$name.'.vue')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> */
+    private function renderedPages(): array
+    {
+        $roots = array_values(array_unique([...array_keys($this->config->classRoots), ...$this->config->controllerRoots, ...$this->config->routeRoots, $this->config->routeDirectory]));
+        $names = [];
+        foreach ((new Source($this->config))->files($roots) as $source) {
+            preg_match_all('~(?:\bInertia::render|(?<![\w>:$])inertia)\s*\(\s*([\'"])([\w/.-]+)\1|\bRoute::inertia\s*\(\s*([\'"])[^\'"]*\3\s*,\s*([\'"])([\w/.-]+)\4~', $source, $matches, PREG_SET_ORDER);
+            foreach ($matches as $match) {
+                $names[] = ltrim(($match[5] ?? '') !== '' ? $match[5] : $match[2], '/');
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
 
     /** @return array<string, string> */
     public function files(): array
