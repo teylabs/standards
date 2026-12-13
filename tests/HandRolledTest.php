@@ -103,7 +103,7 @@ test('ui.hand-dl flags a dl grid of terms and values, on the dl or its rows, not
     ]))->toBe(['resources/js/pages/Member.vue:2', 'resources/js/pages/Member.vue:5']);
 });
 
-test('ui.hand-error flags a text-destructive p showing errors outside Field or Alert, not other destructive text', function () {
+test('ui.hand-error flags a text-destructive p showing errors outside Field, FormError or Alert, not other destructive text', function () {
     expect(handRolledFindings(HandRolled::ERROR, [
         'resources/js/pages/Join.vue' => <<<'VUE'
             <template>
@@ -115,6 +115,7 @@ test('ui.hand-error flags a text-destructive p showing errors outside Field or A
                 <p class="text-destructive">{{ form.errors.phone }}</p>
               </Field>
               <Alert tone="danger"><p class="text-destructive">{{ form.errors._form }}</p></Alert>
+              <FormError><p class="text-destructive">{{ form.errors.payment }}</p></FormError>
               <p class="text-destructive">This cannot be undone.</p>
               <span class="text-destructive">{{ form.errors.name }}</span>
             </template>

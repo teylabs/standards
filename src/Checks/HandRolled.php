@@ -13,7 +13,7 @@ use Tey\Standards\Configuration;
  * - ui.hand-list: a `ul`, `ol` or `div` with `divide-y` holding rows (two or more, or one with `v-for`): List and ListRow.
  * - ui.hand-card: a `div`, `section`, `article` or `aside` that is `rounded`, `border`, `bg-card` and padded: Card or Surface.
  * - ui.hand-dl: a `dl` of `dt`/`dd` pairs laid out as a grid (on the `dl` or its rows): DescriptionList.
- * - ui.hand-error: a `p` in `text-destructive` showing `errors.*` (or `errors[…]`) outside a Field or Alert: Field shows its own error.
+ * - ui.hand-error: a `p` in `text-destructive` showing `errors.*` (or `errors[…]`) outside a Field, FormError or Alert: Field shows its own error, FormError shows an error that belongs to no input.
  * - ui.connection-card: a FormCard whose submit says Replace or Update for a saved credential or connection (key, token, secret, password,
  *   credential, connection) in a file that renders no ConnectionCard: the kit's ConnectionCard shows what is saved and owns replacing it.
  * - ui.raw-controls: a raw `input` (but `type="hidden"`), `button`, `select`, `textarea` or `label` in a page (any `pages/` folder, module pages
@@ -106,12 +106,12 @@ final class HandRolled
 
     private function error(VueTemplate $node): ?string
     {
-        if ($node->tag !== 'p' || ! $node->hasUtility('~^text-destructive$~') || $node->closest(['Field', 'Alert']) !== null) {
+        if ($node->tag !== 'p' || ! $node->hasUtility('~^text-destructive$~') || $node->closest(['Field', 'FormError', 'Alert']) !== null) {
             return null;
         }
 
         return preg_match('~\berrors(?:\??\.|\[)~', $node->attributes.' '.$node->text()) === 1
-            ? "hand-rolled field error (a p in text-destructive showing errors): put the control in the kit's Field, which shows its error, or use an Alert"
+            ? "hand-rolled field error (a p in text-destructive showing errors): use the kit's Field (which shows its control's error), FormError (for an error that belongs to no input) or an Alert"
             : null;
     }
 
