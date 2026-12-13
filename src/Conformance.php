@@ -89,7 +89,7 @@ final class Conformance
         'ui.hand-list' => '[ui.hand-list] a list of rows is the kit\'s List and ListRow, not a divide-y list',
         'ui.hand-card' => '[ui.hand-card] a bordered bg-card panel is the kit\'s Card or Surface',
         'ui.hand-dl' => '[ui.hand-dl] a grid of terms and values is the kit\'s DescriptionList',
-        'ui.hand-error' => '[ui.hand-error] a field\'s error shows in the kit\'s Field (or an Alert), not a text-destructive p',
+        'ui.hand-error' => '[ui.hand-error] a field\'s error shows in the kit\'s Field, FormError or an Alert, not a text-destructive p',
         'ui.connection-card' => '[ui.connection-card] a FormCard that replaces a saved credential or connection sits beside the kit\'s ConnectionCard',
         'ui.raw-controls' => '[ui.raw-controls] pages use the kit\'s Input, Button, Select, Textarea and Field, not raw controls',
         'inertia.pure' => '[inertia.pure] your own UI uses props and visits, not JSON endpoints or fetch/axios/useHttp; allowed surfaces carry a categorised one-line reason',

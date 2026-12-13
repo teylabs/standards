@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.5 - 2026-12-13
+
+### Changed
+
+- **`ui.hand-error` suggests the kit's FormError** ([L] Starter · kit, kit v0.142.0). The hint now names the kit's Field (an input's error), FormError (an error that belongs to no input) or an Alert, and a `p` inside a FormError is not flagged.
+
 ## v0.34.4 - 2026-12-13
 
 ### Fixed
