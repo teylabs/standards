@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.3 - 2026-12-13
+
+### Fixed
+
+- **`vue.unbound-input` passes a named `InputSelect`** ([J] HC UI sweep via [L] Starter · kit). An `InputSelect` with a `name` (or `:name`) keeps its own value and posts it through its hidden input, so a one-way `:model-value` inside a form no longer counts. InlineDropdown, InputRichText and InputCalendarDate still need v-model or `@update:model-value`.
+
 ## v0.34.2 - 2026-12-13
 
 ### Fixed
