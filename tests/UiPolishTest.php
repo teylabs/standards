@@ -76,10 +76,10 @@ test('ui.module-settings-layout flags module settings pages no resolver maps to 
         ->and(polishFindings(UiPolish::MODULE_SETTINGS_LAYOUT, [...$app, 'resources/js/lib/layout-resolver.ts' => "const [m, p] = name.split('::'); p.startsWith('settings/');\n"]))->toBe([]);
 });
 
-test('ui.destructive-confirm flags a destructive action whose confirm does not say whether it can be undone', function () {
+test('ui.destructive-confirm flags a destructive action whose confirm does not say whether it can be undone, reading past escaped quotes', function () {
     expect(polishFindings(UiPolish::DESTRUCTIVE_CONFIRM, [
-        'app/Rows.php' => "<?php\n\$a = new Action('Delete', \$u, 'delete', confirm: ['title' => 'Delete?', 'description' => 'It will be removed.'], destructive: true);\n\$b = new Action('Delete', \$u, 'delete', confirm: ['title' => 'Delete?', 'description' => 'This cannot be undone.'], destructive: true);\n\$c = new Action('Archive', \$u, 'post', destructive: true);\n\$d = new Action('Edit', \$u, 'get', confirm: ['description' => 'Sure?']);\n",
-    ]))->toBe(['app/Rows.php:2', 'app/Rows.php:4']);
+        'app/Rows.php' => "<?php\n\$a = new Action('Delete', \$u, 'delete', confirm: ['title' => 'Delete?', 'description' => 'It will be removed.'], destructive: true);\n\$b = new Action('Delete', \$u, 'delete', confirm: ['title' => 'Delete?', 'description' => 'This cannot be undone.'], destructive: true);\n\$c = new Action('Archive', \$u, 'post', destructive: true);\n\$d = new Action('Edit', \$u, 'get', confirm: ['description' => 'Sure?']);\n\$e = new Action('Remove', \$u, 'delete', confirm: ['description' => 'everyone\'s Slack link is removed. This cannot be undone.'], destructive: true);\n\$f = new Action('Remove', \$u, 'delete', confirm: ['description' => 'everyone\'s link is removed.'], destructive: true);\n",
+    ]))->toBe(['app/Rows.php:2', 'app/Rows.php:4', 'app/Rows.php:7']);
 });
 
 test('ui.action-label-length flags labels over 24 characters or 4 words', function () {
