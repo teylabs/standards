@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.4 - 2026-12-13
+
+### Fixed
+
+- **`ui.destructive-confirm` reads past escaped quotes** ([L] Bluecone). A single-quoted description such as `'everyone\'s Slack link is removed. This cannot be undone.'` was cut at `\'` and flagged; the description literal now skips backslash escapes.
+
 ## v0.34.3 - 2026-12-13
 
 ### Fixed

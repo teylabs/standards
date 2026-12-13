@@ -69,7 +69,7 @@ final class UiPolish
             self::MODULE_SETTINGS_LAYOUT => $this->moduleSettings(),
             self::DESTRUCTIVE_CONFIRM => $this->php('~~', 'destructive action "%s": its confirm description must say whether it can be undone ("This cannot be undone.")',
                 fn (string $rest): bool => preg_match('~\\bdestructive\\s*:\\s*true\\b~', $rest) === 1
-                    && preg_match('~[\'"]description[\'"]\\s*=>\\s*([\'"])(?:(?!\\1).)*\\b(?:can|can\'t|cannot|undo|undone)\\b~i', $rest) !== 1),
+                    && preg_match('~[\'"]description[\'"]\\s*=>\\s*([\'"])(?:\\\\.|(?!\\1).)*\\b(?:can|can\'t|cannot|undo|undone)\\b~i', $rest) !== 1),
             self::ACTION_LABEL_LENGTH => $this->php('~^(?:.{25,}|(?:\\S+\\s+){4}\\S.*)$~s', 'action label "%s" is over 24 characters or 4 words: shorten it to fit one line at 390 px ("Add holidays")'),
             self::BREADCRUMB_LABELS => $this->breadcrumbLabels(),
             self::DISMISS_PLACEMENT => $this->vue($this->dismissPlacement(...)),
