@@ -811,7 +811,7 @@ describe('inertia.pure', function () {
     })->with(['uploads', 'auto-save', 'upload-direct']);
 });
 
-test('vue.unbound-input flags a kit input bound one way, and passes v-model, @update:model-value and non-kit components', function () {
+test('vue.unbound-input flags a kit input bound one way, and passes v-model, @update:model-value, a named InputSelect and non-kit components', function () {
     $base = sys_get_temp_dir().'/standards-unbound-'.bin2hex(random_bytes(4));
     mkdir($base.'/resources/js/components', 0777, true);
     file_put_contents($base.'/resources/js/components/Form.vue', <<<'VUE'
@@ -826,12 +826,23 @@ test('vue.unbound-input flags a kit input bound one way, and passes v-model, @up
           <InputRichText :modelValue="d" />
           <InputCalendarDate v-model:model-value="e" />
           <InputLocal :model-value="f" />
+          <InlineDropdown name="tone" :model-value="i" />
+        </template>
+        VUE);
+    file_put_contents($base.'/resources/js/components/Named.vue', <<<'VUE'
+        <script setup lang="ts">
+        import { InputSelect } from '@kit/ui';
+        </script>
+        <template>
+          <InputSelect name="status" :model-value="g" />
+          <InputSelect :name="field" :model-value="h" />
         </template>
         VUE);
     try {
         expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('vue.unbound-input');
-        $checks = array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('vue.unbound-input'), 'check');
-        expect($checks)->toHaveCount(2)->and($checks[0])->toContain('<InputSelect>')->and($checks[1])->toContain('<InputRichText>');
+        $violations = (new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('vue.unbound-input');
+        $checks = array_column($violations, 'check');
+        expect(array_unique(array_column($violations, 'target')))->toBe(['resources/js/components/Form.vue'])->and($checks)->toHaveCount(3)->and($checks[0])->toContain('<InputSelect>')->and($checks[1])->toContain('<InputRichText>')->and($checks[2])->toContain('<InlineDropdown>');
     } finally {
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }
