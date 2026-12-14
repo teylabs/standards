@@ -394,14 +394,16 @@ test('install fills in missing Boost agents and packages and never changes ones 
         ->and(json_decode(file_get_contents($base.'/boost.json'), true))->toBe(['agents' => ['cursor'], 'mcp' => true, 'packages' => ['laravel/fortify']]);
 });
 
-test('install drops the standards-* skill names from boost.json and keeps other skills', function () {
+test('install drops the generated standards-* skill names from boost.json and keeps other skills, app-owned standards-* ones too', function () {
     $base = sys_get_temp_dir().'/boost-skills-'.bin2hex(random_bytes(6));
     mkdir($base, 0777, true);
     file_put_contents($base.'/composer.json', json_encode(['require-dev' => ['laravel/boost' => '^2.10']]));
-    file_put_contents($base.'/boost.json', json_encode(['agents' => ['claude_code'], 'packages' => [], 'skills' => ['standards-ui-page', 'laravel-best-practices', 'standards-mcp']]));
+    file_put_contents($base.'/boost.json', json_encode(['agents' => ['claude_code'], 'packages' => [], 'skills' => ['standards-ui-page', 'laravel-best-practices', 'standards-mcp', 'standards-house-notes']]));
+    mkdir($base.'/.ai/skills/standards-house-notes', 0777, true);
+    file_put_contents($base.'/.ai/skills/standards-house-notes/SKILL.md', "---\nname: standards-house-notes\n---\n");
 
     expect((new Installer($base, TreeCatalog::shipped()))->boost())->toContain('removed 2 standards-* skill names')
-        ->and(json_decode(file_get_contents($base.'/boost.json'), true)['skills'])->toBe(['laravel-best-practices']);
+        ->and(json_decode(file_get_contents($base.'/boost.json'), true)['skills'])->toBe(['laravel-best-practices', 'standards-house-notes']);
 });
 
 test('install leaves boost.json alone without laravel/boost', function () {

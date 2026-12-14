@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.34.8 - 2026-12-14
+
+### Fixed
+
+- **`standards:install` keeps an app's own `standards-*` skills in boost.json** (weekly review). It dropped every `standards-*` name; it now drops only names whose skill is gone, so an app-owned skill such as `standards-house-notes` keeps its entry.
+- Docs: the README lists all six hand-rolled rules (adds `ui.connection-card`), and rule 55's category list reads "webhook (…), platform (…) or person-only".
+
 ## v0.34.7 - 2026-12-14
 
 ### Changed
