@@ -152,7 +152,8 @@ final class TenantAware
      */
     public function undeclaredQueued(): array
     {
-        if (! $this->active()) {
+        // TenantAware and NotTenantAware come from spatie/laravel-multitenancy; without it (tey/kit alone) there is nothing to declare.
+        if (! $this->active() || (! $this->configured() && ! $this->installed('spatie/laravel-multitenancy'))) {
             return [];
         }
 
@@ -398,6 +399,34 @@ final class TenantAware
         return ['models' => $models, 'tables' => [...$this->migratedTables(), ...array_fill_keys(array_values($models), true)]];
     }
 
+    /**
+     * Rule `tenant.workspace-model`: in an app on tey/kit, a model whose table a migration gives `workspace_id` (any of the tenant keys) uses
+     * BelongsToWorkspace, or another scoping trait or a tenant global scope. Without it every query on the model reads across workspaces.
+     * Reads database/migrations and modules' Database/Migrations. Pivots are skipped, and so is an app that lists its tenant models in
+     * Configuration::$tenantModels.
+     *
+     * @return list<array{target: string, check: string, line: int, hint: string}>
+     */
+    public function unscopedWorkspaceModels(): array
+    {
+        if (! $this->installed('tey/kit') || $this->configured()) {
+            return [];
+        }
+        $classes = $this->sourceClasses();
+        $tables = $this->migratedTables(modules: true);
+        $violations = [];
+        foreach ($classes as $name => [$path, $class]) {
+            if (! $this->isModel($class, $classes) || in_array('Illuminate\\Database\\Eloquent\\Relations\\Pivot', $this->ancestors($class, $classes), true)
+                || ! isset($tables[$table = $this->table($class)]) || $this->tenantTrait($class, $classes) || $this->tenantScope($class)) {
+                continue;
+            }
+            $violations[] = ['target' => $path, 'check' => $name.' has a workspace key ('.$table.') but no BelongsToWorkspace', 'line' => $class->getStartLine(),
+                'hint' => 'A model on a workspace-keyed table reads and writes across workspaces unless it uses tey/kit\'s BelongsToWorkspace (and GuardsStaleWrites with lock_version for edits). `standards:make model <Name> --tenant` draws the full shape; see data-actions.domain-model. A model read across workspaces on purpose goes in the allowlist with its reason.'];
+        }
+
+        return $violations;
+    }
+
     /** @return array<string, array{0: string, 1: Node\Stmt\Class_}> every named class in the source roots: name => [path, node] */
     private function sourceClasses(): array
     {
@@ -413,6 +442,18 @@ final class TenantAware
         }
 
         return $classes;
+    }
+
+    private function installed(string $package): bool
+    {
+        $composer = is_file($this->config->base.'/composer.json') ? json_decode((string) file_get_contents($this->config->base.'/composer.json'), true) : null;
+        $lock = is_file($this->config->base.'/composer.lock') ? json_decode((string) file_get_contents($this->config->base.'/composer.lock'), true) : null;
+        $names = [
+            ...array_keys(is_array($composer) ? ($composer['require'] ?? []) + ($composer['require-dev'] ?? []) : []),
+            ...array_column(is_array($lock) ? [...($lock['packages'] ?? []), ...($lock['packages-dev'] ?? [])] : [], 'name'),
+        ];
+
+        return in_array($package, $names, true);
     }
 
     private function active(): bool
@@ -576,22 +617,24 @@ final class TenantAware
      *
      * @return array<string, true>
      */
-    private function migratedTables(): array
+    private function migratedTables(bool $modules = false): array
     {
         $tables = [];
-        $directory = $this->config->base.'/database/migrations';
-
-        if (! is_dir($directory)) {
-            return [];
-        }
-
         $finder = new NodeFinder;
         $parser = (new \PhpParser\ParserFactory)->createForNewestSupportedVersion();
 
+        // database/migrations; with $modules also a module's own migrations under a source root (app/Modules/<Module>/Database/Migrations),
+        // which only tenant.workspace-model reads so far: widening tenant-aware's detection would add enforced findings without notice.
         $migrations = [];
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS)) as $file) {
-            if (str_ends_with($file->getFilename(), '.php')) {
-                $migrations[str_replace('\\', '/', substr($file->getPathname(), strlen($this->config->base) + 1))] = $file;
+        foreach (['database/migrations', ...($modules ? $this->config->sourceRoots : [])] as $root) {
+            if (! is_dir($directory = $this->config->base.'/'.$root)) {
+                continue;
+            }
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                $path = str_replace('\\', '/', substr($file->getPathname(), strlen($this->config->base) + 1));
+                if (str_ends_with($path, '.php') && ($root === 'database/migrations' || preg_match('~/[Dd]atabase/[Mm]igrations/~', $path) === 1)) {
+                    $migrations[$path] = $file;
+                }
             }
         }
 

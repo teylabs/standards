@@ -609,10 +609,10 @@ test('[rule 51] the standards reusable workflow itself passes with its expressio
     expect(array_filter((new CiTriggers($this->ciBase, distribution: 'app'))->findings(), fn ($f) => str_starts_with($f['reason'], 'timeout')))->toBe([]);
 });
 
-test('[rule 51] push-to-main apps may cancel older main runs when the group is keyed by ref and event and a nightly full suite exists', function () {
+test('[rule 51] push-to-main apps may cancel older main runs when the group is keyed by ref and event and a manual full suite exists', function () {
     $workflow = Yaml::parseFile(dirname(__DIR__).'/fixtures/CI/compliant.yml');
     $workflow['concurrency'] = ['group' => '${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ github.event.pull_request.draft }}', 'cancel-in-progress' => true];
-    unset($workflow['on']['schedule']);
+    unset($workflow['on']['schedule'], $workflow['on']['workflow_dispatch']);
     $write = fn (array $w) => file_put_contents($this->ciBase.'/.github/workflows/tests.yml', Yaml::dump($w, 10));
     $reasons = fn (bool $push) => array_map(fn (array $f): string => strtok($f['reason'], ':'), (new CiTriggers($this->ciBase, drafts: 'lint', eventPath: '', pushToMain: $push))->findings());
 
@@ -621,6 +621,12 @@ test('[rule 51] push-to-main apps may cancel older main runs when the group is k
         ->and($reasons(true))->toBe(['push-to-main']);
 
     $workflow['on']['schedule'] = [['cron' => '0 6 * * *']];
+    $write($workflow);
+    expect($reasons(true))->toBe(['push-to-main'], 'a schedule without workflow_dispatch is not enough');
+
+    // Manual only, no nightly: the orb's own full-suite run before each push is the gate.
+    unset($workflow['on']['schedule']);
+    $workflow['on']['workflow_dispatch'] = null;
     $write($workflow);
     expect($reasons(true))->toBe([]);
 

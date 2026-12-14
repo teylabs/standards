@@ -1,5 +1,200 @@
 # Changelog
 
+## v0.34.7 - 2026-12-14
+
+### Changed
+
+- **`destructive-db` accepts and recommends a PHPUnit-only guard** ([L] Ops). `runningUnitTests()` reads only APP_ENV, so `php artisan db:wipe --env=testing` passed it. The rule now accepts `! (app()->runningUnitTests() && class_exists(\PHPUnit\Framework\TestCase::class, false))`, which is true only inside a test run (PHPUnit, Pest and their parallel workers load PHPUnit; artisan never does), and its hint recommends that form. The old guard still passes, so no app breaks. A CI step that runs `migrate:fresh` outside PHPUnit sets `database.allow_destructive`.
+
+## v0.34.6 - 2026-12-14
+
+### Changed
+
+- **`ui.raw-controls` suggests the kit's ImageChoice** ([L] Starter · kit, kit v0.150.0). A raw `<button>` with `aria-pressed` (static or bound) around an `<img>` on a page now points to ImageChoice, the kit's image radiogroup, instead of Button.
+
+## v0.34.5 - 2026-12-13
+
+### Changed
+
+- **`ui.hand-error` suggests the kit's FormError** ([L] Starter · kit, kit v0.142.0). The hint now names the kit's Field (an input's error), FormError (an error that belongs to no input) or an Alert, and a `p` inside a FormError is not flagged.
+
+## v0.34.4 - 2026-12-13
+
+### Fixed
+
+- **`ui.destructive-confirm` reads past escaped quotes** ([L] Bluecone). A single-quoted description such as `'everyone\'s Slack link is removed. This cannot be undone.'` was cut at `\'` and flagged; the description literal now skips backslash escapes.
+
+## v0.34.3 - 2026-12-13
+
+### Fixed
+
+- **`vue.unbound-input` passes a named `InputSelect`** ([J] HC UI sweep via [L] Starter · kit). An `InputSelect` with a `name` (or `:name`) keeps its own value and posts it through its hidden input, so a one-way `:model-value` inside a form no longer counts. InlineDropdown, InputRichText and InputCalendarDate still need v-model or `@update:model-value`.
+
+## v0.34.2 - 2026-12-13
+
+### Fixed
+
+- **Page rules read pages not named `Page.vue`** ([L] Ops). `vm.typed-pages`, `vm.nested-reach`, `vm.page-size` and `ui.one-primary` read only `Page.vue`, so pages named `Index.vue`, `Show.vue` or `Form.vue` were never checked and reported clean. A `.vue` under `pageRoots` now counts as a page when the app's PHP renders it by name (`Inertia::render('X/Index')`, `inertia('X/Index')`, `Route::inertia('/x', 'X/Index')`); components nothing renders still don't count.
+
+## v0.34.1 - 2026-12-11
+
+### Fixed
+
+- **`ui.connection-card` reads a bound submit label** ([L] Bluecone). A `:submit-label` expression such as `username ? 'Replace token' : 'Connect'` is checked string by string, and the credential word may come from the card's fields (`<Field label="Client secret">`), so the bare `'Replace'` label counts too. A card about something else, such as a name, still passes.
+
+## v0.34.0 - 2026-12-11
+
+### Added
+
+- **Advisory rule `ui.connection-card`** (Jasper via [L] Bluecone). A FormCard whose submit says Replace or Update for a saved credential or connection (key, token, secret, password, credential, connection), in a file that renders no ConnectionCard, is flagged: the kit's ConnectionCard is the standard. Advisory until an app lists it in `Configuration::$optionalRules`.
+
+## v0.33.1 - 2026-12-11
+
+### Fixed
+
+- **A Blade surface counts only Blade views** ([L] Hubcommons via [L] Starter · kit). A surface whose hand-rolled signal reads only Blade (kit's `form.blade`) no longer counts Vue `<Button>`, `<Input>`, `<Field>` or `<FormCard>` as adoption, so a Vue-only app no longer shows it adopted.
+
+## v0.33.0 - 2026-12-10
+
+### Added
+
+- **`uses.components` reads Blade views** ([L] Starter · kit). A Blade view under `resources/views` that renders kit's no-JS component (`<x-kit::button>`, the kebab-case name of `uses.components`' `Button`) counts as adoption evidence, as a Vue `<Button>` does. A longer name, such as `<x-kit::button-group>`, doesn't count for Button.
+
+## v0.32.0 - 2026-12-10
+
+### Added
+
+- **Advisory rules `ui.hand-list`, `ui.hand-card`, `ui.hand-dl`, `ui.hand-error` and `ui.raw-controls`** ([L] Hubcommons). They flag hand-rolled versions of kit components in an app's own Vue templates:
+  - a `divide-y` list of rows (List and ListRow)
+  - a rounded, bordered, padded `bg-card` panel (Card or Surface)
+  - a `dl` grid of terms and values (DescriptionList)
+  - a `text-destructive` `p` showing `errors.*` outside a Field or Alert
+  - a raw `input`, `button`, `select`, `textarea` or `label` in a page (hidden inputs allowed)
+
+  The raw-control rule reads every `pages/` folder, module pages included, so it replaces an app's own test that covered only `resources/js/pages`. Like the polish rules, each is advisory until listed in `Configuration::$optionalRules`. To make one fail on new findings only, baseline it first with `standards:allowlist --baseline --rule=<rule>`, then opt in. Kit-owned files are not scanned. Checked in tests/HandRolledTest.php.
+## v0.31.6 - 2026-12-10
+
+### Fixed
+
+- **The reusable Standards workflow runs on Node 24 only.** `actions/upload-artifact` moves from v4.6.2 (Node 20) to v7.0.2, pinned by SHA. Checkout and setup-php were already on Node 24.
+
+## v0.31.5 - 2026-12-09
+
+### Added
+
+- **Rule 55 `uiOnly` category `person-only`** ([L] TalkingFeed; Jasper, Dec 9). A destructive or irreversible step a person must take themselves, behind a deliberate confirmation (such as typing a deck's title to replace it from its source), may stay out of MCP. Give a `reason`. The manifest schema accepts it too.
+
+## v0.31.4 - 2026-12-09
+
+### Fixed
+
+- **`ui plus` accepts Lucide's Plus-family icons** ([L] Hubcommons). An add action may carry CalendarPlus, UserPlus, FolderPlus and the like, as a component or an `icon` name, as well as `Plus`. Another icon, such as `Calendar`, still fails.
+
+## v0.31.3 - 2026-12-09
+
+### Fixed
+
+- **Rule 55 ignores laravel/mcp pulled in by dev tools** ([L] Fleetbox, butter.pub). laravel/mcp counts only when `require` lists it or a non-dev locked package depends on it, so laravel/boost in `require-dev` no longer makes a static site look like an MCP server.
+
+## v0.31.2 - 2026-12-09
+
+### Fixed
+
+- **Rule 55 passes an app with no MCP server and no writes** ([L] Fleetbox, butter.pub). When the app has no capability manifest, doesn't require laravel/mcp, and its route files define no mutating routes, there is nothing to declare. A single POST/PUT/PATCH/DELETE route, or laravel/mcp, still requires the manifest.
+
+## v0.31.1 - 2026-12-08
+
+### Fixed
+
+- **The `operator` rule reads Laravel's `#[Signature]` attribute** ([L] TalkingFeed). A command declared with `#[Signature('… {--apply}')]` instead of a `$signature` property is no longer reported as writing without a dry run.
+
+## v0.31.0 - 2026-12-08
+
+### Added
+
+- **`Configuration::$descriptorDomainFields`** ([L] Bluecone). An app lists `can_*` names that are domain data, not permissions (a locate ticket's `can_dig_from` date), and `descriptors` leaves them out of its boolean can-map match. Every other `can_*` is still flagged. Added last in the constructor, so positional callers keep their order.
+
+## v0.30.5 - 2026-12-08
+
+### Fixed
+
+- **Rule 55 sees an operation a tool reaches through a trait** ([L] TalkingFeed). The operation check also reads the traits the tool class uses (and their traits), found under the app's PSR-4 autoload, so a tool that calls its Action from a shared concern no longer reports "does not reference its operation".
+
+## v0.30.4 - 2026-12-08
+
+### Fixed
+
+- **Rule 55 finds a tool whose manifest symbol names a method** ([L] TalkingFeed). An `entrypoint.symbol` of `Class::method` now resolves to the class, so the operation and ability checks see the tool's `ABILITY` and its Action instead of reporting both missing.
+
+## v0.30.3 - 2026-12-08
+
+### Changed
+
+- **Rule 51 `ciPushToMain` accepts a manual-only full suite** ([S] Fleet, [L] Hubcommons, [L] Bluecone; Jasper's standing rule that full suites run in each thread's own environment). A push-to-main app passes when a workflow runs the full suite on `workflow_dispatch`; a nightly `schedule` is no longer required. The orb's `composer test` result in the push note is the gate.
+
+## v0.30.2 - 2026-12-07
+
+### Fixed
+
+- **`vm.nested-reach` false positives on typed module pages** ([L] Hubcommons). It reads only a ViewModel type's top-level fields as props, not the fields of a nested object type. In the template it reads only `{{ }}` and bound attributes, so prose such as "your note. To" no longer counts. A name bound by `v-for` or a slot shadows a prop of the same name.
+
+## v0.30.1 - 2026-12-07
+
+### Fixed
+
+- **Frontend rules skip type files the TypeScript transformer writes** ([L] Bluecone). Any `*.generated.d.ts`, and the `output_file` that `config/typescript-transformer.php` names (`resource_path(...)` or a path relative to the app), are left out of the app-code frontend rules. They restate PHP shapes the PHP-side rules already read, so `descriptors` flagged wire fields such as `can_dig_from` as a "boolean can-map".
+
+## v0.30.0 - 2026-12-07
+
+### Added
+
+- **Advisory rule `tenant.workspace-model`** ([L] Bluecone, from the Dec 7 conformance audit): in an app on tey/kit, a model whose table has `workspace_id` in a migration uses `BelongsToWorkspace` (or another scoping trait or a tenant global scope). It reads `database/migrations` and modules' own `Database/Migrations`, skips pivots, and accepts allowlist entries for models read across workspaces on purpose. Checked on the `data-actions.domain-model` leaf. Advisory: it reports and never fails a run; making it enforced is a separate call. `tenant-aware` and `tenant.scoped-exists` still read only `database/migrations`, so their findings don't change.
+
+## v0.29.4 - 2026-12-07
+
+### Fixed
+
+- **`standards:install` drops the `standards-*` skill names from boost.json** ([L] Bluecone). v0.29.0 removed the generated skills but left their names in boost.json's `skills` list. Other skill names stay.
+
+## v0.29.3 - 2026-12-07
+
+### Fixed
+
+From the Dec 7 weekly review:
+
+- **`Configuration::$ciPushToMain` moves to the end of the constructor**, so code that builds `Configuration` positionally keeps its argument order (v0.26.0 inserted it mid-list).
+- **Rule 55 reads the tool class the manifest's `entrypoint.symbol` names**, not the first class in the file.
+- **Rule 51's push-to-main option needs `schedule` and `workflow_dispatch` in the same workflow.**
+- **`rls.ci-role` sees `'rls' => ['enabled' => true]`** in config/kit.php, not only the `KIT_RLS` env lookup.
+- **`ui.module-settings-layout` names the module** (`Billing::settings/…`), not `resources`.
+
+## v0.29.2 - 2026-12-07
+
+### Fixed
+
+- **`tenant.queued-declared` is quiet without spatie/laravel-multitenancy** ([L] Ops). A tey/kit app with no multitenancy package has no TenantAware or NotTenantAware to implement, so the rule no longer fires there.
+- **`standards:check` reports warn-only rules as advisories**, not violations, matching the Pest suite (which skips them).
+
+## v0.29.1 - 2026-12-07
+
+### Fixed
+
+- **`data-actions.comments` no longer names private packages** in the text `standards:install` writes into AGENTS.md, which tripped app privacy checks (starter#227).
+
+## v0.29.0 - 2026-12-07
+
+### Changed
+
+- **Agent docs pruned** (Jasper, via the agent docs audit). The Boost guideline shipped into every app's AGENTS.md shrinks to the essentials (pattern lookup before building, `standards:check --changed` before push, preflight before migrate), and restated or stale generated prose is dropped.
+- **Apps drop their generated `standards-*` skills on their next `php artisan standards:install`.** Commit the removal.
+- **`standards:pattern --recipe` now prints the kit and related lines**, so the recipe output carries what the dropped skills used to restate.
+
+## v0.28.2 - 2026-12-07
+
+### Fixed
+
+- **`queue.job-tries` no longer fails a job whose `$tries` differs from the worker's `--tries`** ([L] Bluecone). Laravel's worker uses the job's own value first (`$job->maxTries() ?? --tries`), so a higher `$tries` is honoured. The check now passes and lists the jobs that set their own tries, so the kit's setup row stops warning on production dashboards.
+
 ## v0.28.1 - 2026-12-07 (also tagged v0.27.1)
 
 ### Fixed

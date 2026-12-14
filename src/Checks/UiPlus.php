@@ -24,13 +24,19 @@ final class UiPlus
                     continue;
                 }
                 $label = FrontendSource::attribute($action['attributes'], 'label') ?? trim(strip_tags(preg_replace('~\{\{.*?\}\}~s', '', $action['inner']) ?? ''));
-                if (preg_match('/^(Add|New|Create)\b/', $label) && ! FrontendSource::hasIcon($action['attributes'].' '.$action['inner'], $config->uiPlusIcons)) {
+                if (preg_match('/^(Add|New|Create)\b/', $label) && ! FrontendSource::hasIcon($action['attributes'].' '.$action['inner'], $config->uiPlusIcons) && ! self::plusFamily($action['attributes'].' '.$action['inner'])) {
                     $violations[] = ['target' => $path, 'check' => 'add action needs plus icon: '.$label];
                 }
             }
         }
 
         return array_values(array_unique($violations, SORT_REGULAR));
+    }
+
+    /** A Lucide Plus-family icon (CalendarPlus, UserPlus, FolderPlus, CirclePlus…), as a component or an `icon` name: it still says "add". */
+    private static function plusFamily(string $source): bool
+    {
+        return preg_match('~<[A-Z]\\w*Plus(?:Icon)?(?=[\\s/>])|\\bicon\\s*=\\s*[\'"][A-Z]\\w*Plus(?:Icon)?[\'"]~', $source) === 1;
     }
 
     /** A `variant` attribute (bound or not) or a `buttonVariants(...)` class; read attribute by attribute, so text inside another value never counts. */

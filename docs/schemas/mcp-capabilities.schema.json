@@ -302,9 +302,10 @@
             "public-visitor",
             "auth",
             "webhook",
-            "platform"
+            "platform",
+            "person-only"
           ],
-          "description": "Why this capability stays out of MCP: credential (entering a secret), public-visitor (a page for people who are not signed-in users), auth (the account's own sign-in, sessions and second factors), webhook (an inbound provider callback) or platform (an operator route acting outside any workspace)."
+          "description": "Why this capability stays out of MCP: credential (entering a secret), public-visitor (a page for people who are not signed-in users), auth (the account's own sign-in, sessions and second factors), webhook (an inbound provider callback) platform (an operator route acting outside any workspace) or person-only (a destructive step a person must take themselves, behind a deliberate confirmation)."
         },
         "routes": {
           "$ref": "#/$defs/routes"

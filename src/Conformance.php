@@ -20,6 +20,9 @@ use ReflectionClass;
 
 final class Conformance
 {
+    /** Rules that only warn, whatever optionalRules says: reported, never failing. */
+    public const WARN_ONLY = ['ui.dashboard-composition', 'ui.page-purpose', 'ui.surface-on-tinted-ground', 'brand.no-env-colours', 'tenant.queued-declared', 'flags.via-api', 'ui.tag-list', 'media.image-scoped', Checks\StoryfeedSideEffect::RULE];
+
     public const TESTS = [
         'actions' => '[actions] backend units use configured Action namespaces',
         'toast' => '[toast] outcomes use Toastable feedback',
@@ -45,6 +48,7 @@ final class Conformance
         'ui.tag-list' => '[ui.tag-list] a record\'s flags and tags show through the kit TagList, not a hand-rolled row of Badges (warn only)',
         'tenant.queued-declared' => '[tenant.queued-declared] every queued job, notification, mailable and listener declares TenantAware or NotTenantAware (warn only)',
         'tenant.scoped-exists' => '[tenant.scoped-exists] an exists rule on workspace records is scoped to the current workspace',
+        'tenant.workspace-model' => '[tenant.workspace-model] a model on a workspace-keyed table uses BelongsToWorkspace',
         'browser.accessible' => '[browser.accessible] a browser test that visits a page checks it with axe (assertAccessible)',
         'notifications.chat-via-channel' => '[notifications.chat-via-channel] chat messages are Notifications sent through their channel (toSlack), not direct API calls',
         'media.image-scoped' => '[media.image-scoped] custom image transformations and drivers are registered in callAfterResolving(\'image\'), since the image manager is scoped (warn only)',
@@ -82,6 +86,12 @@ final class Conformance
         'ui.action-label-length' => '[ui.action-label-length] action labels fit one line on a phone (24 characters, 4 words)',
         'ui.breadcrumb-labels' => '[ui.breadcrumb-labels] breadcrumb titles follow the label convention (New {type}, plain Edit, sent in full)',
         'ui.dismiss-placement' => '[ui.dismiss-placement] an Alert or Banner\'s dismiss sits directly before its primary action',
+        'ui.hand-list' => '[ui.hand-list] a list of rows is the kit\'s List and ListRow, not a divide-y list',
+        'ui.hand-card' => '[ui.hand-card] a bordered bg-card panel is the kit\'s Card or Surface',
+        'ui.hand-dl' => '[ui.hand-dl] a grid of terms and values is the kit\'s DescriptionList',
+        'ui.hand-error' => '[ui.hand-error] a field\'s error shows in the kit\'s Field, FormError or an Alert, not a text-destructive p',
+        'ui.connection-card' => '[ui.connection-card] a FormCard that replaces a saved credential or connection sits beside the kit\'s ConnectionCard',
+        'ui.raw-controls' => '[ui.raw-controls] pages use the kit\'s Input, Button, Select, Textarea and Field, not raw controls',
         'inertia.pure' => '[inertia.pure] your own UI uses props and visits, not JSON endpoints or fetch/axios/useHttp; allowed surfaces carry a categorised one-line reason',
 
         '14' => '[rule 14] UI does not build host routes',
@@ -161,7 +171,7 @@ final class Conformance
         }
 
         // Advisory until an app opts in: static write detection can miss a write or flag a non-write.
-        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'nightwatch.schedule-sampling', 'rls.ci-role', 'rls.runtime-grants', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES, ...Checks\UiPolish::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
+        if (in_array($rule, ['operator', 'integrations', 'vm.typed-pages', 'vm.shaped-arrays', 'vm.nested-reach', 'vue.bare-handler-argument', 'vue.unbound-input', 'nightwatch.schedule-sampling', 'rls.ci-role', 'rls.runtime-grants', 'inertia.pure', 'vm.page-size', 'tenant.scoped-exists', 'tenant.workspace-model', 'browser.accessible', 'notifications.chat-via-channel', 'media.image-api', ...Checks\Layout::RULES, ...Checks\UiPolish::RULES, ...Checks\HandRolled::RULES], true) && ! in_array($rule, $this->config->optionalRules, true)) {
             // An allowlisted advisory that stopped firing is stale, as a findings entry is: fail on it, else skip as advisory.
             $stale = $this->quietStale($rule, $this->ratchet->staleAdvisories($rule, $violations));
             expect($stale)->toBe([], implode("\n", $stale));
@@ -171,7 +181,7 @@ final class Conformance
         }
 
         // Warn only, whatever optionalRules says: the findings are reported, the test never fails on them.
-        if (in_array($rule, ['ui.dashboard-composition', 'ui.page-purpose', 'ui.surface-on-tinted-ground', 'brand.no-env-colours', 'tenant.queued-declared', 'flags.via-api', 'ui.tag-list', 'media.image-scoped', Checks\StoryfeedSideEffect::RULE], true)) {
+        if (in_array($rule, self::WARN_ONLY, true)) {
             Assert::markTestSkipped('Rule ['.$rule.'] warns only ('.count($violations).' findings).'.implode('', array_map(fn (array $violation): string => "\n".$violation['check'], $violations)));
         }
 
@@ -253,6 +263,7 @@ final class Conformance
             'vm.page-size' => (new Checks\ViewModelPageSize)->violations($this->config),
             'ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.row-actions-declared' => (new Checks\Layout($this->config))->violations($rule),
             'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout', 'ui.destructive-confirm', 'ui.action-label-length', 'ui.dismiss-placement', 'ui.breadcrumb-labels' => (new Checks\UiPolish($this->config))->violations($rule),
+            'ui.hand-list', 'ui.hand-card', 'ui.hand-dl', 'ui.hand-error', 'ui.raw-controls', 'ui.connection-card' => (new Checks\HandRolled($this->config))->violations($rule),
             default => null,
         };
         if ($frontend !== null) {
@@ -342,6 +353,10 @@ final class Conformance
 
         if ($rule === 'browser.accessible') {
             return (new Checks\BrowserAccessible($this->config))->violations();
+        }
+
+        if ($rule === 'tenant.workspace-model') {
+            return (new Checks\TenantAware($this->config, $this->source))->unscopedWorkspaceModels();
         }
 
         if ($rule === 'tenant.scoped-exists') {

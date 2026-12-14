@@ -58,6 +58,7 @@ test('a guard that is true outside testing passes', function (string $boot, stri
     'with the config override' => ["DB::prohibitDestructiveCommands(! \$this->app->runningUnitTests() && ! config('database.allow_destructive'));", "use Illuminate\\Support\\Facades\\DB;\n"],
     'fully qualified facade' => ['\Illuminate\Support\Facades\DB::prohibitDestructiveCommands(! app()->runningUnitTests());', ''],
     'root alias' => ['\DB::prohibitDestructiveCommands(! app()->runningUnitTests());', ''],
+    'PHPUnit loaded' => ["DB::prohibitDestructiveCommands(! (\$this->app->runningUnitTests() && class_exists(\\PHPUnit\\Framework\\TestCase::class, false)) && ! config('database.allow_destructive'));", "use Illuminate\\Support\\Facades\\DB;\n"],
 ]);
 
 test('a provider without the call fails', function () {
@@ -97,3 +98,11 @@ test('the rule is off by default', function () {
         ->and(in_array('destructive-db', Gate::OPTIONAL, true))->toBeTrue()
         ->and(Conformance::TESTS)->toHaveKey('destructive-db');
 });
+
+test('a PHPUnit check must be paired with a testing check and must not autoload', function (string $boot) {
+    expect(destructiveChecks(destructiveApp($boot)))->not->toBe([]);
+})->with([
+    'PHPUnit check alone' => ['DB::prohibitDestructiveCommands(! class_exists(\\PHPUnit\\Framework\\TestCase::class, false));'],
+    'autoloading class_exists' => ['DB::prohibitDestructiveCommands(! (app()->runningUnitTests() && class_exists(\\PHPUnit\\Framework\\TestCase::class)));'],
+    'other class' => ['DB::prohibitDestructiveCommands(! (app()->runningUnitTests() && class_exists(\\App\\Foo::class, false)));'],
+]);

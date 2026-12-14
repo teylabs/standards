@@ -353,6 +353,13 @@ test('tenant.queued-declared is quiet in an app without tenancy', function () {
     expect((new Conformance(tenantConfiguration($base)))->violations('tenant.queued-declared'))->toBe([]);
 });
 
+test('tenant.queued-declared is quiet in a tey/kit app without spatie/laravel-multitenancy', function () {
+    $base = tenantApp(['Job.php' => "use Illuminate\\Contracts\\Queue\\ShouldQueue;\n\nfinal class Job implements ShouldQueue {}\n"]);
+    file_put_contents($base.'/composer.json', json_encode(['require' => ['tey/kit' => '^0.89']]));
+
+    expect((new Conformance(tenantConfiguration($base)))->violations('tenant.queued-declared'))->toBe([]);
+});
+
 test('tenant-aware reads tey/kit v0.38.0 and later as queues not tenant-aware by default', function () {
     $job = "use Illuminate\\Contracts\\Queue\\ShouldQueue;\n\nfinal class SyncJob implements ShouldQueue\n{\n    public function handle(): void { Ledger::query()->count(); }\n}\n";
     $checks = function (string $version) use ($job): array {

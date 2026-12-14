@@ -10,7 +10,7 @@ use Tey\Standards\Source;
 /**
  * Refactoring UI polish rules that read literal source. All advisory until an app lists them in Configuration::$optionalRules.
  *
- * - ui.one-primary (RUI H8): a page component (`Page.vue`) renders at most one filled button: a `Button` with no `variant` or `variant="primary"`.
+ * - ui.one-primary (RUI H8): a page component (`Page.vue`, or a page the PHP renders by name under pageRoots) renders at most one filled button: a `Button` with no `variant` or `variant="primary"`.
  *   Buttons in a dialog, sheet, menu or form are not counted, and buttons in different branches of a v-if / v-else chain are counted apart.
  * - ui.row-name-link: a row action labelled "Open" (a PHP `new Action('Open', …)` / `Action::make('Open')`, or a Link or Button reading "Open" in a
  *   table cell or a DataTable/ScrollList slot): the record's name is the link instead.
@@ -54,20 +54,22 @@ final class UiPolish
 
     private const ROWS = '~^(?:DataTable|ScrollList|ScrollListRow|Workbench|RowActions)$~';
 
+    private ?FrontendSource $pages = null;
+
     public function __construct(private readonly Configuration $config) {}
 
     /** @return list<array{target: string, check: string, line?: int}> */
     public function violations(string $rule): array
     {
         $found = match ($rule) {
-            self::ONE_PRIMARY => $this->vue(fn (string $path, VueTemplate $template): array => str_ends_with($path, '/Page.vue') ? $this->onePrimary($path, $template) : []),
+            self::ONE_PRIMARY => $this->vue(fn (string $path, VueTemplate $template): array => ($this->pages ??= new FrontendSource($this->config))->page($path) ? $this->onePrimary($path, $template) : []),
             self::ROW_NAME_LINK => [...$this->vue($this->rowOpen(...)), ...$this->php('~^Open$~', 'row action "Open": make the record\'s name the row link and drop the Open action')],
             self::QUIET_LINKS => $this->vue($this->quietLinks(...)),
             self::SERVER_LABELS => $this->serverLabels(),
             self::MODULE_SETTINGS_LAYOUT => $this->moduleSettings(),
             self::DESTRUCTIVE_CONFIRM => $this->php('~~', 'destructive action "%s": its confirm description must say whether it can be undone ("This cannot be undone.")',
                 fn (string $rest): bool => preg_match('~\\bdestructive\\s*:\\s*true\\b~', $rest) === 1
-                    && preg_match('~[\'"]description[\'"]\\s*=>\\s*([\'"])(?:(?!\\1).)*\\b(?:can|can\'t|cannot|undo|undone)\\b~i', $rest) !== 1),
+                    && preg_match('~[\'"]description[\'"]\\s*=>\\s*([\'"])(?:\\\\.|(?!\\1).)*\\b(?:can|can\'t|cannot|undo|undone)\\b~i', $rest) !== 1),
             self::ACTION_LABEL_LENGTH => $this->php('~^(?:.{25,}|(?:\\S+\\s+){4}\\S.*)$~s', 'action label "%s" is over 24 characters or 4 words: shorten it to fit one line at 390 px ("Add holidays")'),
             self::BREADCRUMB_LABELS => $this->breadcrumbLabels(),
             self::DISMISS_PLACEMENT => $this->vue($this->dismissPlacement(...)),
@@ -259,7 +261,7 @@ final class UiPolish
                 return [];
             }
         }
-        $modules = array_map(fn (string $dir): string => basename(dirname($dir, 3)), $pages);
+        $modules = array_map(fn (string $dir): string => basename(dirname($dir, 4)), $pages);
         $entry = is_file($base.'/resources/js/app.ts') ? 'resources/js/app.ts' : 'resources/js/app.js';
 
         return [['target' => $entry, 'check' => 'module settings pages ('.implode(', ', $modules).'::settings/…) are not mapped to '.substr($frames[0], strlen($base) + 1).': the layout callback only matches folder Layout.vue files, so they render outside the settings frame']];

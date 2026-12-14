@@ -66,7 +66,7 @@ final class RlsCiRole
     {
         $kit = is_file($base.'/config/kit.php') ? (string) file_get_contents($base.'/config/kit.php') : '';
         // On by default (env('KIT_RLS', true) or the pgsql default), or switched on in CI, tests or the env examples.
-        if (preg_match("/'enabled'\s*=>[^\n]*KIT_RLS'\s*,\s*(?:true|env\('DB_CONNECTION'\))/", $kit) === 1) {
+        if (preg_match("/'enabled'\s*=>[^\n]*KIT_RLS'\s*,\s*(?:true|env\('DB_CONNECTION'\))/", $kit) === 1 || preg_match("/'rls'\s*=>\s*\[[^\]]*'enabled'\s*=>\s*true\b/", $kit) === 1) {
             return true;
         }
         foreach ([...(glob($base.'/.github/workflows/*.y*ml') ?: []), ...(glob($base.'/.env*.example') ?: []), $base.'/phpunit.xml', $base.'/tests/environment.php'] as $file) {

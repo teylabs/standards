@@ -101,11 +101,13 @@ final class PatternCommand extends Command
             '  '.$leaf['summary'],
             $leaf['preferred_make'] === null ? null : "  make ({$leaf['preferred_make_source']}): php artisan {$leaf['preferred_make']}",
             $leaf['recipe_make'] !== null && $leaf['preferred_make_source'] !== Lookup::RECIPE_PACKAGE ? '  with the Bakery installed: php artisan '.str_replace('{Name}', '<Name>', $leaf['recipe_make']) : null,
+            $leaf['kit'] === [] ? null : '  kit: '.implode(', ', $leaf['kit']),
             $leaf['components'] === [] ? null : "  components:\n".implode("\n", array_map(fn (array $c): string => "    - {$c['kit_component']} ({$c['name']}): {$c['use']}; props: {$c['props_hint']}", $leaf['components'])),
             $leaf['checks'] === [] ? null : '  checks: '.implode(', ', $leaf['checks']),
             $leaf['message'],
             $leaf['siblings'] === [] ? null : '  nearest recipes: '.implode(', ', $leaf['siblings']),
             $leaf['conventions'] === null ? null : '  conventions: rules '.implode(', ', $leaf['conventions']['rules'])."\n".implode("\n", array_map(fn (string $note): string => '    - '.$note, $leaf['conventions']['notes'])),
+            $leaf['related'] === [] ? null : '  related: '.implode(', ', array_column($leaf['related'], 'id')),
         ]));
     }
 

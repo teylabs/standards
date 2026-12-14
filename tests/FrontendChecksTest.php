@@ -152,6 +152,9 @@ test('frontend static UI checks cover self-closing actions, rel tokens, raw inpu
 })->with([
     'self-closing add' => ['ui plus', '<template><Button label="Add post" /></template>', true],
     'self-closing add icon' => ['ui plus', '<template><Button label="Add post" icon="Plus" /></template>', false],
+    'plus-family icon' => ['ui plus', '<template><Button label="Add to calendar" icon="CalendarPlus" /></template>', false],
+    'plus-family component' => ['ui plus', '<template><button><UserPlus class="size-4" />Add member</button></template>', false],
+    'another icon is not plus' => ['ui plus', '<template><Button label="Add to calendar" icon="Calendar" /></template>', true],
     'new label' => ['ui plus', '<template><button>New order</button></template>', true],
     'ordinary label' => ['ui plus', '<template><button>Recreate order</button></template>', false],
     'text link in a sentence' => ['ui plus', '<template><p>New here? <Link :href="register" class="underline">Create an account</Link></p></template>', false],
@@ -335,6 +338,41 @@ test('descriptors ignores ARIA roles, domain roles, identifiers that merely cont
     'a command chain .can()' => ['x.ts', "const ok = editor.chain().focus().can().toggleBold().run();\nconst c = chain.can();"],
     'can() on a Vue ref' => ['x.vue', "<script setup>\nconst ok = editorRef.value?.can().undo();\n</script>\n<template><button :disabled=\"!editor.can().redo()\"/></template>"],
 ]);
+
+test('descriptors skips type files the TypeScript transformer writes: any *.generated.d.ts, and the output_file its config names', function () {
+    $wire = "export type Ticket = { can_dig_from: string; can_send: Array<string> };";
+    expect(descriptorFindings('types.generated.d.ts', $wire))->toBe([])
+        ->and(descriptorFindings('types.d.ts', $wire))->toBe(['boolean can-map']);
+
+    $base = sys_get_temp_dir().'/standards-descriptors-'.bin2hex(random_bytes(6));
+    mkdir($base.'/resources/js/types', 0777, true);
+    mkdir($base.'/routes');
+    mkdir($base.'/config');
+    file_put_contents($base.'/config/typescript-transformer.php', "<?php\n\nreturn [\n    'output_file' => resource_path('js/types/wire.d.ts'),\n];\n");
+    file_put_contents($base.'/resources/js/types/wire.d.ts', $wire);
+    file_put_contents($base.'/resources/js/types/other.d.ts', $wire);
+
+    try {
+        expect(array_column((new Conformance(frontendConfiguration('Bad', ['base' => $base])))->violations('descriptors'), 'target'))->toBe(['resources/js/types/other.d.ts']);
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
+
+test('descriptors skips can_* names the app declares as domain data, and still flags the rest', function () {
+    $base = sys_get_temp_dir().'/standards-descriptors-'.bin2hex(random_bytes(6));
+    mkdir($base.'/resources/js', 0777, true);
+    mkdir($base.'/routes');
+    file_put_contents($base.'/resources/js/SitePrep.vue', "<script setup></script>\n<template><input v-model=\"form.can_dig_from\" /></template>");
+    file_put_contents($base.'/resources/js/Texts.vue', "<script setup></script>\n<template><button v-if=\"texts.can_send\" /></template>");
+    $config = frontendConfiguration('Bad', ['base' => $base, 'descriptorDomainFields' => ['can_dig_from']]);
+
+    try {
+        expect(array_column((new Conformance($config))->violations('descriptors'), 'target'))->toBe(['resources/js/Texts.vue']);
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
 
 test('js-imports hints the parent\'s range for an undeclared package another declared one depends on (@inertiajs/core under @inertiajs/vue3)', function () {
     $base = dirname(__DIR__).'/.phpunit.cache/inertia-'.bin2hex(random_bytes(5));
@@ -773,7 +811,7 @@ describe('inertia.pure', function () {
     })->with(['uploads', 'auto-save', 'upload-direct']);
 });
 
-test('vue.unbound-input flags a kit input bound one way, and passes v-model, @update:model-value and non-kit components', function () {
+test('vue.unbound-input flags a kit input bound one way, and passes v-model, @update:model-value, a named InputSelect and non-kit components', function () {
     $base = sys_get_temp_dir().'/standards-unbound-'.bin2hex(random_bytes(4));
     mkdir($base.'/resources/js/components', 0777, true);
     file_put_contents($base.'/resources/js/components/Form.vue', <<<'VUE'
@@ -788,12 +826,23 @@ test('vue.unbound-input flags a kit input bound one way, and passes v-model, @up
           <InputRichText :modelValue="d" />
           <InputCalendarDate v-model:model-value="e" />
           <InputLocal :model-value="f" />
+          <InlineDropdown name="tone" :model-value="i" />
+        </template>
+        VUE);
+    file_put_contents($base.'/resources/js/components/Named.vue', <<<'VUE'
+        <script setup lang="ts">
+        import { InputSelect } from '@kit/ui';
+        </script>
+        <template>
+          <InputSelect name="status" :model-value="g" />
+          <InputSelect :name="field" :model-value="h" />
         </template>
         VUE);
     try {
         expect(Tey\Standards\Enforcement\Gate::ADVISORY)->toContain('vue.unbound-input');
-        $checks = array_column((new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('vue.unbound-input'), 'check');
-        expect($checks)->toHaveCount(2)->and($checks[0])->toContain('<InputSelect>')->and($checks[1])->toContain('<InputRichText>');
+        $violations = (new Conformance(frontendConfiguration('Good', ['base' => $base])))->violations('vue.unbound-input');
+        $checks = array_column($violations, 'check');
+        expect(array_unique(array_column($violations, 'target')))->toBe(['resources/js/components/Form.vue'])->and($checks)->toHaveCount(3)->and($checks[0])->toContain('<InputSelect>')->and($checks[1])->toContain('<InputRichText>')->and($checks[2])->toContain('<InlineDropdown>');
     } finally {
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }

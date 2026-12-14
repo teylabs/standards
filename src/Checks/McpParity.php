@@ -23,7 +23,10 @@ final class McpParity
      * The only reasons a mutating route may stay out of MCP. An agent acts as the signed-in user, and which tools it may use is the user's choice
      * (allow, ask or off per tool), so "UI only" is not a developer's call: it is limited to what an agent acting as the user cannot or must not do.
      */
-    public const UI_ONLY_CATEGORIES = ['credential', 'public-visitor', 'auth', 'webhook', 'platform'];
+    public const UI_ONLY_CATEGORIES = ['credential', 'public-visitor', 'auth', 'webhook', 'platform', 'person-only'];
+
+    /** MCP-only tool arguments a variant's UI mode never takes; they may appear in either adapter's options. */
+    private const PROTOCOL_OPTIONS = ['intent_key', 'confirm_token'];
 
     /** Auth, framework and broadcasting routes an app may publish into its own route files; Fortify, Sanctum and other package routes live in vendor and are never scanned. */
     public const ROUTE_EXCLUSIONS = [
@@ -73,6 +76,13 @@ final class McpParity
             }
         }
 
+        if (! file_exists($this->base.'/'.$this->manifest) && ! is_link($this->base.'/'.$this->manifest) && ! $this->requiresMcp()) {
+            // An app with no MCP server and no mutating routes (a static site) has nothing to declare.
+            $routes = new McpRoutes($this->base, $this->routeRoots);
+            if ($routes->routes === [] && array_filter($routes->errors, fn (array $e): bool => ! str_contains($e['check'], 'no route files')) === []) {
+                return [];
+            }
+        }
         if (! $this->localFile($this->manifest)) {
             $this->findings[] = 'capability inventory is missing or is a symlink';
         } else {
@@ -144,7 +154,7 @@ final class McpParity
             if ($operation === null && $ability === null) {
                 continue;
             }
-            $class = $this->classNode($tool['tool']);
+            $class = $this->classNode($tool['tool'], $tool['symbol']);
             if ($operation !== null) {
                 $operation = is_string($operation) ? ltrim($operation, '\\') : '';
                 if ($operation === '' || $this->classFile($operation) === null) {
@@ -229,8 +239,10 @@ final class McpParity
         } catch (Error) {
             return null;
         }
+        // A manifest symbol may name a method ("Class::method"); the class is the part before "::".
+        $class = $class === null ? null : explode('::', $class, 2)[0];
         foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Stmt\Class_::class) as $node) {
-            if ($class === null || ($node->namespacedName?->toString() === ltrim($class, '\\'))) {
+            if ($class === null || ($node->namespacedName?->toString() === ltrim($class, '\\')) || $node->name?->toString() === $class) {
                 return $node;
             }
         }
@@ -238,9 +250,74 @@ final class McpParity
         return null;
     }
 
-    private function references(Node $node, string $class): bool
+    /** Whether the app requires or locks laravel/mcp. */
+    private function requiresMcp(): bool
     {
-        return (new NodeFinder)->findFirst([$node], fn (Node $name): bool => $name instanceof Node\Name && ltrim($name->toString(), '\\') === $class) !== null;
+        try {
+            $composer = $this->readJson('composer.json');
+        } catch (JsonException) {
+            $composer = null;
+        }
+        // Only production use counts: laravel/boost in require-dev pulls laravel/mcp into the lock without the app serving MCP.
+        if (array_key_exists('laravel/mcp', get_object_vars($composer->require ?? new stdClass))) {
+            return true;
+        }
+        try {
+            $lock = $this->readJson('composer.lock');
+        } catch (JsonException) {
+            return false;
+        }
+        foreach (is_array($lock->packages ?? null) ? $lock->packages : [] as $package) {
+            if (array_key_exists('laravel/mcp', get_object_vars($package->require ?? new stdClass))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the node names $class, directly or through a trait it uses (resolved under the app's PSR-4 autoload, traits of traits included).
+     *
+     * @param  array<string, true>  $seen
+     */
+    private function references(Node $node, string $class, array $seen = []): bool
+    {
+        if ((new NodeFinder)->findFirst([$node], fn (Node $name): bool => $name instanceof Node\Name && ltrim($name->toString(), '\\') === $class) !== null) {
+            return true;
+        }
+        if (! $node instanceof Node\Stmt\ClassLike) {
+            return false;
+        }
+        foreach ($node->getTraitUses() as $use) {
+            foreach ($use->traits as $trait) {
+                $name = ltrim($trait->toString(), '\\');
+                $file = isset($seen[$name]) ? null : $this->classFile($name);
+                $seen[$name] = true;
+                $traitNode = $file === null ? null : $this->traitNode($file, $name);
+                if ($traitNode !== null && $this->references($traitNode, $class, $seen)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private function traitNode(string $path, string $trait): ?Node\Stmt\Trait_
+    {
+        try {
+            $nodes = (new NodeTraverser(new NameResolver))->traverse((new ParserFactory)->createForNewestSupportedVersion()->parse((string) file_get_contents($this->base.'/'.$path)) ?? []);
+        } catch (Error) {
+            return null;
+        }
+        foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Stmt\Trait_::class) as $node) {
+            if ($node->namespacedName?->toString() === $trait) {
+                return $node;
+            }
+        }
+
+        return null;
     }
 
     private function declaresAbility(Node\Stmt\Class_ $class, string $ability): bool
@@ -350,7 +427,7 @@ final class McpParity
                 $this->findings[] = $label.' needs an MCP entrypoint, name, kind and explicit scopes';
             }
             if (($mcp->kind ?? null) === 'tool' && $this->reference($mcp->entrypoint ?? null)) {
-                $this->tools[] = ['id' => $name, 'operation' => $capability->operation ?? null, 'ability' => $capability->ability ?? null, 'tool' => $mcp->entrypoint->path, 'routes' => $routeKeys[$label] ?? []];
+                $this->tools[] = ['id' => $name, 'operation' => $capability->operation ?? null, 'ability' => $capability->ability ?? null, 'tool' => $mcp->entrypoint->path, 'symbol' => $mcp->entrypoint->symbol, 'routes' => $routeKeys[$label] ?? []];
             }
             $required = ['success', 'authorization', 'validation', 'privacy'];
             if (in_array($kind, ['write', 'external'], true)) {
@@ -554,7 +631,10 @@ final class McpParity
             return null;
         }
 
-        return json_encode($this->canonical((object) ['options' => $value->options, 'defaults' => $value->defaults, 'effects' => $value->effects]), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+        // The MCP protocol's own arguments (a replay key, a confirmation token) have no UI counterpart, so they are left out of the comparison.
+        $options = (object) array_diff_key((array) $value->options, array_flip(self::PROTOCOL_OPTIONS));
+
+        return json_encode($this->canonical((object) ['options' => $options, 'defaults' => $value->defaults, 'effects' => $value->effects]), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
     }
 
     private function canonical(mixed $value): mixed

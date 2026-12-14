@@ -19,8 +19,9 @@ final class ViewModelPageSize
     public function violations(Configuration $config): array
     {
         $violations = [];
-        foreach ((new FrontendSource($config))->appFiles() as $path => $contents) {
-            if (basename($path) !== 'Page.vue') {
+        $pages = new FrontendSource($config);
+        foreach ($pages->appFiles() as $path => $contents) {
+            if (! $pages->page($path)) {
                 continue;
             }
             $lines = substr_count(rtrim($contents, "\n"), "\n") + 1;

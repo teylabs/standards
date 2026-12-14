@@ -85,6 +85,18 @@ test('MCP package references require a locked installed source while tests stay 
     expect(array_column((new McpParity($this->base))->violations(), 'check'))->toContain('capability 1 has an invalid parity test reference');
 });
 
+test('MCP protocol arguments need no UI counterpart, while a real option still does', function () {
+    $data = json_decode(file_get_contents($this->manifest));
+    $data->capabilities[0]->variants[0]->mcp->options->intent_key = 'string, optional';
+    $data->capabilities[0]->variants[0]->mcp->options->confirm_token = 'string, optional';
+    file_put_contents($this->manifest, json_encode($data));
+    expect((new McpParity($this->base))->violations())->toBe([]);
+
+    $data->capabilities[0]->variants[0]->mcp->options->message = 'string, optional';
+    file_put_contents($this->manifest, json_encode($data));
+    expect(array_column((new McpParity($this->base))->violations(), 'check'))->toContain('capability 1 variant 1 must match normalized options, defaults and ordered effects');
+});
+
 test('MCP declarations enforce adapter contracts and inventory completeness', function (Closure $mutate, string $expected) {
     $data = json_decode(file_get_contents($this->manifest));
     $mutate($data);
@@ -183,7 +195,7 @@ test('MCP route coverage reports undeclared mutating routes and accepts MCP or c
 
     $data->capabilities[1]->uiOnly = ' ';
     file_put_contents($this->manifest, json_encode($data));
-    expect(array_column((new McpParity($this->base, routeRoots: ['routes'], routeExclusions: [...McpParity::ROUTE_EXCLUSIONS, 'admin.*', 'notes.update', '/webhooks/*']))->violations(), 'check'))->toBe(['capability 2 (notes.ui) is uiOnly without an allowed category (credential, public-visitor, auth, webhook, platform): give it an MCP tool or record it as status "missing"']);
+    expect(array_column((new McpParity($this->base, routeRoots: ['routes'], routeExclusions: [...McpParity::ROUTE_EXCLUSIONS, 'admin.*', 'notes.update', '/webhooks/*']))->violations(), 'check'))->toBe(['capability 2 (notes.ui) is uiOnly without an allowed category (credential, public-visitor, auth, webhook, platform, person-only): give it an MCP tool or record it as status "missing"']);
 });
 
 test('MCP route coverage fails closed when routes cannot be enumerated and keeps the missing-manifest finding alone', function () {
@@ -231,6 +243,7 @@ test('rule 55 accepts uiOnly only with an allowed category, counts status missin
     $data->capabilities[] = (object) ['id' => 'sessions.ui', 'uiOnly' => 'auth', 'routes' => ['sessions.destroy']];
     $data->capabilities[] = (object) ['id' => 'hooks.ui', 'uiOnly' => 'webhook', 'routes' => ['hooks.provider']];
     $data->capabilities[] = (object) ['id' => 'workspaces.admin', 'uiOnly' => 'platform', 'routes' => ['admin.workspaces.store']];
+    expect(McpParity::UI_ONLY_CATEGORIES)->toContain('person-only')->not->toContain('confirmation');
     $data->capabilities[] = (object) ['id' => 'exports.write', 'status' => 'missing', 'routes' => ['exports.store']];
     file_put_contents($this->manifest, json_encode($data));
     $run = fn (): array => (new McpParity($this->base))->violations();
@@ -246,7 +259,7 @@ test('rule 55 accepts uiOnly only with an allowed category, counts status missin
     expect(array_column($run(), 'check'))->toBe(['capability exports.write has no MCP tool (status: missing)', 'capability imports.write has no MCP tool (status: missing)'])
         ->and(array_unique(array_column($run(), 'hint')))->toBe(['rule 55: 2 write capabilities without a tool. Add the MCP tool, or keep the gap baselined (standards:allowlist --baseline --rule=55) until it ships.']);
 
-    $allowed = 'is uiOnly without an allowed category (credential, public-visitor, auth, webhook, platform): give it an MCP tool or record it as status "missing"';
+    $allowed = 'is uiOnly without an allowed category (credential, public-visitor, auth, webhook, platform, person-only): give it an MCP tool or record it as status "missing"';
     foreach (['Bulk editing is easier in the UI', 'early-access', 'later', 'Credential', ' ', true] as $reason) {
         $data->capabilities[1]->uiOnly = $reason;
         file_put_contents($this->manifest, json_encode($data));
@@ -306,6 +319,22 @@ test('rule 55 checks a tool capability\'s operation and ability statically, and 
     $data->capabilities[0]->ability = 'records.update';
     $write();
     expect($run())->toBe(['docs/mcp-capabilities.json capability records.update has no MCP tool (status: missing)']);
+    // A symbol naming the method ("Class::method", as TalkingFeed's manifest does) finds the same class.
+    $data->capabilities[0]->mcp->entrypoint->symbol = 'SaveRecordTool::handle';
+    $write();
+    expect($run())->toBe(['docs/mcp-capabilities.json capability records.update has no MCP tool (status: missing)']);
+    $data->capabilities[0]->mcp->entrypoint->symbol = 'SaveRecordTool';
+
+    // A tool that reaches its operation only through a trait it uses (a trait of a trait here) references it; one that doesn't still fails.
+    $this->files->ensureDirectoryExists($this->base.'/app/Mcp/Concerns');
+    file_put_contents($this->base.'/app/Mcp/Concerns/SavesRecords.php', "<?php\n\nnamespace App\\Mcp\\Concerns;\n\ntrait SavesRecords\n{\n    use SavesInner;\n}\n");
+    file_put_contents($this->base.'/app/Mcp/Concerns/SavesInner.php', "<?php\n\nnamespace App\\Mcp\\Concerns;\n\nuse App\\Operations\\SaveRecord;\n\ntrait SavesInner\n{\n    public function save(): void { app(SaveRecord::class); }\n}\n");
+    $viaTrait = "<?php\n\nnamespace App\\Mcp\\Tools;\n\nuse App\\Mcp\\Concerns\\SavesRecords;\n\nfinal class SaveRecordTool\n{\n    use SavesRecords;\n\n    public const ABILITY = 'records.update';\n}\n";
+    file_put_contents($this->base.'/app/Mcp/Tools/SaveRecordTool.php', $viaTrait);
+    expect($run())->toBe(['docs/mcp-capabilities.json capability records.update has no MCP tool (status: missing)']);
+    file_put_contents($this->base.'/app/Mcp/Concerns/SavesInner.php', "<?php\n\nnamespace App\\Mcp\\Concerns;\n\ntrait SavesInner\n{\n}\n");
+    expect($run())->toContain('app/Mcp/Tools/SaveRecordTool.php capability record.read\'s tool does not reference its operation App\\Operations\\SaveRecord');
+    file_put_contents($this->base.'/app/Mcp/Tools/SaveRecordTool.php', $tool);
 
     // The #[Capability] attribute declares the ability as well as the ABILITY constant does.
     file_put_contents($this->base.'/app/Mcp/Tools/SaveRecordTool.php', str_replace(["public const ABILITY = 'records.update';", 'final class'], ['', "#[\\Tey\\Kit\\Features\\Mcp\\Capability('records', scope: 'records.update')]\nfinal class"], $tool));
@@ -325,4 +354,34 @@ test('rule 55 checks a tool capability\'s operation and ability statically, and 
     $data->capabilities[0]->operation = 'App\\Operations\\Gone';
     $write();
     expect($run())->toContain('docs/mcp-capabilities.json capability record.read names an operation with no source file under the app\'s PSR-4 autoload');
+});
+
+test('rule 55 passes an app with no MCP server and no mutating routes, and still fails one with a write or laravel/mcp', function () {
+    $base = sys_get_temp_dir().'/standards-static-'.bin2hex(random_bytes(6));
+    mkdir($base.'/routes', 0777, true);
+    file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/framework' => '^13.0']]));
+    file_put_contents($base.'/routes/web.php', "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => view('home'));\nRoute::view('/about', 'about');\n");
+    $checks = fn (): array => array_column((new McpParity($base))->violations(), 'check');
+
+    try {
+        expect($checks())->toBe([]);
+
+        file_put_contents($base.'/routes/web.php', "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => view('home'));\nRoute::post('/contact', fn () => back());\n");
+        expect($checks())->toContain('capability inventory is missing or is a symlink');
+
+        file_put_contents($base.'/routes/web.php', "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => view('home'));\n");
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/mcp' => '^1.0']]));
+        expect($checks())->toContain('capability inventory is missing or is a symlink');
+
+        // laravel/boost in require-dev is the only route to laravel/mcp: dev tooling, not an MCP server.
+        file_put_contents($base.'/composer.json', json_encode(['require' => ['laravel/framework' => '^13.0'], 'require-dev' => ['laravel/boost' => '^2.0']]));
+        file_put_contents($base.'/composer.lock', json_encode(['packages' => [['name' => 'laravel/framework']], 'packages-dev' => [['name' => 'laravel/boost', 'require' => ['laravel/mcp' => '^1.0']], ['name' => 'laravel/mcp']]]));
+        expect($checks())->toBe([]);
+
+        // A production package that depends on laravel/mcp counts.
+        file_put_contents($base.'/composer.lock', json_encode(['packages' => [['name' => 'acme/agent', 'require' => ['laravel/mcp' => '^1.0']], ['name' => 'laravel/mcp']], 'packages-dev' => []]));
+        expect($checks())->toContain('capability inventory is missing or is a symlink');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
 });
