@@ -502,9 +502,11 @@ final class Installer
             $added[] = 'packages ('.($packages === [] ? 'none found' : implode(', ', $packages)).')';
         }
 
-        // standards:install no longer generates standards-* skills (v0.29.0), so drop their names from the skills list it may have left.
+        // standards:install no longer generates standards-* skills (v0.29.0), so drop the names it may have left. skills() has already removed
+        // the generated copies; a standards-* skill still on disk is the app's own (such as standards-house-notes) and keeps its name.
         if (is_array($config['skills'] ?? null)) {
-            $kept = array_values(array_filter($config['skills'], fn (mixed $skill): bool => ! (is_string($skill) && str_starts_with($skill, 'standards-'))));
+            $owned = fn (string $skill): bool => array_filter(['.ai/skills', '.claude/skills', '.agents/skills', '.codex/skills'], fn (string $root): bool => is_file($this->base.'/'.$root.'/'.$skill.'/SKILL.md')) !== [];
+            $kept = array_values(array_filter($config['skills'], fn (mixed $skill): bool => ! (is_string($skill) && str_starts_with($skill, 'standards-') && ! $owned($skill))));
             if (count($kept) !== count($config['skills'])) {
                 $added[] = 'removed '.(count($config['skills']) - count($kept)).' standards-* skill names';
                 $config['skills'] = $kept;
