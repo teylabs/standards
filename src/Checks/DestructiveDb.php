@@ -17,7 +17,9 @@ use Tey\Standards\Source;
  * Providers are the classes extending Illuminate\Support\ServiceProvider (or named *ServiceProvider) under app/Providers
  * and the source roots. A guard passes when it is a negated testing check (`! app()->runningUnitTests()`,
  * `! $this->app->environment('testing')`), optionally joined with `&&` to negated config overrides
- * (`! config('database.allow_destructive')`). A bare call or `true` prohibits in tests too, where RefreshDatabase runs
+ * (`! config('database.allow_destructive')`). `runningUnitTests()` only reads APP_ENV, so `db:wipe --env=testing` still passes it; the
+ * recommended guard also asks whether a test runner loaded PHPUnit (`! (app()->runningUnitTests() && class_exists(TestCase::class, false))`),
+ * which PHPUnit, Pest and their parallel workers all do before the app boots, and artisan never does. A bare call or `true` prohibits in tests too, where RefreshDatabase runs
  * migrate:fresh; a production-only guard leaves local databases open; env() in the guard is app code reading env().
  */
 final class DestructiveDb
@@ -26,7 +28,7 @@ final class DestructiveDb
 
     private const PROVIDER = 'Illuminate\Support\ServiceProvider';
 
-    private const SNIPPET = "DB::prohibitDestructiveCommands(! \$this->app->runningUnitTests() && ! config('database.allow_destructive'));";
+    private const SNIPPET = "DB::prohibitDestructiveCommands(! (\$this->app->runningUnitTests() && class_exists(\\PHPUnit\\Framework\\TestCase::class, false)) && ! config('database.allow_destructive'));";
 
     public function __construct(private readonly Configuration $config, private readonly Source $source) {}
 
@@ -107,13 +109,20 @@ final class DestructiveDb
             : [$expr];
     }
 
-    /** `! …->runningUnitTests()`, `! …->environment('testing')` or `…->environment() !== 'testing'`. */
+    /** `! …->runningUnitTests()`, `! …->environment('testing')`, `…->environment() !== 'testing'`, or `! (<testing> && class_exists(<PHPUnit TestCase>, false))`. */
     private function notTesting(Node\Expr $expr): bool
     {
         if ($expr instanceof Node\Expr\BooleanNot) {
             $inner = $expr->expr;
+            $parts = $this->conjuncts($inner);
+            if (count($parts) > 1) {
+                $runner = array_filter($parts, $this->phpunitLoaded(...));
+                $testing = array_filter($parts, $this->testingCheck(...));
 
-            return $this->called($inner, 'runningunittests') || ($this->called($inner, 'environment') && $this->namesTesting($inner));
+                return $runner !== [] && $testing !== [] && count($runner) + count($testing) === count($parts);
+            }
+
+            return $this->testingCheck($inner);
         }
         if ($expr instanceof Node\Expr\BinaryOp\NotIdentical || $expr instanceof Node\Expr\BinaryOp\NotEqual) {
             foreach ([[$expr->left, $expr->right], [$expr->right, $expr->left]] as [$call, $value]) {
@@ -124,6 +133,23 @@ final class DestructiveDb
         }
 
         return false;
+    }
+
+    /** `…->runningUnitTests()` or `…->environment('testing')`. */
+    private function testingCheck(Node\Expr $expr): bool
+    {
+        return $this->called($expr, 'runningunittests') || ($this->called($expr, 'environment') && $this->namesTesting($expr));
+    }
+
+    /** `class_exists(\\PHPUnit\\Framework\\TestCase::class, false)`: true only once a test runner has loaded PHPUnit. */
+    private function phpunitLoaded(Node\Expr $expr): bool
+    {
+        $args = $expr instanceof Node\Expr\FuncCall && $expr->name instanceof Node\Name && strtolower($expr->name->toString()) === 'class_exists' ? $expr->getArgs() : [];
+        $class = $args[0]->value ?? null;
+        $autoload = $args[1]->value ?? null;
+
+        return $class instanceof Node\Expr\ClassConstFetch && $class->class instanceof Node\Name && ltrim($class->class->toString(), '\\') === 'PHPUnit\\Framework\\TestCase'
+            && $autoload instanceof Node\Expr\ConstFetch && strtolower($autoload->name->toString()) === 'false';
     }
 
     /** `! config('…')`, `! Config::get('…')`, optionally cast to bool: an override that is off unless set. */
