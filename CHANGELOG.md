@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.7 - 2026-12-14
+
+### Changed
+
+- **`destructive-db` accepts and recommends a PHPUnit-only guard** ([L] Ops). `runningUnitTests()` reads only APP_ENV, so `php artisan db:wipe --env=testing` passed it. The rule now accepts `! (app()->runningUnitTests() && class_exists(\PHPUnit\Framework\TestCase::class, false))`, which is true only inside a test run (PHPUnit, Pest and their parallel workers load PHPUnit; artisan never does), and its hint recommends that form. The old guard still passes, so no app breaks. A CI step that runs `migrate:fresh` outside PHPUnit sets `database.allow_destructive`.
+
 ## v0.34.6 - 2026-12-14
 
 ### Changed
