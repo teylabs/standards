@@ -17,7 +17,7 @@ use Tey\Standards\Configuration;
  * - ui.connection-card: a FormCard whose submit says Replace or Update for a saved credential or connection (key, token, secret, password,
  *   credential, connection) in a file that renders no ConnectionCard: the kit's ConnectionCard shows what is saved and owns replacing it.
  * - ui.raw-controls: a raw `input` (but `type="hidden"`), `button`, `select`, `textarea` or `label` in a page (any `pages/` folder, module pages
- *   included): the kit's Input, Button, Select, Textarea or Field.
+ *   included): the kit's Input, Button, Select, Textarea or Field; a `button` with `aria-pressed` around an `img` is the kit's ImageChoice.
  */
 final class HandRolled
 {
@@ -148,6 +148,10 @@ final class HandRolled
     {
         if (! isset(self::KIT_CONTROL[$node->tag]) || ($node->tag === 'input' && $node->attribute('type') === 'hidden')) {
             return null;
+        }
+        if ($node->tag === 'button' && ($node->has('aria-pressed') || $node->bound('aria-pressed') !== null)
+            && array_filter($node->descendants(), fn (VueTemplate $child): bool => $child->tag === 'img') !== []) {
+            return "raw <button> picking an image on a page: use the kit's ImageChoice (an image radiogroup)";
         }
 
         return "raw <{$node->tag}> on a page: use the kit's ".self::KIT_CONTROL[$node->tag].($node->tag === 'input' ? ' (a hidden input is fine)' : '');

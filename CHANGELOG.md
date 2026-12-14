@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.6 - 2026-12-14
+
+### Changed
+
+- **`ui.raw-controls` suggests the kit's ImageChoice** ([L] Starter · kit, kit v0.150.0). A raw `<button>` with `aria-pressed` (static or bound) around an `<img>` on a page now points to ImageChoice, the kit's image radiogroup, instead of Button.
+
 ## v0.34.5 - 2026-12-13
 
 ### Changed
