@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.35.1 - 2026-12-15
+
+### Changed
+
+- **`ui.menu-icons` follows kit v0.158.0's verb map** ([L] Starter · kit): Suspend, Reinstate, Make owner and Transfer ownership (and their keys) now resolve to an icon. Dev requirement tey/kit ^0.158.0.
+
 ## v0.35.0 - 2026-12-15
 
 ### Added
