@@ -1719,7 +1719,7 @@
         "ui-page.action-menu": {
             "id": "ui-page.action-menu",
             "recipe": "Record action menu",
-            "summary": "Action menus run actions only. Navigation goes in links or tabs, never in an action menu, and nothing hand-rolls a kit primitive.",
+            "summary": "Action menus run actions only. Navigation goes in links or tabs, never in an action menu, and nothing hand-rolls a kit primitive. Every menu row has an icon on the left, from the kit's verb map or the action's own icon, and destructive rows are red with their icon; no menu mixes icon and no-icon rows (kit docs/single-actions.md › Menu rows).",
             "kit": [
                 "@kit/ui ButtonGroup",
                 "@kit/ui DropdownAction",
@@ -1728,7 +1728,8 @@
             "make": "standards:make page --flavor=show",
             "checks": [
                 "descriptors",
-                "js-imports"
+                "js-imports",
+                "ui.menu-icons"
             ],
             "paths": [],
             "keywords": [

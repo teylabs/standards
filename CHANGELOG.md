@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.35.0 - 2026-12-15
+
+### Added
+
+- **Advisory rule `ui.menu-icons`** ([J] Settings consistency via [L] Starter · kit, kit v0.157.0). A PHP Action placed in a menu (`menu: true` or `priority: 'overflow'`) that resolves to no icon is flagged: no `icon`, no `download`, and neither its `key` nor its label's first word is in the kit's verb map. One iconless row makes its menu mix icon and no-icon rows. The `ui-page.action-menu` leaf cites the kit's docs/single-actions.md › Menu rows. Hand-placed DropdownAction rows take their icon at runtime and are not read. Advisory until an app lists it in `Configuration::$optionalRules`.
+
+### Changed
+
+- Dev requirement tey/kit ^0.157.0.
+
 ## v0.34.8 - 2026-12-14
 
 ### Fixed
