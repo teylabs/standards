@@ -82,6 +82,12 @@ test('ui.destructive-confirm flags a destructive action whose confirm does not s
     ]))->toBe(['app/Rows.php:2', 'app/Rows.php:4', 'app/Rows.php:7']);
 });
 
+test('ui.menu-icons flags a menu action that resolves to no icon, using the kit verb map', function () {
+    expect(polishFindings(UiPolish::MENU_ICONS, [
+        'app/Rows.php' => "<?php\n\$a = new Action('Share', \$u, 'post', menu: true);\n\$b = new Action('Revoke access', \$u, 'post', menu: true);\n\$c = new Action('Share', \$u, 'post', menu: true, icon: 'send');\n\$d = new Action('Connection settings', \$u, 'get', priority: 'overflow');\n\$e = new Action('Check in guest', \$u, 'post', menu: true);\n\$f = new Action('Check now', \$u, 'post', menu: true);\n\$g = new Action('Pay', \$u, 'post', menu: true, key: 'payment');\n\$h = new Action('Share', \$u, 'post');\n",
+    ]))->toBe(['app/Rows.php:2', 'app/Rows.php:5', 'app/Rows.php:6']);
+});
+
 test('ui.action-label-length flags labels over 24 characters or 4 words', function () {
     expect(polishFindings(UiPolish::ACTION_LABEL_LENGTH, [
         'app/Rows.php' => "<?php\n\$a = new Action('Add statutory holidays for Ontario', \$u, 'post');\n\$b = new Action('Add holidays', \$u, 'post');\n\$c = Action::make('Send to the team');\n\$d = Action::make('Reconfigureeverythingnowplease');\n",
