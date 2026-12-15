@@ -84,7 +84,7 @@ test('ui.destructive-confirm flags a destructive action whose confirm does not s
 
 test('ui.menu-icons flags a menu action that resolves to no icon, using the kit verb map', function () {
     expect(polishFindings(UiPolish::MENU_ICONS, [
-        'app/Rows.php' => "<?php\n\$a = new Action('Share', \$u, 'post', menu: true);\n\$b = new Action('Revoke access', \$u, 'post', menu: true);\n\$c = new Action('Share', \$u, 'post', menu: true, icon: 'send');\n\$d = new Action('Connection settings', \$u, 'get', priority: 'overflow');\n\$e = new Action('Check in guest', \$u, 'post', menu: true);\n\$f = new Action('Check now', \$u, 'post', menu: true);\n\$g = new Action('Pay', \$u, 'post', menu: true, key: 'payment');\n\$h = new Action('Share', \$u, 'post');\n",
+        'app/Rows.php' => "<?php\n\$a = new Action('Share', \$u, 'post', menu: true);\n\$b = new Action('Revoke access', \$u, 'post', menu: true);\n\$c = new Action('Share', \$u, 'post', menu: true, icon: 'send');\n\$d = new Action('Connection settings', \$u, 'get', priority: 'overflow');\n\$e = new Action('Check in guest', \$u, 'post', menu: true);\n\$f = new Action('Check now', \$u, 'post', menu: true);\n\$g = new Action('Pay', \$u, 'post', menu: true, key: 'payment');\n\$h = new Action('Share', \$u, 'post');\n\$i = new Action('Suspend member', \$u, 'post', menu: true);\n\$j = new Action('Hand over', \$u, 'post', menu: true, key: 'transfer-ownership');\n",
     ]))->toBe(['app/Rows.php:2', 'app/Rows.php:5', 'app/Rows.php:6']);
 });
 

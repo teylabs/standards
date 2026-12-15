@@ -53,10 +53,10 @@ final class UiPolish
 
     public const MENU_ICONS = 'ui.menu-icons';
 
-    /** The kit's menu verb map (actionIconName in kit v0.157.0): keys, then the label's first whole word. */
-    private const MENU_KEYS = ['edit', 'reopen', 're-open', 'cancel', 'decline', 'merge', 'delete', 'remove', 'download', 'payment', 'revoke', 'void', 'disconnect', 'connect', 'reconnect', 'replace', 'unlink', 'link', 'approve', 'make-active', 'resume', 'pause', 'archive', 'restore', 'send', 'publish', 'pair', 'check', 'test'];
+    /** The kit's menu verb map (actionIconName in kit v0.158.0): keys, then the label's first whole word. */
+    private const MENU_KEYS = ['edit', 'reopen', 're-open', 'cancel', 'decline', 'merge', 'delete', 'remove', 'download', 'payment', 'revoke', 'void', 'disconnect', 'connect', 'reconnect', 'replace', 'unlink', 'link', 'approve', 'make-active', 'resume', 'pause', 'archive', 'restore', 'send', 'publish', 'pair', 'check', 'test', 'suspend', 'reinstate', 'make-owner', 'transfer-ownership'];
 
-    private const MENU_VERBS = '~^(?:Add|New|Create|Edit|Re-?open|Cancel|Decline|Merge|Delete|Remove|Download|Revoke|Void|Disconnect|Connect|Reconnect|Replace|Unlink|Link|Approve|Make active|Resume|Pause|Archive|Restore|Send|Publish|Pair|Check(?![ -](?:in|out)\\b)|Test)\\b~i';
+    private const MENU_VERBS = '~^(?:Add|New|Create|Edit|Re-?open|Cancel|Decline|Merge|Delete|Remove|Download|Revoke|Void|Disconnect|Connect|Reconnect|Replace|Unlink|Link|Approve|Make active|Resume|Pause|Archive|Restore|Send|Publish|Pair|Check(?![ -](?:in|out)\\b)|Test|Suspend|Reinstate|Make owner|Transfer ownership)\\b~i';
 
     public const RULES = [self::BREADCRUMB_LABELS, self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT, self::MENU_ICONS];
 
