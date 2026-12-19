@@ -5,8 +5,10 @@ it('deletes a selection only when every row is in the workspace', function () {
     $this->actingAs($this->owner);
 
     $this->deleteJson({{ var }}Url($this->workspace, '/selection'), ['ids' => [...$mine, $foreign]])->assertUnprocessable();
-    expect({{ name }}::withoutGlobalScope('workspace')->count())->toBe(3);
+    // Each workspace's rows are read inside it: outside one, row-level security returns nothing.
+    $count = fn (int $workspace): int => app(\Tey\Kit\Features\Workspaces\TenantBoundary::class)->run($workspace, fn (): int => {{ name }}::query()->count());
+    expect($count($this->workspace))->toBe(2)->and($count($this->otherWorkspace))->toBe(1);
 
     $this->delete({{ var }}Url($this->workspace, '/selection'), ['ids' => $mine])->assertRedirect();
-    expect({{ name }}::withoutGlobalScope('workspace')->pluck('id')->all())->toBe([$foreign]);
+    expect($count($this->workspace))->toBe(0)->and({{ var }}Stored($this->otherWorkspace, $foreign))->not->toBeNull();
 });

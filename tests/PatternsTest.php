@@ -749,6 +749,7 @@ test('make crud names a two-word record in kebab case everywhere the kit reads a
             ->not->toContain('app/Mcp/Tools/UpdateBillingEntityTool.php');
         expect(file_get_contents($base.'/app/Policies/BillingEntityPolicy.php'))->toContain("public const CAPABILITY = 'billing-entities';")
             ->and(file_get_contents($base.'/app/Providers/BillingEntityServiceProvider.php'))->toContain("->permission('billing-entities.view'")->toContain("['billing-entities.read']")->toContain("->abilities(['billing-entities.read' => BillingEntityPolicy::CAPABILITY])")
+            ->toContain('->tools([\\App\\Mcp\\Tools\\ReadBillingEntitiesTool::class, \\App\\Mcp\\Tools\\WriteBillingEntityTool::class, \\App\\Mcp\\Tools\\DeleteBillingEntityTool::class])')
             ->and(file_get_contents($base.'/app/Mcp/Tools/ReadBillingEntitiesTool.php'))->toContain("#[Capability('billing-entities', scope: 'billing-entities.read')]")->toContain("public const ABILITY = 'billing-entities.read';")
             ->and(file_get_contents($base.'/app/Mcp/Tools/WriteBillingEntityTool.php'))->toContain("#[Capability('billing-entities', scope: 'billing-entities.write')]")
             ->and(file_get_contents($base.'/tests/Feature/Mcp/DeleteBillingEntityToolTest.php'))->toContain("->toBe('billing-entities')")->toContain("->toBe('billing-entities.write')");

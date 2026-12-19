@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.35.2 - 2026-12-19
+
+### Fixed
+
+Hubvertical prep, from Bluecone's UPSTREAM.md (scaffold readiness audit item 7):
+
+- **`standards:make crud --module=X` links the module to a routed page.** A new module provider's navigation link opened the bare module prefix (`/job`), which is routed only when a record is named after the module. It now opens the first record's list (`job/jobs`) and stays current anywhere under the prefix (`active: 'job'`).
+- **Generated crud tests read rows inside their workspace.** They read stored rows outside any workspace with `withoutGlobalScope('workspace')`, which row-level security always answers empty. Every read now runs in the owning workspace through `TenantBoundary`, in the bulk test too.
+- **`standards:make crud --mcp` registers its tools.** The Read, Write and Delete tools were written but never passed to the kit's `Registry::tools()`, so the kit never served them. The record's provider (or its line in the module provider) now registers them.
+
+### Changed
+
+- The `ui-page.activity-feed` leaf cites Storyfeed's Composing Feed Entries guide (rev 26) and its rule 22: one named feed per audience with `only()`, and a person's own feed scoped with `involvingDirectly()` (audit item 9).
+
 ## v0.35.1 - 2026-12-15
 
 ### Changed
