@@ -2516,7 +2516,11 @@
                 "prs": 11,
                 "past_apps": 1,
                 "past_count": 1
-            }
+            },
+            "rules": [
+                "Compose entries and feeds by Storyfeed's guide, Composing Feed Entries (rev 26), on docs.storyfeed.dev.",
+                "Rule 22: one named feed per audience. Each restricted feed names its verbs with only() (or except()) and its object types, and a person's own feed is scoped with involvingDirectly(), never involving() alone, which also reaches activities through recorded parents. A client-facing feed built any other way can show staff activity."
+            ]
         },
         "ui-page.external-sync": {
             "id": "ui-page.external-sync",

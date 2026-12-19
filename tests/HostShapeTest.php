@@ -208,8 +208,8 @@ test('crud records in a module share one module capability, declared once in one
             ->toContain("->permission('billing.view', ['owner', 'admin', 'viewer'], self::CAPABILITY, ['billing.read'])")
             ->toContain("->permission('billing.manage', ['owner', 'admin'], self::CAPABILITY, ['billing.write'])")
             ->toContain('Gate::policy(Plan::class, PlanPolicy::class);')->toContain('Gate::policy(BillingEntity::class, BillingEntityPolicy::class);')
-            ->toContain("->navigation('billing.read', 'Billing', 'billing');")
-            ->toContain("->modulePage('billing', 'billing.read', 'Plans', 'billing/plans')")->toContain("->modulePage('billing', 'billing.read', 'Billing entities', 'billing/billing-entities')")
+            ->toContain("->navigation('billing.read', 'Billing', 'billing/plans', active: 'billing');")
+            ->toContain("->modulePage('billing', 'billing.read', 'Plans', 'billing/plans')")->toContain('Tools\\ReadPlansTool::class')->toContain("->modulePage('billing', 'billing.read', 'Billing entities', 'billing/billing-entities')")
             ->toContain('namespace App\\Modules\\Billing\\Providers;')->toContain('use App\\Modules\\Billing\\Models\\Plan;')
             ->and(substr_count($contents, 'standards-record: plans'))->toBe(2)
             ->and(substr_count(file_get_contents($base.'/bootstrap/providers.php'), 'BillingServiceProvider::class'))->toBe(1);
@@ -260,8 +260,8 @@ test('a module owns its URL prefix: records nest under it, the main record sits 
             ->and($read('app/Modules/Bookings/Http/Controllers/ResourceSelectionController.php'))->toContain("WorkspaceUrl::to(\$workspace, 'bookings/resources')")
             ->and($read('app/Modules/Bookings/Http/Controllers/ResourceRestorationController.php'))->toContain("WorkspaceUrl::to(\$workspace, 'bookings/resources/'");
         // One navigation link, at the module's prefix; each record is one of its pages. The main record's tab is current on its own routes, not its siblings'.
-        expect(substr_count($contents, '->navigation('))->toBe(1)->and($contents)->toContain("->navigation('bookings.read', 'Bookings', 'bookings');")
-            ->toContain("->modulePage('bookings', 'bookings.read', 'Resources', 'bookings/resources');")
+        expect(substr_count($contents, '->navigation('))->toBe(1)->and($contents)->toContain("->navigation('bookings.read', 'Bookings', 'bookings/resources', active: 'bookings');")
+            ->toContain("->modulePage('bookings', 'bookings.read', 'Resources', 'bookings/resources')->tools([")
             ->toContain("->modulePage('bookings', 'bookings.read', 'Rooms', 'bookings/rooms');")
             ->toContain("->modulePage('bookings', 'bookings.read', 'Bookings', 'bookings', active: ['route:bookings.index', 'route:short.bookings.index', 'route:bookings.create', 'route:short.bookings.create', 'route:bookings.show', 'route:short.bookings.show', 'route:bookings.edit', 'route:short.bookings.edit']);");
 
@@ -328,7 +328,7 @@ test('a module provider made before modules owned a prefix gets no module link: 
         $make = fn (string $name): array => (new Maker($base, TreeCatalog::shipped(), kit: true, host: $host))->make('crud', $name, 'resource');
         $make('Resource');
         $provider = $base.'/app/Modules/Bookings/Providers/BookingsServiceProvider.php';
-        file_put_contents($provider, (string) preg_replace("/\n\s*\/\/ standards-module: navigation[^\n]*\n\s*->navigation\('bookings.read', 'Bookings', 'bookings'\)/", '', (string) file_get_contents($provider)));
+        file_put_contents($provider, (string) preg_replace("/\n\s*\/\/ standards-module: navigation[^\n]*\n[^\n]*\n\s*->navigation\('bookings.read', 'Bookings', '[^']*', active: 'bookings'\)/", '', (string) file_get_contents($provider)));
         $make('Room');
         expect(file_get_contents($provider))->toContain("->navigation('bookings.read', 'Rooms', 'bookings/rooms', active: 'bookings/rooms');")->not->toContain("modulePage('bookings', 'bookings.read', 'Rooms'");
     } finally {

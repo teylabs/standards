@@ -833,6 +833,9 @@ nodes:
     summary: Publish activity through the activity-stream service's verb guide and authoriser, and render its feed; never a hand-built activity table. The feed is a side effect, never the source — a domain event drives the business work and the feed is one of its subscribers, so no business listener (billing, access, agreements, notification routing) listens to the activity-stream service's own events (they fire only when feed rows change), and an Action dispatches a domain event implementing PublishesToFeed instead of publishing inline; only a listener that shapes the feed itself, marked @feed-presentation with its reason.
     kit: []
     checks: ['events.feed-side-effect']
+    rules:
+      - "Compose entries and feeds by Storyfeed's guide, Composing Feed Entries (rev 26), on docs.storyfeed.dev."
+      - "Rule 22: one named feed per audience. Each restricted feed names its verbs with only() (or except()) and its object types, and a person's own feed is scoped with involvingDirectly(), never involving() alone, which also reaches activities through recorded parents. A client-facing feed built any other way can show staff activity."
     paths: []
     keywords: [activity, feed, stream, timeline, publish activity, ActivityPublished, side effect, domain event]
     status: draft
