@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           tag=$(gh release view -R teylabs/kit --json tagName --jq .tagName)
           git clone --quiet --depth 1 --branch "$tag" https://github.com/teylabs/kit.git "$RUNNER_TEMP/kit"
-          php -r 'require "src/Patterns/KitExports.php"; $s = Tey\Standards\Patterns\KitExports::snapshot(); $k = Tey\Standards\Patterns\KitExports::parse(file_get_contents($argv[1])); $new = array_values(array_diff($k, $s)); $gone = array_values(array_diff($s, $k)); file_put_contents(getenv("GITHUB_ENV"), "KIT_NEW=".implode(", ", $new)."\nKIT_GONE=".implode(", ", $gone)."\n", FILE_APPEND);' "$RUNNER_TEMP/kit/resources/features/core/components/Kit/index.ts.stub"
+          php -r 'require "src/Patterns/KitExports.php"; $s = Tey\Standards\Patterns\KitExports::snapshot(); $k = Tey\Standards\Patterns\KitExports::parse(file_get_contents(Tey\Standards\Patterns\KitExports::barrel($argv[1]) ?? throw new RuntimeException("no @kit/ui barrel"))); $new = array_values(array_diff($k, $s)); $gone = array_values(array_diff($s, $k)); file_put_contents(getenv("GITHUB_ENV"), "KIT_NEW=".implode(", ", $new)."\nKIT_GONE=".implode(", ", $gone)."\n", FILE_APPEND);' "$RUNNER_TEMP/kit"
           echo "KIT_TAG=$tag" >> "$GITHUB_ENV"
       - name: Open or update the refresh issue
         env:

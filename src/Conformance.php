@@ -110,7 +110,7 @@ final class Conformance
         'php-tag' => '[php-tag] PHP files under the test and source roots open with <?php',
         'tia' => '[tia] local test runs require an explicit TIA choice',
         'boost' => '[boost] stack guidance and skills are present',
-        'format-lint' => '[format-lint] the frontend is formatted and linted with the house Prettier and ESLint config, enforced in CI',
+        'format-lint' => '[format-lint] the frontend is formatted and linted with Vite+ (vp check, sorting Tailwind classes) or, before an app moves, the house Prettier and ESLint config, enforced in CI',
         'guards.declared' => '[guards.declared] guards read declarations on routes and pages, not stored copies or written-out lists',
         '55' => '[rule 55] MCP capability declarations map UI, shared operations and parity tests',
         'no-dev' => '[no-dev boot] discovery roots do not depend on development tooling',

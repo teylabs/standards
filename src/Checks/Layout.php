@@ -1308,8 +1308,8 @@ final class Layout
     private function shipped(string $primitive): bool
     {
         if ($this->exports === null) {
-            $barrel = $this->config->base.'/vendor/tey/kit/'.KitExports::BARREL;
-            $this->exports = is_file($barrel) ? KitExports::parse((string) file_get_contents($barrel)) : KitExports::snapshot();
+            $barrel = KitExports::barrel($this->config->base.'/vendor/tey/kit');
+            $this->exports = $barrel !== null ? KitExports::parse((string) file_get_contents($barrel)) : KitExports::snapshot();
         }
 
         return $primitive === 'Stack' ? array_intersect(self::STACKS, $this->exports) !== [] : in_array($primitive, $this->exports, true);

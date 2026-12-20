@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.36.0 - 2026-12-20
+
+Hubvertical prep (scaffold readiness scope S1 to S4, Jasper, Dec 20: "land the full plan first").
+
+### Changed
+
+- **The principles catalog is recompiled against tey/kit v0.163.0, tey/concierge v0.17.0 and Bakery v0.42.1.** The kit export snapshot was still tey/kit v0.16.0's; it now lists the 227 components v0.163.0 exports, with a KIT row for each of the 86 new ones (FormError, ImageChoice, ConnectionCard and others).
+- **Package map (PKG-02 to PKG-05).** The SaaS foundation adds spatie/laravel-activitylog, spatie/laravel-backup and spatie/laravel-personal-data-export, and keeps spatie/laravel-multitenancy. heroicons, concurrently and lab404/laravel-impersonate leave the map (Concierge's support sessions replace impersonation).
+- **Vite+ is the house formatter and linter (HR-02, PKG-05).** `format-lint` accepts an app that depends on vite-plus when a script runs `vp check`, CI runs it, and the `fmt` block in vite.config sorts Tailwind classes (`sortTailwindcss`, off by default in Oxfmt) without moving htmlWhitespaceSensitivity off css. Apps without vite-plus keep the Prettier and ESLint path unchanged.
+- **LNK-01 allows Wayfinder for fixed routes.** Links to a record, or gated by a permission, still come from the server.
+
+### Added
+
+- **SAAS-12: a switch-tenant task never sets the RLS session variable.** Only `SET LOCAL` inside a transaction does, so a pooled connection can't carry one workspace's id into the next request or job.
+
+### Fixed
+
+- **The installed kit's exports are read again.** tey/kit moved its `@kit/ui` barrel to `resources/js/components/Kit/index.ts` in v0.50.4, so the kit mismatch warning, `ui.primitive-pointers` and the weekly kit-snapshot workflow read nothing. They now read the new path, and the old one for older kits.
+
 ## v0.35.2 - 2026-12-19
 
 ### Fixed

@@ -1,9 +1,11 @@
 {
-    "version": "2026-11-05",
+    "version": "2026-12-20",
     "sources": {
         "cookbook": "c129678eda8acaf4f12ab2341523900efe6846f9",
-        "tey/standards": "v0.11.65",
-        "tey/kit": "v0.7.47 (kit-exports.json said v0.7.38)",
+        "tey/standards": "v0.36.0",
+        "tey/kit": "v0.163.0 (kit-exports.json from the same release)",
+        "tey/concierge": "v0.17.0",
+        "Bakery": "v0.42.1",
         "house-rules": "f7bbd2e0a9c50c1146cdf21077393bebe816cb36"
     },
     "patterns": [
@@ -783,8 +785,8 @@
             "id": "LNK-01",
             "section": "Recipes: backend",
             "source": "backend-driven-links",
-            "rule": "Frontend never builds a URL: no Ziggy route() or inject('route') in pages/components",
-            "check": "grep `route(`, Wayfinder imports, template literal URLs in vue",
+            "rule": "Frontend never builds a data-dependent URL: links to a record, or gated by a permission, come from the server; Wayfinder may name fixed routes (no record parameter); no Ziggy route() or inject('route')",
+            "check": "grep `route(`, template literal URLs in vue; Wayfinder imports called with a record or id argument",
             "applies_to": [
                 "page",
                 "component"
@@ -1098,7 +1100,7 @@
             "id": "PKG-02",
             "section": "Recipes: backend",
             "source": "package-map / SaaS foundation",
-            "rule": "concierge, multitenancy, settings, pennant, laravel/mcp installed",
+            "rule": "concierge, spatie/laravel-multitenancy, settings, pennant, laravel/mcp, spatie/laravel-activitylog, spatie/laravel-backup, spatie/laravel-personal-data-export installed",
             "check": "composer.json",
             "applies_to": [
                 "config"
@@ -1111,7 +1113,7 @@
             "id": "PKG-03",
             "section": "Recipes: backend",
             "source": "package-map / Feature-triggered",
-            "rule": "Each job uses its mapped package (sortable, medialibrary, sluggable, permission, inertiaui/modal, flysystem-s3, sanctum/passport, nightwatch, storyfeed, impersonate, tags, options, resend, mpdf, simple-excel, typescript-transformer, query-expressions)",
+            "rule": "Each job uses its mapped package (sortable, medialibrary, sluggable, permission, inertiaui/modal, flysystem-s3, sanctum/passport, nightwatch, storyfeed, tags, options, resend, mpdf, simple-excel, typescript-transformer, query-expressions)",
             "check": "compare jobs vs composer.json",
             "applies_to": [
                 "config"
@@ -1124,7 +1126,7 @@
             "id": "PKG-04",
             "section": "Recipes: backend",
             "source": "package-map / Frontend",
-            "rule": "vue-sonner, vue-draggable-plus, tiptap one pinned version, reka-ui + heroicons",
+            "rule": "vue-sonner, vue-draggable-plus, tiptap one pinned version, reka-ui",
             "check": "package.json",
             "applies_to": [
                 "config"
@@ -1137,7 +1139,7 @@
             "id": "PKG-05",
             "section": "Recipes: backend",
             "source": "package-map / Dev baseline",
-            "rule": "pint, boost ^2, pest + browser, larastan, pail, pao, concurrently, typescript + vue-tsc, eslint, prettier",
+            "rule": "pint, boost ^2, pest + browser, larastan, pail, pao, typescript + vue-tsc, vite-plus (Oxfmt and Oxlint replace ESLint and Prettier)",
             "check": "composer/package.json",
             "applies_to": [
                 "config"
@@ -2138,6 +2140,20 @@
             "check": "tests with A/B workspaces",
             "applies_to": [
                 "test"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "SAAS-12",
+            "section": "Recipes: backend",
+            "source": "saas-day-zero / Row-level security",
+            "rule": "A switch-tenant task never sets the RLS session variable; only `SET LOCAL` (or `set_config(..., true)`) inside a transaction does, so a pooled connection can't carry one workspace's id into the next request or job",
+            "check": "classes implementing SwitchTenantTask: no `set_config(`, `SET app.` or `SET SESSION`",
+            "applies_to": [
+                "config",
+                "job"
             ],
             "tree_leaf": null,
             "enforced_by": null,
@@ -4452,14 +4468,14 @@
             "id": "HR-02",
             "section": "House rules",
             "source": "00-core / Styling",
-            "rule": "Prettier + ESLint house config, htmlWhitespaceSensitivity css, format check in CI",
-            "check": ".prettierrc, ci.yml",
+            "rule": "Vite+ formats and lints (`vp check`): the fmt block sorts Tailwind classes and keeps htmlWhitespaceSensitivity css, and CI runs the check; apps not yet on Vite+ keep the Prettier + ESLint house config",
+            "check": "`[format-lint]`; vite.config fmt block, ci.yml",
             "applies_to": [
                 "config"
             ],
             "tree_leaf": null,
-            "enforced_by": null,
-            "mode": "review"
+            "enforced_by": "format-lint",
+            "mode": "advisory"
         },
         {
             "id": "HR-03",
@@ -7092,10 +7108,52 @@
             "mode": "review"
         },
         {
+            "id": "KIT-ActionDialogs",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ActionDialogs for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ActionGroup",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ActionGroup for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-ActionLabel",
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit ActionLabel for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ActionMenuItems",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ActionMenuItems for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -7288,6 +7346,20 @@
             "mode": "review"
         },
         {
+            "id": "KIT-BusyIndicator",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit BusyIndicator for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Button",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -7320,6 +7392,20 @@
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit ButtonGroup for The record's actions written out by name: buttons in the default slot, the rest in the #menu (chevron); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-Calendar",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit Calendar for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -7414,10 +7500,38 @@
             "mode": "review"
         },
         {
+            "id": "KIT-CheckboxCardGroup",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit CheckboxCardGroup for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Checklist",
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit Checklist for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ClickToCopy",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ClickToCopy for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -7438,6 +7552,104 @@
                 "component"
             ],
             "tree_leaf": "ui-page.live-console",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-CollectionCard",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit CollectionCard for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-CollectionSection",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit CollectionSection for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ColourDot",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ColourDot for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-CommentForm",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit CommentForm for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-CommentItem",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit CommentItem for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-CommentThread",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit CommentThread for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-Composer",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit Composer for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
@@ -7498,10 +7710,38 @@
             "mode": "review"
         },
         {
+            "id": "KIT-ConnectionCard",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ConnectionCard for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-CopyButton",
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit CopyButton for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-CopyField",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit CopyField for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -7554,6 +7794,20 @@
             "mode": "review"
         },
         {
+            "id": "KIT-DetailSection",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit DetailSection for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Dialog",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -7564,6 +7818,34 @@
                 "component"
             ],
             "tree_leaf": "ui-page.kit-adoption",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-DirectUploadError",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit DirectUploadError for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-DoneState",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit DoneState for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
@@ -7806,6 +8088,20 @@
             "mode": "review"
         },
         {
+            "id": "KIT-EmailMessage",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit EmailMessage for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-EmojiTray",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -7880,6 +8176,20 @@
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit FileList for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-FilterPopover",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit FilterPopover for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -7974,6 +8284,20 @@
             "mode": "review"
         },
         {
+            "id": "KIT-FormError",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit FormError for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-FormFieldset",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8016,6 +8340,34 @@
             "mode": "review"
         },
         {
+            "id": "KIT-Honeypot",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit Honeypot for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ImageChoice",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ImageChoice for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-IndexToolbar",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8044,6 +8396,20 @@
             "mode": "review"
         },
         {
+            "id": "KIT-InlineDropdown",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit InlineDropdown for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Input",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8054,6 +8420,20 @@
                 "component"
             ],
             "tree_leaf": "ui-page.kit-adoption",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-InputCalendarDate",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit InputCalendarDate for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
@@ -8096,6 +8476,20 @@
                 "component"
             ],
             "tree_leaf": "ui-page.form",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-InputMoney",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit InputMoney for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
@@ -8226,6 +8620,62 @@
             "mode": "review"
         },
         {
+            "id": "KIT-ItemStack",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ItemStack for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-LineItems",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit LineItems for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-List",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit List for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ListRow",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ListRow for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-LockedForm",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8240,10 +8690,80 @@
             "mode": "review"
         },
         {
+            "id": "KIT-LongText",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit LongText for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-MediaCollection",
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit MediaCollection for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-MediaGallery",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit MediaGallery for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-MediaThumbnail",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit MediaThumbnail for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-Meter",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit Meter for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-MiddleTruncate",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit MiddleTruncate for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -8264,6 +8784,76 @@
                 "component"
             ],
             "tree_leaf": "ui-page.kit-adoption",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-MonthHeat",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit MonthHeat for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-NoteCard",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit NoteCard for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-NotificationCentre",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit NotificationCentre for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-NotificationCentreList",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit NotificationCentreList for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-NotificationPreferences",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit NotificationPreferences for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
@@ -8464,6 +9054,34 @@
             "mode": "review"
         },
         {
+            "id": "KIT-PhotoField",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit PhotoField for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-PhotoTile",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit PhotoTile for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Placeholder",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8492,6 +9110,62 @@
             "mode": "review"
         },
         {
+            "id": "KIT-ProgressBar",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ProgressBar for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ProseCode",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ProseCode for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ProseTable",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ProseTable for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-QuickAction",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit QuickAction for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-RadioCardGroup",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8502,6 +9176,20 @@
                 "component"
             ],
             "tree_leaf": "ui-page.form",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-RawOutputCard",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit RawOutputCard for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
@@ -8538,6 +9226,48 @@
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit Repeater for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ResourceBoard",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ResourceBoard for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ResourceTimeline",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ResourceTimeline for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ResourceWeek",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ResourceWeek for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -8660,10 +9390,38 @@
             "mode": "review"
         },
         {
+            "id": "KIT-SeeAllLink",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit SeeAllLink for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-SegmentedToggle",
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit SegmentedToggle for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-SegmentLinks",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit SegmentLinks for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -8688,10 +9446,80 @@
             "mode": "review"
         },
         {
+            "id": "KIT-SettingBlocker",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit SettingBlocker for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-SettingBlockers",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit SettingBlockers for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-SettingFixButton",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit SettingFixButton for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-SettingsFrame",
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit SettingsFrame for The settings layout and nav; never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-SettingsSection",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit SettingsSection for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-SettingSuggestion",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit SettingSuggestion for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -8772,10 +9600,52 @@
             "mode": "review"
         },
         {
+            "id": "KIT-ShellNotice",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ShellNotice for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ShellNotices",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ShellNotices for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Slider",
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit Slider for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-SlotField",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit SlotField for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -8804,6 +9674,20 @@
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit SortableList for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-Spinner",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit Spinner for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -8846,6 +9730,34 @@
             "section": "tey/kit components",
             "source": "kit-exports.json",
             "rule": "Use kit StageNotice for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-StatPair",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit StatPair for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-StatusBar",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit StatusBar for its job (no standards leaf describes it); never a second copy",
             "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
             "applies_to": [
                 "page",
@@ -8926,6 +9838,34 @@
             "mode": "review"
         },
         {
+            "id": "KIT-TagList",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TagList for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextAddress",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextAddress for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Textarea",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8936,6 +9876,188 @@
                 "component"
             ],
             "tree_leaf": "ui-page.form",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextChips",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextChips for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextCode",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextCode for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextCopy",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextCopy for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextDollars",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextDollars for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextLink",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextLink for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextLong",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextLong for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextMarkdown",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextMarkdown for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextNumeric",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextNumeric for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextProse",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextProse for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextTable",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextTable for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextTags",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextTags for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TextTruncate",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TextTruncate for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-TimelineSwatch",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit TimelineSwatch for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
@@ -8968,6 +10090,20 @@
             "mode": "review"
         },
         {
+            "id": "KIT-ToneLabel",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ToneLabel for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Toolbar",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8978,6 +10114,76 @@
                 "component"
             ],
             "tree_leaf": "ui-page.layout-rhythm",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-Turnstile",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit Turnstile for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-UploadTooLargeError",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit UploadTooLargeError for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-Widget",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit Widget for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-WidgetHeader",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit WidgetHeader for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-WidgetRow",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit WidgetRow for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
@@ -9034,6 +10240,20 @@
                 "component"
             ],
             "tree_leaf": "ui-page.workbench",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-YearHeat",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit YearHeat for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         }
