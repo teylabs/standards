@@ -408,6 +408,19 @@ test('format-lint wants the scripts, both configs and a CI step, and skips an ap
         file_put_contents($base.'/eslint.config.js', 'export default [];');
         file_put_contents($base.'/.github/workflows/ci.yml', "steps:\n  - run: npm run format:check\n  - run: npm run lint:check\n");
         expect((new Tey\Standards\Checks\FormatLint($config()))->violations())->toBe([]);
+
+        // An app on Vite+ answers to vp check instead; Oxfmt sorts Tailwind classes only when asked, and css whitespace is its default.
+        file_put_contents($base.'/package.json', '{"devDependencies":{"vite-plus":"^0.2"},"scripts":{"format:check":"prettier --check resources/js"}}');
+        file_put_contents($base.'/vite.config.ts', "export default defineConfig({ fmt: { htmlWhitespaceSensitivity: 'ignore' } });");
+        expect(array_column((new Tey\Standards\Checks\FormatLint($config()))->violations(), 'check'))->toBe([
+            'package.json has no script running vp check', 'the Vite+ fmt block does not sort Tailwind classes (sortTailwindcss)',
+            'the Vite+ fmt block sets htmlWhitespaceSensitivity to something other than css', 'CI does not run vp check',
+        ]);
+
+        file_put_contents($base.'/package.json', '{"devDependencies":{"vite-plus":"^0.2"},"scripts":{"check":"vp check"}}');
+        file_put_contents($base.'/vite.config.ts', "export default defineConfig({ fmt: { sortTailwindcss: { functions: ['cn'] } } });");
+        file_put_contents($base.'/.github/workflows/ci.yml', "steps:\n  - run: npm run check\n");
+        expect((new Tey\Standards\Checks\FormatLint($config()))->violations())->toBe([]);
     } finally {
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }

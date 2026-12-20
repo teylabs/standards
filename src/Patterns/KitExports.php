@@ -15,7 +15,22 @@ use InvalidArgumentException;
  */
 final class KitExports
 {
-    public const BARREL = 'resources/features/core/components/Kit/index.ts.stub';
+    public const BARREL = 'resources/js/components/Kit/index.ts';
+
+    /** Where tey/kit before v0.50.4 kept the barrel. */
+    public const LEGACY_BARREL = 'resources/features/core/components/Kit/index.ts.stub';
+
+    /** The @kit/ui barrel in a tey/kit root (a checkout or vendor/tey/kit), at today's path or the pre-v0.50.4 one; null when neither exists. */
+    public static function barrel(string $kit): ?string
+    {
+        foreach ([self::BARREL, self::LEGACY_BARREL] as $path) {
+            if (is_file(rtrim($kit, '/').'/'.$path)) {
+                return rtrim($kit, '/').'/'.$path;
+            }
+        }
+
+        return null;
+    }
 
     /** Components tey/kit renamed: new name => the name an older kit exports it under. */
     public const RENAMED = ['Stack' => 'BlockStack'];
@@ -61,16 +76,16 @@ final class KitExports
     /** Rewrites the snapshot from a tey/kit checkout. */
     public static function refresh(string $kit, ?string $target = null): string
     {
-        $barrel = rtrim($kit, '/').'/'.self::BARREL;
+        $barrel = self::barrel($kit);
 
-        if (! is_file($barrel)) {
-            throw new InvalidArgumentException("No @kit/ui barrel at {$barrel}; pass a tey/kit checkout.");
+        if ($barrel === null) {
+            throw new InvalidArgumentException('No @kit/ui barrel at '.rtrim($kit, '/').'/'.self::BARREL.'; pass a tey/kit checkout.');
         }
 
         $changelog = (string) @file_get_contents(rtrim($kit, '/').'/CHANGELOG.md');
         $version = preg_match('/^## \[?v?(\d+\.\d+\.\d+)/m', $changelog, $match) === 1 ? ' v'.$match[1] : '';
         $components = self::parse((string) file_get_contents($barrel));
-        $snapshot = ['source' => 'tey/kit '.self::BARREL.' (the @kit/ui barrel)'.$version, 'module' => '@kit/ui', 'components' => $components];
+        $snapshot = ['source' => 'tey/kit '.substr($barrel, strlen(rtrim($kit, '/')) + 1).' (the @kit/ui barrel)'.$version, 'module' => '@kit/ui', 'components' => $components];
         file_put_contents($target ?? self::snapshotFile(), json_encode($snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
 
         return count($components).' components from '.$snapshot['source'];
@@ -106,9 +121,9 @@ final class KitExports
     /** @return array{0: list<string>, 1: list<string>} [in the snapshot but not installed, installed but not in the snapshot]; both empty without an installed kit */
     private static function compare(string $base): array
     {
-        $barrel = $base.'/vendor/tey/kit/'.self::BARREL;
+        $barrel = self::barrel($base.'/vendor/tey/kit');
 
-        if (! is_file($barrel)) {
+        if ($barrel === null) {
             return [[], []];
         }
 
