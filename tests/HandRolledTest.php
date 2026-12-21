@@ -213,3 +213,25 @@ test('the settings report lists every settings page with what the settings rules
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }
 });
+
+test('the settings report finds a module page a settings route renders, not only pages in a settings folder ([L] Bluecone)', function () {
+    $base = sys_get_temp_dir().'/standards-settings-routed-'.bin2hex(random_bytes(6));
+    $files = [
+        'app/Modules/Estimating/routes/price-list.php' => "<?php\nRoute::controller(PriceListController::class)->prefix('settings/price-list')->group(fn () => Route::get('/', 'show'));\n",
+        'app/Modules/Estimating/Http/Controllers/PriceListController.php' => "<?php\nclass PriceListController { public function show() { return Inertia::render('Estimating::PriceList/Page', []); } }\n",
+        'app/Modules/Estimating/Http/Controllers/JobsController.php' => "<?php\nclass JobsController { public function index() { return Inertia::render('Estimating::Jobs/Page', []); } }\n",
+        'app/Modules/Estimating/resources/js/pages/PriceList/Page.vue' => "<template>\n  <ul class=\"divide-y\"><li>a</li><li>b</li></ul>\n</template>\n",
+        'app/Modules/Estimating/resources/js/pages/Jobs/Page.vue' => "<template>\n  <p>Jobs</p>\n</template>\n",
+    ];
+    foreach ($files as $path => $body) {
+        is_dir(dirname($base.'/'.$path)) || mkdir(dirname($base.'/'.$path), 0777, true);
+        file_put_contents($base.'/'.$path, $body);
+    }
+    try {
+        $pages = (new Tey\Standards\Enforcement\SettingsReport(new Configuration(...array_replace(get_object_vars(fixtureConfiguration('Good')), ['base' => $base, 'frontendRoots' => ['app/Modules/Estimating/resources/js']]))))->pages();
+        expect(array_keys($pages))->toBe(['app/Modules/Estimating/resources/js/pages/PriceList/Page.vue'])
+            ->and(array_column($pages['app/Modules/Estimating/resources/js/pages/PriceList/Page.vue'], 'rule'))->toContain('ui.hand-list');
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.37.2 - 2026-12-21
+
+### Fixed
+
+- **`standards:settings` finds module settings pages** ([L] Bluecone). Besides `pages/.../settings/` folders, it follows each `settings/...` route to its controller and the `Inertia::render('Module::Name/Page')` page it renders, so pages registered as kit settings sections in modules are listed (23 in Bluecone).
+
 ## v0.37.1 - 2026-12-21
 
 ### Fixed
