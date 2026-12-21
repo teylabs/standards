@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.36.1 - 2026-12-21
+
+### Changed
+
+- **FRM-15 and KIT-SettingsFrame no longer depend on kit components.** They describe the settings frame Bakery v0.47.0 generates: one frame with a sidebar that folds to a select on phones, a home page, one form card per page, separate Password and Security pages, a Delete account danger card, server breadcrumbs, and the 390px UI gate on every settings page and modal. Kit apps keep using the kit's frame.
+
 ## v0.36.0 - 2026-12-20
 
 Hubvertical prep (scaffold readiness scope S1 to S4, Jasper, Dec 20: "land the full plan first").
