@@ -7,7 +7,7 @@ Version: 2026-12-20
 Sources:
 
 - cookbook: `c129678eda8acaf4f12ab2341523900efe6846f9`
-- tey/standards: v0.36.3
+- tey/standards: v0.36.4
 - tey/kit: v0.163.0 (kit-exports.json from the same release)
 - tey/concierge: v0.17.0
 - Bakery: v0.47.0 (settings frame; v0.42.1 for the rest)
@@ -281,7 +281,7 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | FRM-12 | form-ui / Actions | Actions right-aligned: status, Cancel, Save | FormActions kit | page |
 | FRM-13 | form-ui / Actions | Labels: Save on edit, Create <thing> on create, specific verb; never Submit, OK or Save changes | grep | page |
 | FRM-14 | form-ui / Actions | Field labels above; single column; six-col only for short related pairs | inspection | page |
-| FRM-15 | form-ui / Actions | Full-page forms and settings/account pages use the app's medium-width page frame, never full width; a settings page holds one form card | parse the page frame's width on form and settings pages; count form cards per settings page | page |
+| FRM-15 | form-ui / Actions | Full-page forms and settings/account pages use the app's medium-width page frame, never full width; how many form cards a settings page holds is a judgment call (one per subject is a guide, not a rule) | parse the page frame's width on form and settings pages; card count is review only | page |
 | FRM-16 | form-ui / Actions | Standard: Inertia `<Form>` + `<Field name>` + `<FormActions />`; useForm passes :form | grep per form page | page |
 | FRM-17 | form-ui / Actions | Sticky bar shows pin chrome only while pinned (kit) | hand-rolled sticky footers | page |
 | FRM-18 | form-ui / Actions | Dirty form warns before leaving | kit FormActions/own beforeunload | page |
@@ -760,7 +760,7 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | KIT-SettingBlocker | kit-exports.json | Use kit SettingBlocker for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SettingBlockers | kit-exports.json | Use kit SettingBlockers for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SettingFixButton | kit-exports.json | Use kit SettingFixButton for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
-| KIT-SettingsFrame | kit-exports.json, Bakery v0.47.0 settings frame | Settings live in one settings frame: a sidebar of sections that folds to a select on phones, a settings home page, one form card per page, Password and Security as separate pages, Delete account as a danger card, and breadcrumbs from the server; every settings page and modal passes the UI gate at 390px. A kit app uses its settings frame component; no app builds a second frame | one layout wraps every settings route; phone nav is a select; breadcrumbs come from page props; 390px UI gate covers each settings page and modal | page, component |
+| KIT-SettingsFrame | kit-exports.json, Bakery v0.47.0 settings frame | Settings live in one settings frame: a sidebar of sections that folds to a select on phones, a settings home page, form cards grouped by subject as judgment suggests (often one per page, never a rule), Password and Security as separate pages, Delete account as a danger card, and breadcrumbs from the server; every settings page and modal passes the UI gate at 390px. A kit app uses its settings frame component; no app builds a second frame | one layout wraps every settings route; phone nav is a select; breadcrumbs come from page props; 390px UI gate covers each settings page and modal | page, component |
 | KIT-SettingsSection | kit-exports.json | Use kit SettingsSection for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SettingSuggestion | kit-exports.json | Use kit SettingSuggestion for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Sheet | kit-exports.json | Use kit Sheet for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |

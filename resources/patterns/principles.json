@@ -2,7 +2,7 @@
     "version": "2026-12-20",
     "sources": {
         "cookbook": "c129678eda8acaf4f12ab2341523900efe6846f9",
-        "tey/standards": "v0.36.3",
+        "tey/standards": "v0.36.4",
         "tey/kit": "v0.163.0 (kit-exports.json from the same release)",
         "tey/concierge": "v0.17.0",
         "Bakery": "v0.47.0 (settings frame; v0.42.1 for the rest)",
@@ -3398,8 +3398,8 @@
             "id": "FRM-15",
             "section": "Recipes: UI part 1",
             "source": "form-ui / Actions",
-            "rule": "Full-page forms and settings/account pages use the app's medium-width page frame, never full width; a settings page holds one form card",
-            "check": "parse the page frame's width on form and settings pages; count form cards per settings page",
+            "rule": "Full-page forms and settings/account pages use the app's medium-width page frame, never full width; how many form cards a settings page holds is a judgment call (one per subject is a guide, not a rule)",
+            "check": "parse the page frame's width on form and settings pages; card count is review only",
             "applies_to": [
                 "page"
             ],
@@ -9491,7 +9491,7 @@
             "id": "KIT-SettingsFrame",
             "section": "tey/kit components",
             "source": "kit-exports.json, Bakery v0.47.0 settings frame",
-            "rule": "Settings live in one settings frame: a sidebar of sections that folds to a select on phones, a settings home page, one form card per page, Password and Security as separate pages, Delete account as a danger card, and breadcrumbs from the server; every settings page and modal passes the UI gate at 390px. A kit app uses its settings frame component; no app builds a second frame",
+            "rule": "Settings live in one settings frame: a sidebar of sections that folds to a select on phones, a settings home page, form cards grouped by subject as judgment suggests (often one per page, never a rule), Password and Security as separate pages, Delete account as a danger card, and breadcrumbs from the server; every settings page and modal passes the UI gate at 390px. A kit app uses its settings frame component; no app builds a second frame",
             "check": "one layout wraps every settings route; phone nav is a select; breadcrumbs come from page props; 390px UI gate covers each settings page and modal",
             "applies_to": [
                 "page",

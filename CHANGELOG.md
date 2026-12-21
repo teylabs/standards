@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.36.4 - 2026-12-21
+
+### Changed
+
+- **"One form card per settings page" is a judgment call, not a rule** (Jasper). FRM-15 and KIT-SettingsFrame keep the medium-width frame and the rest of the settings frame; how many form cards a page holds is left to review.
+
 ## v0.36.3 - 2026-12-21
 
 ### Fixed
