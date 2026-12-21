@@ -418,6 +418,9 @@ test('format-lint wants the scripts, both configs and a CI step, and skips an ap
         ]);
 
         file_put_contents($base.'/package.json', '{"devDependencies":{"vite-plus":"^0.2"},"scripts":{"check":"vp check"}}');
+        // sortTailwindcss outside the fmt block does not count.
+        file_put_contents($base.'/vite.config.ts', "export default defineConfig({ lint: { sortTailwindcss: true }, fmt: { singleQuote: true } });");
+        expect(array_column((new Tey\Standards\Checks\FormatLint($config()))->violations(), 'check'))->toContain('the Vite+ fmt block does not sort Tailwind classes (sortTailwindcss)');
         file_put_contents($base.'/vite.config.ts', "export default defineConfig({ fmt: { sortTailwindcss: { functions: ['cn'] } } });");
         file_put_contents($base.'/.github/workflows/ci.yml', "steps:\n  - run: npm run check\n");
         expect((new Tey\Standards\Checks\FormatLint($config()))->violations())->toBe([]);

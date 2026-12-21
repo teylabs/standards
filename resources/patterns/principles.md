@@ -7,10 +7,10 @@ Version: 2026-12-20
 Sources:
 
 - cookbook: `c129678eda8acaf4f12ab2341523900efe6846f9`
-- tey/standards: v0.36.1
+- tey/standards: v0.36.3
 - tey/kit: v0.163.0 (kit-exports.json from the same release)
 - tey/concierge: v0.17.0
-- Bakery: v0.42.1
+- Bakery: v0.47.0 (settings frame; v0.42.1 for the rest)
 - house-rules: `f7bbd2e0a9c50c1146cdf21077393bebe816cb36`
 
 One row per checkable principle. Regex "how to check" entries find candidates, not proof. Prefixes: CONF conformance rule, recipe prefixes (VM, LNK, CTL, ...), HR house rule, STD standards leaf, KIT kit component.
