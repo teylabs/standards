@@ -191,3 +191,25 @@ test('ui.connection-card reads every string in a bound submit-label, and finds t
     expect(handRolledFindings('ui.connection-card', ['resources/js/pages/Slack/Page.vue' => $slack, 'resources/js/pages/Telegram/Page.vue' => $telegram, 'resources/js/pages/Profile/Page.vue' => $profile]))
         ->toBe(['resources/js/pages/Slack/Page.vue:2', 'resources/js/pages/Telegram/Page.vue:2']);
 });
+
+test('the settings report lists every settings page with what the settings rules find on it, and nothing else', function () {
+    $base = sys_get_temp_dir().'/standards-settings-'.bin2hex(random_bytes(6));
+    $files = [
+        'resources/js/pages/settings/Profile/Page.vue' => "<template>\n  <List><ListRow>Name</ListRow></List>\n</template>\n",
+        'resources/js/pages/settings/Members/Page.vue' => "<template>\n  <ul class=\"divide-y\"><li>a</li><li>b</li></ul>\n</template>\n",
+        'resources/js/pages/Jobs/Index/Page.vue' => "<template>\n  <ul class=\"divide-y\"><li>a</li><li>b</li></ul>\n</template>\n",
+    ];
+    foreach ($files as $path => $body) {
+        is_dir(dirname($base.'/'.$path)) || mkdir(dirname($base.'/'.$path), 0777, true);
+        file_put_contents($base.'/'.$path, $body);
+    }
+    mkdir($base.'/app', 0777, true);
+    try {
+        $pages = (new Tey\Standards\Enforcement\SettingsReport(new Configuration(...array_replace(get_object_vars(fixtureConfiguration('Good')), ['base' => $base, 'frontendRoots' => ['resources/js']]))))->pages();
+        expect(array_keys($pages))->toBe(['resources/js/pages/settings/Members/Page.vue', 'resources/js/pages/settings/Profile/Page.vue'])
+            ->and(array_column($pages['resources/js/pages/settings/Members/Page.vue'], 'rule'))->toContain('ui.hand-list')
+            ->and($pages['resources/js/pages/settings/Profile/Page.vue'])->toBe([]);
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
