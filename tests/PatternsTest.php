@@ -749,6 +749,7 @@ test('make crud names a two-word record in kebab case everywhere the kit reads a
             ->not->toContain('app/Mcp/Tools/UpdateBillingEntityTool.php');
         expect(file_get_contents($base.'/app/Policies/BillingEntityPolicy.php'))->toContain("public const CAPABILITY = 'billing-entities';")
             ->and(file_get_contents($base.'/app/Providers/BillingEntityServiceProvider.php'))->toContain("->permission('billing-entities.view'")->toContain("['billing-entities.read']")->toContain("->abilities(['billing-entities.read' => BillingEntityPolicy::CAPABILITY])")
+            ->toContain('->tools([\\App\\Mcp\\Tools\\ReadBillingEntitiesTool::class, \\App\\Mcp\\Tools\\WriteBillingEntityTool::class, \\App\\Mcp\\Tools\\DeleteBillingEntityTool::class])')
             ->and(file_get_contents($base.'/app/Mcp/Tools/ReadBillingEntitiesTool.php'))->toContain("#[Capability('billing-entities', scope: 'billing-entities.read')]")->toContain("public const ABILITY = 'billing-entities.read';")
             ->and(file_get_contents($base.'/app/Mcp/Tools/WriteBillingEntityTool.php'))->toContain("#[Capability('billing-entities', scope: 'billing-entities.write')]")
             ->and(file_get_contents($base.'/tests/Feature/Mcp/DeleteBillingEntityToolTest.php'))->toContain("->toBe('billing-entities')")->toContain("->toBe('billing-entities.write')");
@@ -849,15 +850,21 @@ test('make model emits a domain model with its migration, factory, enums and tes
     }
 });
 
-test('the kit export snapshot is tey/kit v0.16.0\'s @kit/ui barrel: an app on that kit gets no mismatch warning', function () {
-    // The barrel as tey/kit v0.16.0 ships it (fixtures/KitExports), installed in a synthetic app.
+test('the kit export snapshot is tey/kit v0.163.0\'s @kit/ui barrel: an app on that kit gets no mismatch warning', function () {
+    // The barrel as tey/kit v0.163.0 ships it (fixtures/KitExports), installed in a synthetic app at today's path.
     $app = sys_get_temp_dir().'/standards-kit-exports-'.bin2hex(random_bytes(6));
     mkdir(dirname($app.'/vendor/tey/kit/'.KitExports::BARREL), 0777, true);
-    copy(dirname(__DIR__).'/fixtures/KitExports/index-v0.16.0.ts.stub', $app.'/vendor/tey/kit/'.KitExports::BARREL);
+    copy(dirname(__DIR__).'/fixtures/KitExports/index-v0.163.0.ts', $app.'/vendor/tey/kit/'.KitExports::BARREL);
 
     try {
-        expect(KitExports::snapshot())->toContain('PasskeyOffer')->toContain('PasswordRules')->toContain('StageNotice')->toContain('Surface')->toContain('Collapsible')->toContain('DescriptionList')->toContain('EmptyState')->toContain('Badge')->toContain('EmojiTray')->toContain('RadioCardGroup')->toContain('ActivityStream')->toContain('FormStatus')->toContain('InputRichText')->toContain('CopyButton')->toContain('PageSection')
+        expect(KitExports::snapshot())->toContain('FormError')->toContain('ImageChoice')->toContain('ConnectionCard')->toContain('StageNotice')->toContain('PageSection')
             ->and(KitExports::mismatch($app))->toBeNull();
+
+        // A kit from before v0.50.4 keeps its barrel at the old path; it is still read, so what it lacks is reported.
+        unlink($app.'/vendor/tey/kit/'.KitExports::BARREL);
+        mkdir(dirname($app.'/vendor/tey/kit/'.KitExports::LEGACY_BARREL), 0777, true);
+        copy(dirname(__DIR__).'/fixtures/KitExports/index-v0.16.0.ts.stub', $app.'/vendor/tey/kit/'.KitExports::LEGACY_BARREL);
+        expect(KitExports::mismatch($app))->toContain('missing: ')->toContain('FormError');
     } finally {
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($app);
     }

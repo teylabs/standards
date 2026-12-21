@@ -21,6 +21,9 @@ use Tey\Standards\Source;
  * - ui.action-label-length: a PHP Action descriptor's literal label is over 24 characters or 4 words, so it may not fit one line at 390 px.
  * - ui.dismiss-placement: in a kit Alert or Banner holding a dismiss (Dismiss, Cancel, Not now, Close) and a filled primary Button, the two
  *   sit in one group with the dismiss directly before the primary.
+ * - ui.menu-icons: a PHP Action descriptor placed in a menu (`menu: true` or `priority: 'overflow'`) resolves to no icon: no `icon`, no `download`, and
+ *   neither its `key` nor its label's first word is in the kit's verb map (actionIconName, kit docs/single-actions.md › Menu rows). One iconless row
+ *   makes its menu mix icons, so every row is checked. Hand-placed DropdownAction rows take their icon from the action at runtime and are not read.
  * - ui.breadcrumb-labels: a `WorkspaceRoutes::page()` or `PersonalPages::page()` crumb follows the breadcrumb label convention where a grep can tell:
  *   a `.create` route's literal title is `New {type}` (not Create, Add or Create new), an `.edit` route's literal title is not `Edit {thing}` (R5: plain
  *   `Edit`, or the section's own name), and no title is cut on the server (`Str::limit`, `->limit(`, `str_limit`, `mb_substr`, `substr`): the kit's
@@ -48,7 +51,14 @@ final class UiPolish
 
     public const BREADCRUMB_LABELS = 'ui.breadcrumb-labels';
 
-    public const RULES = [self::BREADCRUMB_LABELS, self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT];
+    public const MENU_ICONS = 'ui.menu-icons';
+
+    /** The kit's menu verb map (actionIconName in kit v0.158.0): keys, then the label's first whole word. */
+    private const MENU_KEYS = ['edit', 'reopen', 're-open', 'cancel', 'decline', 'merge', 'delete', 'remove', 'download', 'payment', 'revoke', 'void', 'disconnect', 'connect', 'reconnect', 'replace', 'unlink', 'link', 'approve', 'make-active', 'resume', 'pause', 'archive', 'restore', 'send', 'publish', 'pair', 'check', 'test', 'suspend', 'reinstate', 'make-owner', 'transfer-ownership'];
+
+    private const MENU_VERBS = '~^(?:Add|New|Create|Edit|Re-?open|Cancel|Decline|Merge|Delete|Remove|Download|Revoke|Void|Disconnect|Connect|Reconnect|Replace|Unlink|Link|Approve|Make active|Resume|Pause|Archive|Restore|Send|Publish|Pair|Check(?![ -](?:in|out)\\b)|Test|Suspend|Reinstate|Make owner|Transfer ownership)\\b~i';
+
+    public const RULES = [self::BREADCRUMB_LABELS, self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT, self::MENU_ICONS];
 
     private const ASIDE = ['Dialog', 'DialogContent', 'AlertDialog', 'Sheet', 'Modal', 'Drawer', 'DropdownMenu', 'DropdownMenuContent', 'Popover', 'Form', 'form', 'FormCard', 'EmptyState'];
 
@@ -73,6 +83,11 @@ final class UiPolish
             self::ACTION_LABEL_LENGTH => $this->php('~^(?:.{25,}|(?:\\S+\\s+){4}\\S.*)$~s', 'action label "%s" is over 24 characters or 4 words: shorten it to fit one line at 390 px ("Add holidays")'),
             self::BREADCRUMB_LABELS => $this->breadcrumbLabels(),
             self::DISMISS_PLACEMENT => $this->vue($this->dismissPlacement(...)),
+            self::MENU_ICONS => $this->php('~~', 'menu action "%s" has no icon: name a verb the kit maps (kit docs/single-actions.md › Menu rows) or set icon, so the menu does not mix icon and no-icon rows',
+                fn (string $rest, string $label): bool => preg_match('~\\bmenu\\s*:\\s*true\\b|\\bpriority\\s*:\\s*[\'"]overflow[\'"]~', $rest) === 1
+                    && preg_match('~\\b(?:icon\\s*:\\s*[\'"][^\'"]|download\\s*:\\s*true\\b)~', $rest) !== 1
+                    && ! (preg_match('~\\bkey\\s*:\\s*[\'"]([^\'"]+)[\'"]~', $rest, $key) === 1 && in_array(strtolower($key[1]), self::MENU_KEYS, true))
+                    && preg_match(self::MENU_VERBS, $label) !== 1),
             default => [],
         };
 
@@ -230,7 +245,7 @@ final class UiPolish
             preg_match_all('~(?:\bnew\s+\\\\?(?:[\w\\\\]+\\\\)?Action|\bAction::make)\s*\(\s*(?:label\s*:\s*)?([\'"])((?:(?!\1)[^\\\\]|\\\\.)*)\1([^;]*)~', $source, $calls, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
             foreach ($calls as $call) {
                 $text = $call[2][0];
-                if (preg_match($label, $text) === 1 && ($also === null || $also(preg_split('~\bnew\s|\bAction::~', $call[3][0])[0]))) {
+                if (preg_match($label, $text) === 1 && ($also === null || $also(preg_split('~\bnew\s|\bAction::~', $call[3][0])[0], $text))) {
                     $found[] = ['target' => $path, 'check' => str_replace('%s', $text, $check), 'line' => substr_count(substr($source, 0, $call[0][1]), "\n") + 1];
                 }
             }

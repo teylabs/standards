@@ -738,6 +738,10 @@ final class Maker
             $files["{$app}/Http/Controllers/{$name}RestorationController.php"] = 'crud/restoration-controller.stub';
             $files["{$app}/Actions/Restore{$name}.php"] = ['crud/restore-action.stub', ['leaf' => 'data-actions.action']];
         }
+        // The kit serves only the tools a provider registers (Registry::tools()), so --mcp registers the three it writes next to the record's routes.
+        $values['tools'] = in_array('mcp', $options, true)
+            ? '->tools(['.implode(', ', array_map(fn (string $tool): string => "\\{$namespace}\\Mcp\\Tools\\{$tool}Tool::class", ["Read{$plural}", "Write{$name}", "Delete{$name}"])).'])'
+            : '';
         if (in_array('mcp', $options, true)) {
             // As the pages do: Read (one or a page), Write (create, or update at its lock_version) and Delete, all through the Actions, with List for the read side.
             $files["{$app}/Actions/List{$plural}.php"] = ['crud/list-action.stub', ['leaf' => 'data-actions.action']];
@@ -901,7 +905,7 @@ final class Maker
         $this->plan([$target]);
         $path = $this->placed($target);
         $stamp = "// standards-record: {$values['slug']}";
-        $register = "        {$stamp}\n        \$registry->routes(base_path('routes/{$values['slug']}.php'))->{$values['nav']};\n";
+        $register = "        {$stamp}\n        \$registry->routes(base_path('routes/{$values['slug']}.php'))->{$values['nav']}{$values['tools']};\n";
         $boot = "        Gate::policy({$values['name']}::class, {$values['name']}Policy::class); {$stamp}\n";
         $classes = ["{$namespace}\\Models\\{$values['name']}", "{$namespace}\\Policies\\{$values['name']}Policy"];
         $current = $this->exists($path)
@@ -913,7 +917,7 @@ final class Maker
         }
         // A provider written before modules owned a prefix has no module link for a module page to sit under: the record keeps a link of its own, at its nested prefix.
         if (! str_contains($current, '// standards-module: navigation')) {
-            $register = str_replace("->{$values['nav']};", "->navigation('{$capability}.read', '{$values['titles']}', '{$values['prefix']}', active: '{$values['prefix']}');", $register);
+            $register = str_replace("->{$values['nav']}{$values['tools']};", "->navigation('{$capability}.read', '{$values['titles']}', '{$values['prefix']}', active: '{$values['prefix']}'){$values['tools']};", $register);
         }
         if (str_contains($current, $stamp)) {
             return null;

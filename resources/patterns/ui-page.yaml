@@ -495,7 +495,8 @@ nodes:
       - "On phone only the primary stays visible; everything else is in More. A status (saving, saved, error) goes in the #status slot or the status prop, which is aria-live polite."
   - id: ui-page.action-menu
     recipe: Record action menu
-    summary: Action menus run actions only. Navigation goes in links or tabs, never in an action menu, and nothing hand-rolls a kit primitive.
+    summary: "Action menus run actions only. Navigation goes in links or tabs, never in an action menu, and nothing hand-rolls a kit primitive. Every menu row has an icon on the left, from the kit's verb map or the action's own icon, and destructive rows are red with their icon; no menu mixes icon and no-icon rows (kit docs/single-actions.md › Menu rows)."
+
     kit: ['@kit/ui ButtonGroup', '@kit/ui DropdownAction', '@kit/ui DropdownConfirm']
     components:
       - { name: "record menu", kit_component: ButtonGroup, use: "The action menu on a record: its #menu, each item written out by name", props_hint: "#menu" }
@@ -504,7 +505,7 @@ nodes:
       - { name: "delete item", kit_component: DropdownDelete, use: "Deletes with confirmation", props_hint: "href" }
       - { name: "dialog", kit_component: Dialog, use: "A confirmation or detail dialog", props_hint: "open, title" }
     make: standards:make page --flavor=show
-    checks: ['descriptors', 'js-imports']
+    checks: ['descriptors', 'js-imports', 'ui.menu-icons']
     paths: []
     keywords: [menu, dropdown, actions, kebab, row actions]
     status: ready
@@ -832,6 +833,9 @@ nodes:
     summary: Publish activity through the activity-stream service's verb guide and authoriser, and render its feed; never a hand-built activity table. The feed is a side effect, never the source — a domain event drives the business work and the feed is one of its subscribers, so no business listener (billing, access, agreements, notification routing) listens to the activity-stream service's own events (they fire only when feed rows change), and an Action dispatches a domain event implementing PublishesToFeed instead of publishing inline; only a listener that shapes the feed itself, marked @feed-presentation with its reason.
     kit: []
     checks: ['events.feed-side-effect']
+    rules:
+      - "Compose entries and feeds by Storyfeed's guide, Composing Feed Entries (rev 26), on docs.storyfeed.dev."
+      - "Rule 22: one named feed per audience. Each restricted feed names its verbs with only() (or except()) and its object types, and a person's own feed is scoped with involvingDirectly(), never involving() alone, which also reaches activities through recorded parents. A client-facing feed built any other way can show staff activity."
     paths: []
     keywords: [activity, feed, stream, timeline, publish activity, ActivityPublished, side effect, domain event]
     status: draft

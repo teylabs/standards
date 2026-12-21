@@ -1,5 +1,67 @@
 # Changelog
 
+## v0.36.1 - 2026-12-21
+
+### Changed
+
+- **FRM-15 and KIT-SettingsFrame no longer depend on kit components.** They describe the settings frame Bakery v0.47.0 generates: one frame with a sidebar that folds to a select on phones, a home page, one form card per page, separate Password and Security pages, a Delete account danger card, server breadcrumbs, and the 390px UI gate on every settings page and modal. Kit apps keep using the kit's frame.
+
+## v0.36.0 - 2026-12-20
+
+Hubvertical prep (scaffold readiness scope S1 to S4, Jasper, Dec 20: "land the full plan first").
+
+### Changed
+
+- **The principles catalog is recompiled against tey/kit v0.163.0, tey/concierge v0.17.0 and Bakery v0.42.1.** The kit export snapshot was still tey/kit v0.16.0's; it now lists the 227 components v0.163.0 exports, with a KIT row for each of the 86 new ones (FormError, ImageChoice, ConnectionCard and others).
+- **Package map (PKG-02 to PKG-05).** The SaaS foundation adds spatie/laravel-activitylog, spatie/laravel-backup and spatie/laravel-personal-data-export, and keeps spatie/laravel-multitenancy. heroicons, concurrently and lab404/laravel-impersonate leave the map (Concierge's support sessions replace impersonation).
+- **Vite+ is the house formatter and linter (HR-02, PKG-05).** `format-lint` accepts an app that depends on vite-plus when a script runs `vp check`, CI runs it, and the `fmt` block in vite.config sorts Tailwind classes (`sortTailwindcss`, off by default in Oxfmt) without moving htmlWhitespaceSensitivity off css. Apps without vite-plus keep the Prettier and ESLint path unchanged.
+- **LNK-01 allows Wayfinder for fixed routes.** Links to a record, or gated by a permission, still come from the server.
+
+### Added
+
+- **SAAS-12: a switch-tenant task never sets the RLS session variable.** Only `SET LOCAL` inside a transaction does, so a pooled connection can't carry one workspace's id into the next request or job.
+
+### Fixed
+
+- **The installed kit's exports are read again.** tey/kit moved its `@kit/ui` barrel to `resources/js/components/Kit/index.ts` in v0.50.4, so the kit mismatch warning, `ui.primitive-pointers` and the weekly kit-snapshot workflow read nothing. They now read the new path, and the old one for older kits.
+
+## v0.35.2 - 2026-12-19
+
+### Fixed
+
+Hubvertical prep, from Bluecone's UPSTREAM.md (scaffold readiness audit item 7):
+
+- **`standards:make crud --module=X` links the module to a routed page.** A new module provider's navigation link opened the bare module prefix (`/job`), which is routed only when a record is named after the module. It now opens the first record's list (`job/jobs`) and stays current anywhere under the prefix (`active: 'job'`).
+- **Generated crud tests read rows inside their workspace.** They read stored rows outside any workspace with `withoutGlobalScope('workspace')`, which row-level security always answers empty. Every read now runs in the owning workspace through `TenantBoundary`, in the bulk test too.
+- **`standards:make crud --mcp` registers its tools.** The Read, Write and Delete tools were written but never passed to the kit's `Registry::tools()`, so the kit never served them. The record's provider (or its line in the module provider) now registers them.
+
+### Changed
+
+- The `ui-page.activity-feed` leaf cites Storyfeed's Composing Feed Entries guide (rev 26) and its rule 22: one named feed per audience with `only()`, and a person's own feed scoped with `involvingDirectly()` (audit item 9).
+
+## v0.35.1 - 2026-12-15
+
+### Changed
+
+- **`ui.menu-icons` follows kit v0.158.0's verb map** ([L] Starter · kit): Suspend, Reinstate, Make owner and Transfer ownership (and their keys) now resolve to an icon. Dev requirement tey/kit ^0.158.0.
+
+## v0.35.0 - 2026-12-15
+
+### Added
+
+- **Advisory rule `ui.menu-icons`** ([J] Settings consistency via [L] Starter · kit, kit v0.157.0). A PHP Action placed in a menu (`menu: true` or `priority: 'overflow'`) that resolves to no icon is flagged: no `icon`, no `download`, and neither its `key` nor its label's first word is in the kit's verb map. One iconless row makes its menu mix icon and no-icon rows. The `ui-page.action-menu` leaf cites the kit's docs/single-actions.md › Menu rows. Hand-placed DropdownAction rows take their icon at runtime and are not read. Advisory until an app lists it in `Configuration::$optionalRules`.
+
+### Changed
+
+- Dev requirement tey/kit ^0.157.0.
+
+## v0.34.8 - 2026-12-14
+
+### Fixed
+
+- **`standards:install` keeps an app's own `standards-*` skills in boost.json** (weekly review). It dropped every `standards-*` name; it now drops only names whose skill is gone, so an app-owned skill such as `standards-house-notes` keeps its entry.
+- Docs: the README lists all six hand-rolled rules (adds `ui.connection-card`), and rule 55's category list reads "webhook (…), platform (…) or person-only".
+
 ## v0.34.7 - 2026-12-14
 
 ### Changed

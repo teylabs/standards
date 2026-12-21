@@ -2,13 +2,15 @@
 
 One row per checkable principle, across the recipes, house rules, conformance rules, the decision-tree leaves and the `@kit/ui` components. This file is the source of truth: `php bin/standards principles:compile` writes `principles.json` from it, and maps each row to its decision-tree leaf (`tree_leaf`) and the standards rule that checks it (`enforced_by`, `mode`).
 
-Version: 2026-11-05
+Version: 2026-12-20
 
 Sources:
 
 - cookbook: `c129678eda8acaf4f12ab2341523900efe6846f9`
-- tey/standards: v0.11.65
-- tey/kit: v0.7.47 (kit-exports.json said v0.7.38)
+- tey/standards: v0.36.1
+- tey/kit: v0.163.0 (kit-exports.json from the same release)
+- tey/concierge: v0.17.0
+- Bakery: v0.42.1
 - house-rules: `f7bbd2e0a9c50c1146cdf21077393bebe816cb36`
 
 One row per checkable principle. Regex "how to check" entries find candidates, not proof. Prefixes: CONF conformance rule, recipe prefixes (VM, LNK, CTL, ...), HR house rule, STD standards leaf, KIT kit component.
@@ -75,7 +77,7 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | VM-56 | domains-and-viewmodels / Ownership | Component ownership: Partials visible only to their subtree; promote one level only when an outside caller appears | conformance-audit frontend_conventions; import scan | component |
 | VM-57 | domains-and-viewmodels / Ownership | Barrels do not bypass ownership | scan re-exports | component |
 | VM-58 | domains-and-viewmodels / Config | Vite/TS map @modules/*, type checks include module files, Tailwind source glob includes modules | vite.config, tsconfig, css | config |
-| LNK-01 | backend-driven-links | Frontend never builds a URL: no Ziggy route() or inject('route') in pages/components | grep `route(`, Wayfinder imports, template literal URLs in vue | page, component |
+| LNK-01 | backend-driven-links | Frontend never builds a data-dependent URL: links to a record, or gated by a permission, come from the server; Wayfinder may name fixed routes (no record parameter); no Ziggy route() or inject('route') | grep `route(`, template literal URLs in vue; Wayfinder imports called with a record or id argument | page, component |
 | LNK-02 | backend-driven-links | refreshUrl flat on metadata, never under links | grep | VM |
 | LNK-03 | backend-driven-links | Row actions null when Gate denies; hasActions controls the menu | row Data/resources links | data |
 | LNK-04 | backend-driven-links / Judgment | Don't invent a policy to satisfy the pattern | inspection | action |
@@ -99,10 +101,10 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | CTL-13 | cruddy-controllers / Edge | Webhooks invokable: verify, persist, dispatch; no business logic | inspect *WebhookController | controller |
 | CTL-14 | cruddy-controllers / Short rule | `.ai/rules/controllers.md` present and gate present | test -f | config |
 | PKG-01 | package-map / Core six | inertia-laravel, tey/mod, laravel-data, laravel-actions, laravel-query-builder ^7, gretel installed | composer.json | config |
-| PKG-02 | package-map / SaaS foundation | concierge, multitenancy, settings, pennant, laravel/mcp installed | composer.json | config |
-| PKG-03 | package-map / Feature-triggered | Each job uses its mapped package (sortable, medialibrary, sluggable, permission, inertiaui/modal, flysystem-s3, sanctum/passport, nightwatch, storyfeed, impersonate, tags, options, resend, mpdf, simple-excel, typescript-transformer, query-expressions) | compare jobs vs composer.json | config |
-| PKG-04 | package-map / Frontend | vue-sonner, vue-draggable-plus, tiptap one pinned version, reka-ui + heroicons | package.json | config |
-| PKG-05 | package-map / Dev baseline | pint, boost ^2, pest + browser, larastan, pail, pao, concurrently, typescript + vue-tsc, eslint, prettier | composer/package.json | config |
+| PKG-02 | package-map / SaaS foundation | concierge, spatie/laravel-multitenancy, settings, pennant, laravel/mcp, spatie/laravel-activitylog, spatie/laravel-backup, spatie/laravel-personal-data-export installed | composer.json | config |
+| PKG-03 | package-map / Feature-triggered | Each job uses its mapped package (sortable, medialibrary, sluggable, permission, inertiaui/modal, flysystem-s3, sanctum/passport, nightwatch, storyfeed, tags, options, resend, mpdf, simple-excel, typescript-transformer, query-expressions) | compare jobs vs composer.json | config |
+| PKG-04 | package-map / Frontend | vue-sonner, vue-draggable-plus, tiptap one pinned version, reka-ui | package.json | config |
+| PKG-05 | package-map / Dev baseline | pint, boost ^2, pest + browser, larastan, pail, pao, typescript + vue-tsc, vite-plus (Oxfmt and Oxlint replace ESLint and Prettier) | composer/package.json | config |
 | PKG-06 | package-map / Avoid | None of ziggy, jetstream, emargareten/inertia-modal, vuedraggable, raw sortablejs, browsershot, dompdf, tcpdf, parsecsv, direct phpspreadsheet, laravolt/avatar, @headlessui/vue, @popperjs/core | composer/package.json + imports | config |
 | PKG-07 | package-map / Boost skill | Every added package listed in boost.json with its skill | boost.json vs composer | config |
 | PKG-08 | package-map / API auth | Auth protocol chosen and documented; scope and revoked tests recorded | passport/sanctum + tests | config, test |
@@ -179,6 +181,7 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | SAAS-09 | saas-day-zero | Complimentary access is an audited grant, no email bypass or Gate::before | grep | config |
 | SAAS-10 | saas-day-zero | Registration gated until launch acceptance | concierge config | config |
 | SAAS-11 | saas-day-zero | Two-tenant acceptance matrix executed | tests with A/B workspaces | test |
+| SAAS-12 | saas-day-zero / Row-level security | A switch-tenant task never sets the RLS session variable; only `SET LOCAL` (or `set_config(..., true)`) inside a transaction does, so a pooled connection can't carry one workspace's id into the next request or job | classes implementing SwitchTenantTask: no `set_config(`, `SET app.` or `SET SESSION` | config, job |
 | TEST-01 | testing-scope | Each behaviour one test at the cheapest layer | sample-free probe: rg assertSeeHtml etc. | test |
 | TEST-02 | testing-scope | Don't re-test framework, package or starter flows | ls tests for auth flows | test |
 | TEST-03 | testing-scope | Exact markup only where it is the contract | rg assertSeeHtml, toMatchSnapshot, toBe('<') | test |
@@ -278,7 +281,7 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | FRM-12 | form-ui / Actions | Actions right-aligned: status, Cancel, Save | FormActions kit | page |
 | FRM-13 | form-ui / Actions | Labels: Save on edit, Create <thing> on create, specific verb; never Submit, OK or Save changes | grep | page |
 | FRM-14 | form-ui / Actions | Field labels above; single column; six-col only for short related pairs | inspection | page |
-| FRM-15 | form-ui / Actions | Full-page forms and settings/account pages are `<Page md>` | parse Page props on form pages | page |
+| FRM-15 | form-ui / Actions | Full-page forms and settings/account pages use the app's medium-width page frame, never full width; a settings page holds one form card | parse the page frame's width on form and settings pages; count form cards per settings page | page |
 | FRM-16 | form-ui / Actions | Standard: Inertia `<Form>` + `<Field name>` + `<FormActions />`; useForm passes :form | grep per form page | page |
 | FRM-17 | form-ui / Actions | Sticky bar shows pin chrome only while pinned (kit) | hand-rolled sticky footers | page |
 | FRM-18 | form-ui / Actions | Dirty form warns before leaving | kit FormActions/own beforeunload | page |
@@ -369,7 +372,7 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | id | source | rule | how to check | applies-to |
 |---|---|---|---|---|
 | HR-01 | 00-core / Styling | Pure Tailwind: no hand-written CSS rules, `<style>` blocks or inline style= unless Tailwind can't, with a reason | grep `<style`, `style=`, `:style=`, css rule count | page, component |
-| HR-02 | 00-core / Styling | Prettier + ESLint house config, htmlWhitespaceSensitivity css, format check in CI | .prettierrc, ci.yml | config |
+| HR-02 | 00-core / Styling | Vite+ formats and lints (`vp check`): the fmt block sorts Tailwind classes and keeps htmlWhitespaceSensitivity css, and CI runs the check; apps not yet on Vite+ keep the Prettier + ESLint house config | `[format-lint]`; vite.config fmt block, ci.yml | config |
 | HR-03 | 00-core / Styling | Actions written out by name from a keyed server map, no generic `<ActionBar :actions>`. Allowed: the kit's page-header split of server descriptors (ui-page.header-actions; 2026-11-05) and inline-marked allowed surfaces | grep ActionBar, v-for over actions, excluding resources/js/components/Kit/** (kit components rendering descriptors) and the kit page header | page, VM |
 | HR-04 | 00-core / Styling | Rebuilds keep the look: before/after screenshots | PR evidence, not code | config |
 | HR-05 | 00-core / Styling | CI guard for css/style + rule in AGENTS.md | tests, AGENTS.md | test, config |
@@ -587,7 +590,10 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 |---|---|---|---|---|
 | KIT-ActionBar | kit-exports.json | Use kit ActionBar for Descriptor buttons carry data-action, which ->from('<action id>') anchors the pulse or bubble to; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ActionCard | kit-exports.json | Use kit ActionCard for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ActionDialogs | kit-exports.json | Use kit ActionDialogs for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ActionGroup | kit-exports.json | Use kit ActionGroup for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ActionLabel | kit-exports.json | Use kit ActionLabel for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ActionMenuItems | kit-exports.json | Use kit ActionMenuItems for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ActivityStream | kit-exports.json | Use kit ActivityStream for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-AddressFieldset | kit-exports.json | Use kit AddressFieldset for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-AddressText | kit-exports.json | Use kit AddressText for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
@@ -601,26 +607,42 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | KIT-Breadcrumbs | kit-exports.json | Use kit Breadcrumbs for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-BulkBar | kit-exports.json | Use kit BulkBar for Bulk actions on the selection, floating with the count and Clear; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-BulkDrop | kit-exports.json | Use kit BulkDrop for Drag-and-drop or paste of many files; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-BusyIndicator | kit-exports.json | Use kit BusyIndicator for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Button | kit-exports.json | Use kit Button for Add, New or Create with the Plus icon; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ButtonDropdown | kit-exports.json | Use kit ButtonDropdown for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ButtonGroup | kit-exports.json | Use kit ButtonGroup for The record's actions written out by name: buttons in the default slot, the rest in the #menu (chevron); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-Calendar | kit-exports.json | Use kit Calendar for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Card | kit-exports.json | Use kit Card for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-CardBanner | kit-exports.json | Use kit CardBanner for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-CardBody | kit-exports.json | Use kit CardBody for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-CardFooter | kit-exports.json | Use kit CardFooter for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-CardHeader | kit-exports.json | Use kit CardHeader for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Checkbox | kit-exports.json | Use kit Checkbox for An on/off preference that saves on change; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-CheckboxCardGroup | kit-exports.json | Use kit CheckboxCardGroup for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Checklist | kit-exports.json | Use kit Checklist for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ClickToCopy | kit-exports.json | Use kit ClickToCopy for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Collapsible | kit-exports.json | Use kit Collapsible for One side panel in the stack; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-CollectionCard | kit-exports.json | Use kit CollectionCard for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-CollectionSection | kit-exports.json | Use kit CollectionSection for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ColourDot | kit-exports.json | Use kit ColourDot for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-CommentForm | kit-exports.json | Use kit CommentForm for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-CommentItem | kit-exports.json | Use kit CommentItem for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-CommentThread | kit-exports.json | Use kit CommentThread for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-Composer | kit-exports.json | Use kit Composer for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ComputedValue | kit-exports.json | Use kit ComputedValue for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ComputedValueRoot | kit-exports.json | Use kit ComputedValueRoot for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ComputedValueScope | kit-exports.json | Use kit ComputedValueScope for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ComputedValueToggle | kit-exports.json | Use kit ComputedValueToggle for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ConnectionCard | kit-exports.json | Use kit ConnectionCard for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-CopyButton | kit-exports.json | Use kit CopyButton for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-CopyField | kit-exports.json | Use kit CopyField for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-DataTable | kit-exports.json | Use kit DataTable for The record list, server-driven: rows, URL state, empty states; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-DateTime | kit-exports.json | Use kit DateTime for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-DescriptionList | kit-exports.json | Use kit DescriptionList for The record's fields as term and description pairs (a real dl), with copy for an id or key; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-DetailSection | kit-exports.json | Use kit DetailSection for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Dialog | kit-exports.json | Use kit Dialog for A confirmation or detail dialog; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-DirectUploadError | kit-exports.json | Use kit DirectUploadError for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-DoneState | kit-exports.json | Use kit DoneState for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Dropdown | kit-exports.json | Use kit Dropdown for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-DropdownAction | kit-exports.json | Use kit DropdownAction for One named server action as a menu item; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-DropdownConfirm | kit-exports.json | Use kit DropdownConfirm for An action that needs confirmation; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
@@ -638,27 +660,35 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | KIT-DropdownMenuTrigger | kit-exports.json | Use kit DropdownMenuTrigger for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-DropdownModalLink | kit-exports.json | Use kit DropdownModalLink for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-EditOnly | kit-exports.json | Use kit EditOnly for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-EmailMessage | kit-exports.json | Use kit EmailMessage for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-EmojiTray | kit-exports.json | Use kit EmojiTray for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-EmptyState | kit-exports.json | Use kit EmptyState for The page while nothing is linked, offering Link; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FaintBackdrop | kit-exports.json | Use kit FaintBackdrop for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Field | kit-exports.json | Use kit Field for Label, input slot and error; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FileInput | kit-exports.json | Use kit FileInput for The only file input; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FileList | kit-exports.json | Use kit FileList for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-FilterPopover | kit-exports.json | Use kit FilterPopover for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FinalizeControl | kit-exports.json | Use kit FinalizeControl for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FinalizedBanner | kit-exports.json | Use kit FinalizedBanner for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FloatingToolbar | kit-exports.json | Use kit FloatingToolbar for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FloatingToolbarDot | kit-exports.json | Use kit FloatingToolbarDot for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FormActions | kit-exports.json | Use kit FormActions for Submit and cancel buttons; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FormCard | kit-exports.json | Use kit FormCard for The form surface; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-FormError | kit-exports.json | Use kit FormError for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FormFieldset | kit-exports.json | Use kit FormFieldset for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FormLink | kit-exports.json | Use kit FormLink for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-FormStatus | kit-exports.json | Use kit FormStatus for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-Honeypot | kit-exports.json | Use kit Honeypot for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ImageChoice | kit-exports.json | Use kit ImageChoice for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-IndexToolbar | kit-exports.json | Use kit IndexToolbar for Search and the server's filter choices (DataTable renders it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InertiaAction | kit-exports.json | Use kit InertiaAction for One named server action as a button; confirms when the action has a confirmationMessage; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-InlineDropdown | kit-exports.json | Use kit InlineDropdown for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Input | kit-exports.json | Use kit Input for Text input inside a Field; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-InputCalendarDate | kit-exports.json | Use kit InputCalendarDate for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InputCheckbox | kit-exports.json | Use kit InputCheckbox for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InputDate | kit-exports.json | Use kit InputDate for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InputDateRange | kit-exports.json | Use kit InputDateRange for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-InputMoney | kit-exports.json | Use kit InputMoney for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InputMonth | kit-exports.json | Use kit InputMonth for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InputNumber | kit-exports.json | Use kit InputNumber for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InputRichText | kit-exports.json | Use kit InputRichText for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
@@ -668,9 +698,23 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | KIT-InputTime | kit-exports.json | Use kit InputTime for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InputTimeRange | kit-exports.json | Use kit InputTimeRange for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-InputYear | kit-exports.json | Use kit InputYear for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ItemStack | kit-exports.json | Use kit ItemStack for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-LineItems | kit-exports.json | Use kit LineItems for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-List | kit-exports.json | Use kit List for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ListRow | kit-exports.json | Use kit ListRow for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-LockedForm | kit-exports.json | Use kit LockedForm for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-LongText | kit-exports.json | Use kit LongText for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-MediaCollection | kit-exports.json | Use kit MediaCollection for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-MediaGallery | kit-exports.json | Use kit MediaGallery for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-MediaThumbnail | kit-exports.json | Use kit MediaThumbnail for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-Meter | kit-exports.json | Use kit Meter for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-MiddleTruncate | kit-exports.json | Use kit MiddleTruncate for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Modal | kit-exports.json | Use kit Modal for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-MonthHeat | kit-exports.json | Use kit MonthHeat for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-NoteCard | kit-exports.json | Use kit NoteCard for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-NotificationCentre | kit-exports.json | Use kit NotificationCentre for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-NotificationCentreList | kit-exports.json | Use kit NotificationCentreList for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-NotificationPreferences | kit-exports.json | Use kit NotificationPreferences for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-NumberInput | kit-exports.json | Use kit NumberInput for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Page | kit-exports.json | Use kit Page for Wraps the whole page with title and breadcrumbs; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-PageAside | kit-exports.json | Use kit PageAside for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
@@ -685,12 +729,22 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | KIT-PasskeyOffer | kit-exports.json | Use kit PasskeyOffer for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-PasswordInput | kit-exports.json | Use kit PasswordInput for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-PasswordRules | kit-exports.json | Use kit PasswordRules for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-PhotoField | kit-exports.json | Use kit PhotoField for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-PhotoTile | kit-exports.json | Use kit PhotoTile for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Placeholder | kit-exports.json | Use kit Placeholder for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Popover | kit-exports.json | Use kit Popover for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ProgressBar | kit-exports.json | Use kit ProgressBar for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ProseCode | kit-exports.json | Use kit ProseCode for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ProseTable | kit-exports.json | Use kit ProseTable for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-QuickAction | kit-exports.json | Use kit QuickAction for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-RadioCardGroup | kit-exports.json | Use kit RadioCardGroup for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-RawOutputCard | kit-exports.json | Use kit RawOutputCard for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-RecordCard | kit-exports.json | Use kit RecordCard for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-RegionSelect | kit-exports.json | Use kit RegionSelect for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Repeater | kit-exports.json | Use kit Repeater for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ResourceBoard | kit-exports.json | Use kit ResourceBoard for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ResourceTimeline | kit-exports.json | Use kit ResourceTimeline for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ResourceWeek | kit-exports.json | Use kit ResourceWeek for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-RowActions | kit-exports.json | Use kit RowActions for Per-row actions from the server (DataTable renders it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-RowSaveStatus | kit-exports.json | Use kit RowSaveStatus for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-ScriptForm | kit-exports.json | Use kit ScriptForm for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
@@ -699,30 +753,65 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | KIT-Section | kit-exports.json | Use kit Section for Groups the record fields; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SectionHeader | kit-exports.json | Use kit SectionHeader for Title plus the primary add action; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SectionIcon | kit-exports.json | Use kit SectionIcon for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-SeeAllLink | kit-exports.json | Use kit SeeAllLink for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SegmentedToggle | kit-exports.json | Use kit SegmentedToggle for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-SegmentLinks | kit-exports.json | Use kit SegmentLinks for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Select | kit-exports.json | Use kit Select only for a short fixed list that always holds a value, with no search and no none choice (leaf ui-page.select-choice); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
-| KIT-SettingsFrame | kit-exports.json | Use kit SettingsFrame for The settings layout and nav; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-SettingBlocker | kit-exports.json | Use kit SettingBlocker for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-SettingBlockers | kit-exports.json | Use kit SettingBlockers for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-SettingFixButton | kit-exports.json | Use kit SettingFixButton for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-SettingsFrame | kit-exports.json, Bakery v0.47.0 settings frame | Settings live in one settings frame: a sidebar of sections that folds to a select on phones, a settings home page, one form card per page, Password and Security as separate pages, Delete account as a danger card, and breadcrumbs from the server; every settings page and modal passes the UI gate at 390px. A kit app uses its settings frame component; no app builds a second frame | one layout wraps every settings route; phone nav is a select; breadcrumbs come from page props; 390px UI gate covers each settings page and modal | page, component |
+| KIT-SettingsSection | kit-exports.json | Use kit SettingsSection for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-SettingSuggestion | kit-exports.json | Use kit SettingSuggestion for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Sheet | kit-exports.json | Use kit Sheet for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SheetContent | kit-exports.json | Use kit SheetContent for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SheetDescription | kit-exports.json | Use kit SheetDescription for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SheetTitle | kit-exports.json | Use kit SheetTitle for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SheetTrigger | kit-exports.json | Use kit SheetTrigger for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ShellNotice | kit-exports.json | Use kit ShellNotice for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ShellNotices | kit-exports.json | Use kit ShellNotices for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Slider | kit-exports.json | Use kit Slider for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-SlotField | kit-exports.json | Use kit SlotField for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SortableHandle | kit-exports.json | Use kit SortableHandle for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SortableList | kit-exports.json | Use kit SortableList for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-Spinner | kit-exports.json | Use kit Spinner for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SplitPane | kit-exports.json | Use kit SplitPane for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Stack | kit-exports.json | Use kit Stack for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-StageNotice | kit-exports.json | Use kit StageNotice for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-StatPair | kit-exports.json | Use kit StatPair for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-StatusBar | kit-exports.json | Use kit StatusBar for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-StickyBar | kit-exports.json | Use kit StickyBar for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SubmitError | kit-exports.json | Use kit SubmitError for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SummaryCard | kit-exports.json | Use kit SummaryCard for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Surface | kit-exports.json | Use kit Surface for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-SwatchPicker | kit-exports.json | Use kit SwatchPicker for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TagList | kit-exports.json | Use kit TagList for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextAddress | kit-exports.json | Use kit TextAddress for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Textarea | kit-exports.json | Use kit Textarea for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextChips | kit-exports.json | Use kit TextChips for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextCode | kit-exports.json | Use kit TextCode for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextCopy | kit-exports.json | Use kit TextCopy for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextDollars | kit-exports.json | Use kit TextDollars for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextLink | kit-exports.json | Use kit TextLink for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextLong | kit-exports.json | Use kit TextLong for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextMarkdown | kit-exports.json | Use kit TextMarkdown for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextNumeric | kit-exports.json | Use kit TextNumeric for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextProse | kit-exports.json | Use kit TextProse for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextTable | kit-exports.json | Use kit TextTable for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextTags | kit-exports.json | Use kit TextTags for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TextTruncate | kit-exports.json | Use kit TextTruncate for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-TimelineSwatch | kit-exports.json | Use kit TimelineSwatch for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-TimezoneSelect | kit-exports.json | Use kit TimezoneSelect for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Toaster | kit-exports.json | Use kit Toaster for The one shell mount (Workspace Layout, GuestShell, or a host's own focus shell); never mounted per page; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-ToneLabel | kit-exports.json | Use kit ToneLabel for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Toolbar | kit-exports.json | Use kit Toolbar for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-Turnstile | kit-exports.json | Use kit Turnstile for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-UploadTooLargeError | kit-exports.json | Use kit UploadTooLargeError for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-Widget | kit-exports.json | Use kit Widget for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-WidgetHeader | kit-exports.json | Use kit WidgetHeader for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-WidgetRow | kit-exports.json | Use kit WidgetRow for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-Workbench | kit-exports.json | Use kit Workbench for The navigator, stage, footer and inspector regions with the actions bar; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-WorkbenchInspector | kit-exports.json | Use kit WorkbenchInspector for The inspector registered for the selection's type (the default inspector); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-WorkbenchNavigator | kit-exports.json | Use kit WorkbenchNavigator for The items as a filterable, reorderable listbox (the default navigator); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
 | KIT-WorkbenchZoom | kit-exports.json | Use kit WorkbenchZoom for Fit to width, fit to page and zoom steps for the stage; never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |
+| KIT-YearHeat | kit-exports.json | Use kit YearHeat for its job (no standards leaf describes it); never a second copy | import from @kit/ui; app component with the same name or job = hand-rolled | page, component |

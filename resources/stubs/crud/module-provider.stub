@@ -26,8 +26,9 @@ final class {{ module }}ServiceProvider extends ServiceProvider
             ->permission('{{ capability }}.view', ['owner', 'admin', 'viewer'], self::CAPABILITY, ['{{ capability }}.read'])
             ->permission('{{ capability }}.manage', ['owner', 'admin'], self::CAPABILITY, ['{{ capability }}.write'])
             ->abilities(['{{ capability }}.read' => self::CAPABILITY])
-            // standards-module: navigation. The module owns `/@{workspace}/{{ module_slug }}`; each record is one of its pages, nested below it.
-            ->navigation('{{ capability }}.read', '{{ module_label }}', '{{ module_slug }}');
+            // standards-module: navigation. The module owns `/@{workspace}/{{ module_slug }}`; each record is one of its pages, nested below it. The link opens
+            // the first record's list (the bare prefix is routed only when a record is named after the module) and stays current anywhere under the prefix.
+            ->navigation('{{ capability }}.read', '{{ module_label }}', '{{ prefix }}', active: '{{ module_slug }}');
         // standards-module: records (register)
     }
 
