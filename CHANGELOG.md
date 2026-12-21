@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.37.1 - 2026-12-21
+
+### Fixed
+
+- **`standards:settings` finds settings pages on Windows.** It read paths with backslashes there, so it matched no settings folder and listed nothing.
+
 ## v0.37.0 - 2026-12-21
 
 ### Added

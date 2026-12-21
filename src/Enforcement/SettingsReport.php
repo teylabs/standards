@@ -50,14 +50,15 @@ final readonly class SettingsReport
     /** @return list<string> */
     private function settingsPages(): array
     {
-        $base = rtrim($this->config->base, '/');
+        $base = rtrim(str_replace('\\', '/', $this->config->base), '/');
         $roots = array_unique([...($this->config->frontendRoots ?? []), 'resources/js', 'app/Modules']);
         $found = [];
 
         foreach ($roots as $root) {
             foreach (glob($base.'/'.$root, GLOB_ONLYDIR) ?: [] as $directory) {
                 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
-                    $path = substr($file->getPathname(), strlen($base) + 1);
+                    // Windows paths use backslashes; pages are reported with forward slashes, as the rules report their targets.
+                    $path = substr(str_replace('\\', '/', $file->getPathname()), strlen($base) + 1);
                     if ($file->getExtension() === 'vue' && ! str_contains($path, 'node_modules/') && preg_match('~/pages/(?:[^/]+/)*settings/~i', '/'.$path) === 1) {
                         $found[$path] = true;
                     }
