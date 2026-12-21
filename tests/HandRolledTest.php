@@ -179,6 +179,8 @@ test('ui.connection-card flags a FormCard replacing a saved key with no Connecti
         ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Keys/Page.vue' => "<template>\n  <FormCard :submit=\"{ label: 'Update connection' }\" />\n</template>\n"]))->toBe(['resources/js/pages/Keys/Page.vue:2'])
         ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Keys/Page.vue' => "<template>\n  <ConnectionCard />\n  {$card}\n</template>\n"]))->toBe([])
         ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Profile/Page.vue' => "<template>\n  <FormCard submit-label=\"Update profile\"><Input v-model=\"form.name\" /></FormCard>\n</template>\n"]))->toBe([])
+        ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Account/Password/Page.vue' => "<template>\n  <FormCard submit-label=\"Update password\"><Field label=\"Current password\"><Input v-model=\"form.current_password\" /></Field><Field label=\"New password\"><Input v-model=\"form.password\" /></Field></FormCard>\n</template>\n"]))->toBe([])
+        ->and(handRolledFindings('ui.connection-card', ['resources/js/pages/Mail/Page.vue' => "<template>\n  <FormCard submit-label=\"Update password\"><Field label=\"SMTP password\"><Input v-model=\"form.smtp_password\" /></Field></FormCard>\n</template>\n"]))->toBe(['resources/js/pages/Mail/Page.vue:2'])
         ->and(Gate::ADVISORY)->toContain('ui.connection-card');
 });
 
