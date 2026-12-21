@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.36.2 - 2026-12-21
+
+### Fixed
+
+- **`ui.connection-card` skips a person's own password form** ([L] Starter · kit). A FormCard with current, new or confirm password fields changes a sign-in, not a saved connection credential, so "Update password" there is no longer a finding. A saved service password (an SMTP password) still is.
+
 ## v0.36.1 - 2026-12-21
 
 ### Changed

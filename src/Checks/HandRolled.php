@@ -139,7 +139,10 @@ final class HandRolled
         // The credential noun may sit in the label or in the card's fields (`<Field label="Client secret">`).
         $context = implode(' ', [...$labels, $node->attributes, $node->text(), ...array_map(fn (VueTemplate $child): string => $child->attributes, $node->descendants())]);
 
-        return preg_match('~\b(?:keys?|tokens?|secrets?|passwords?|credentials?|connections?)\b~i', $context) === 1
+        // A person's own password form (current, new and confirm fields) changes a sign-in, not a saved connection credential.
+        $nouns = preg_match('~current[_ ]?password|password[_ ]confirmation|confirm password~i', $context) === 1 ? 'keys?|tokens?|secrets?|credentials?|connections?' : 'keys?|tokens?|secrets?|passwords?|credentials?|connections?';
+
+        return preg_match('~\b(?:'.$nouns.')\b~i', $context) === 1
             ? "FormCard '{$replacing[0]}' replaces a saved credential or connection with no ConnectionCard: show it in the kit's ConnectionCard"
             : null;
     }
