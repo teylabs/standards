@@ -6,6 +6,7 @@ namespace Tey\Standards;
 
 use Illuminate\Support\ServiceProvider;
 use Tey\Standards\Enforcement\AdoptionCommand;
+use Tey\Standards\Enforcement\SettingsCommand;
 use Tey\Standards\Enforcement\CheckCommand;
 use Tey\Standards\Enforcement\AllowlistCommand;
 use Tey\Standards\Enforcement\InstallCommand;
@@ -62,7 +63,7 @@ final class StandardsServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PreflightCommand::class, CheckCommand::class, PatternCommand::class, InstallCommand::class, MakeCommand::class, AllowlistCommand::class, AdoptionCommand::class, FirstPassCommand::class]);
+            $this->commands([PreflightCommand::class, CheckCommand::class, PatternCommand::class, InstallCommand::class, MakeCommand::class, AllowlistCommand::class, AdoptionCommand::class, FirstPassCommand::class, SettingsCommand::class]);
         }
     }
 }

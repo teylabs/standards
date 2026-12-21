@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.37.0 - 2026-12-21
+
+### Added
+
+- **`standards:settings` lists every settings page and what the settings rules find on it** (Jasper, for [L] Bluecone's settings catch-up). It runs the eight ui.* rules settings pages answer to and groups their findings by page, so an app sees which pages are behind. `--behind` lists only those, and `--json` writes it as JSON. It reports and never fails.
+
 ## v0.36.4 - 2026-12-21
 
 ### Changed
