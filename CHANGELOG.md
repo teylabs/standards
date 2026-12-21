@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.36.3 - 2026-12-21
+
+### Fixed
+
+- **`format-lint` reads only the Vite+ `fmt` block.** `sortTailwindcss` or `htmlWhitespaceSensitivity` set elsewhere in vite.config no longer counts (Copilot on the weekly review).
+- **The principles catalog cites Bakery v0.47.0**, the release its settings frame rows describe.
+
 ## v0.36.2 - 2026-12-21
 
 ### Fixed

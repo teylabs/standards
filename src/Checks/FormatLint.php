@@ -67,7 +67,7 @@ final readonly class FormatLint
         if ($script === null) {
             $violations[] = ['target' => 'package.json', 'check' => 'package.json has no script running vp check', 'hint' => self::VITE_PLUS_HINT];
         }
-        $config = implode("\n", array_map(fn (string $file): string => (string) file_get_contents($file), glob($base.'/vite.config.{ts,mts,js,mjs,cjs,cts}', GLOB_BRACE) ?: []));
+        $config = self::fmtBlock(implode("\n", array_map(fn (string $file): string => (string) file_get_contents($file), glob($base.'/vite.config.{ts,mts,js,mjs,cjs,cts}', GLOB_BRACE) ?: [])));
         if (preg_match('/\bsortTailwindcss\s*:\s*(true|\{)/', $config) !== 1) {
             $violations[] = ['target' => 'vite.config.ts', 'check' => 'the Vite+ fmt block does not sort Tailwind classes (sortTailwindcss)', 'hint' => self::VITE_PLUS_HINT];
         }
@@ -79,5 +79,22 @@ final readonly class FormatLint
         }
 
         return $violations;
+    }
+
+    /** The body of the `fmt: { ... }` object in a vite.config source, braces matched; empty when there is none. */
+    private static function fmtBlock(string $source): string
+    {
+        if (preg_match('/\bfmt\s*:\s*\{/', $source, $match, PREG_OFFSET_CAPTURE) !== 1) {
+            return '';
+        }
+        $start = $match[0][1] + strlen($match[0][0]);
+        for ($i = $start, $depth = 1; $i < strlen($source); $i++) {
+            $depth += $source[$i] === '{' ? 1 : ($source[$i] === '}' ? -1 : 0);
+            if ($depth === 0) {
+                return substr($source, $start, $i - $start);
+            }
+        }
+
+        return substr($source, $start);
     }
 }
