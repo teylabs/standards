@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.37.5 - 2026-12-22
+
+### Fixed
+
+- **`ui.hand-list` reads a divide-y `dl` of rows** ([L] Bluecone). A description list split into rows by dividers is a list of rows, so it now points to List and ListRow; a stacked `dl` without dividers is still allowed.
+
 ## v0.37.4 - 2026-12-22
 
 ### Changed
