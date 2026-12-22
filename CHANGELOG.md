@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.5 - 2026-12-22
+
+### Added
+
+- **MDL-08: prefer a modal for create and edit where an inline form would land out of view or make the page jump** (Jasper). An add form on a long list or settings section is the typical case (Hubcommons' settings, Dec 15). It is guidance for review, not a rule: full-page forms and short inline edits stay a judgment call, and no check flags inline forms.
+
 ## v0.38.4 - 2026-12-22
 
 ### Changed
