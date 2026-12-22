@@ -19,6 +19,8 @@ final class SettingsCommand extends Command
         $base = $this->laravel->basePath();
         $configuration = CheckReport::configuration($base, (string) $config->get('standards.configuration', 'tests/Arch/configuration.php'));
         $pages = (new SettingsReport($configuration))->pages();
+        $total = count($pages);
+        $behind = count(array_filter($pages, fn (array $findings): bool => $findings !== []));
         if ($this->option('behind')) {
             $pages = array_filter($pages, fn (array $findings): bool => $findings !== []);
         }
@@ -29,14 +31,13 @@ final class SettingsCommand extends Command
             return self::SUCCESS;
         }
 
-        $behind = count(array_filter($pages, fn (array $findings): bool => $findings !== []));
         foreach ($pages as $page => $findings) {
             $this->line(($findings === [] ? '<fg=green>up to date</>  ' : '<fg=yellow>behind</>      ').$page);
             foreach ($findings as $finding) {
                 $this->line('    ['.$finding['rule'].']'.($finding['line'] !== null ? ' line '.$finding['line'] : '').': '.$finding['check']);
             }
         }
-        $this->line(count($pages).' settings pages, '.$behind.' behind. Also review by hand: the 390px UI gate on every settings page and modal, and the settings frame (KIT-SettingsFrame).');
+        $this->line($total.' settings pages, '.$behind.' behind. Also review by hand: the 390px UI gate on every settings page and modal, and the settings frame (KIT-SettingsFrame).');
 
         return self::SUCCESS;
     }

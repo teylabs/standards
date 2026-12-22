@@ -30,7 +30,11 @@ final readonly class SettingsReport
     public function pages(): array
     {
         $pages = array_fill_keys($this->settingsPages(), []);
-        $conformance = new Conformance($this->config);
+        // The rules read only the configured frontend roots; an app with module pages outside them (Bluecone sets no frontendRoots)
+        // would get every settings page reported clean, so the report also scans the app's page roots.
+        $roots = $this->config->frontendRoots ?? array_values(array_filter(['resources/js', ...$this->config->uiRoots], fn (string $root): bool => (glob($this->config->base.'/'.$root, GLOB_ONLYDIR) ?: []) !== []));
+        $roots = array_values(array_unique([...$roots, ...$this->config->pageRoots]));
+        $conformance = new Conformance(new Configuration(...array_replace(get_object_vars($this->config), ['frontendRoots' => $roots])));
 
         foreach (self::RULES as $rule) {
             foreach ($conformance->violations($rule) as $violation) {
