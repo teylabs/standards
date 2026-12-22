@@ -7,7 +7,7 @@ Version: 2026-12-20
 Sources:
 
 - cookbook: `c129678eda8acaf4f12ab2341523900efe6846f9`
-- tey/standards: v0.36.4
+- tey/standards: v0.38.5
 - tey/kit: v0.163.0 (kit-exports.json from the same release)
 - tey/concierge: v0.17.0
 - Bakery: v0.47.0 (settings frame; v0.42.1 for the rest)
@@ -310,6 +310,7 @@ One row per checkable principle. Regex "how to check" entries find candidates, n
 | MDL-05 | modals / Modal | Form modal: as="form", FormActions footer, dirty-close guard | Modal uses | page |
 | MDL-06 | modals / Modal | Anything with data or authorization is server-driven: modal route, direct-open fallback, server URL, success back() | Inertia::modal sites, local Modals with data | controller, page |
 | MDL-07 | modals / Popover | Popover only for contextual detail; never a form or confirmation | Popover contents | component |
+| MDL-08 | modals / Create and edit | Judgment, not a rule: prefer a Modal for a create or edit form that would open inline where it can land out of view or make the page jump, such as an add form on a long list or settings section (Hubcommons, Dec 15: in view at any scroll, focus on the first field, closes on save or Cancel, guards unsaved edits). Full-page forms and short inline edits stay a judgment call | review only; no check | page |
 | MNY-01 | money-input | Money is integer minor units; dollars only in input text | grep parseFloat, toFixed(2), `* 100` | page, component, data |
 | MNY-02 | money-input | Editable money uses InputMoney (kit), never display helpers fed back | grep InputNumber on money | page |
 | NTF-01 | notifications | Toasts via redirect macros and kit Toast, never shared prop | toast macros vs custom flash | controller |

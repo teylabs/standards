@@ -2,7 +2,7 @@
     "version": "2026-12-20",
     "sources": {
         "cookbook": "c129678eda8acaf4f12ab2341523900efe6846f9",
-        "tey/standards": "v0.36.4",
+        "tey/standards": "v0.38.5",
         "tey/kit": "v0.163.0 (kit-exports.json from the same release)",
         "tey/concierge": "v0.17.0",
         "Bakery": "v0.47.0 (settings frame; v0.42.1 for the rest)",
@@ -3771,6 +3771,19 @@
             "check": "Popover contents",
             "applies_to": [
                 "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "MDL-08",
+            "section": "Recipes: UI part 1",
+            "source": "modals / Create and edit",
+            "rule": "Judgment, not a rule: prefer a Modal for a create or edit form that would open inline where it can land out of view or make the page jump, such as an add form on a long list or settings section (Hubcommons, Dec 15: in view at any scroll, focus on the first field, closes on save or Cancel, guards unsaved edits). Full-page forms and short inline edits stay a judgment call",
+            "check": "review only; no check",
+            "applies_to": [
+                "page"
             ],
             "tree_leaf": null,
             "enforced_by": null,
