@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.37.3 - 2026-12-22
+
+### Fixed
+
+- **`standards:settings` checks module settings pages** ([L] Bluecone). It listed them but ran the rules only on the configured frontend roots, so in an app with no `frontendRoots` every module page read up to date. It now also scans the app's page roots.
+- **`standards:settings --behind` counts every settings page** in its summary, not only the ones it lists.
+
 ## v0.37.2 - 2026-12-21
 
 ### Fixed

@@ -228,7 +228,7 @@ test('the settings report finds a module page a settings route renders, not only
         file_put_contents($base.'/'.$path, $body);
     }
     try {
-        $pages = (new Tey\Standards\Enforcement\SettingsReport(new Configuration(...array_replace(get_object_vars(fixtureConfiguration('Good')), ['base' => $base, 'frontendRoots' => ['app/Modules/Estimating/resources/js']]))))->pages();
+        $pages = (new Tey\Standards\Enforcement\SettingsReport(new Configuration(...array_replace(get_object_vars(fixtureConfiguration('Good')), ['base' => $base, 'frontendRoots' => null, 'uiRoots' => [], 'pageRoots' => ['app/Modules/*/resources/js/pages']]))))->pages();
         expect(array_keys($pages))->toBe(['app/Modules/Estimating/resources/js/pages/PriceList/Page.vue'])
             ->and(array_column($pages['app/Modules/Estimating/resources/js/pages/PriceList/Page.vue'], 'rule'))->toContain('ui.hand-list');
     } finally {
