@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.4 - 2026-12-22
+
+### Changed
+
+- **`telescope.config` tells apps to add their own token names to the redactor** ([L] Ops, 2fc30a23). An app's bearer tokens, such as a review link's `token` parameter or a token-lookup column in stored SQL, have app-specific names no default list covers.
+
 ## v0.38.3 - 2026-12-22
 
 ### Changed
