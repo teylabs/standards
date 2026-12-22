@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.2 - 2026-12-22
+
+### Changed
+
+- **`telescope.config` names two more redaction gaps** ([L] Ops, 2247e79). The redactor must also read query strings split by an HTML-escaped `&amp;`, and replace JSON-looking text that fails to decode (malformed or nested too deep) with a placeholder instead of storing it.
+
 ## v0.38.1 - 2026-12-22
 
 ### Changed
