@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.0 - 2026-12-22
+
+### Changed
+
+- **`telescope.config` wants a redactor in `Telescope::filter`** ([L] Ops, ops#782). Telescope's hide lists mask only exact top-level paths, so the recipe as written stored OAuth state and signed-link signatures in URLs, session snapshots, OAuth token responses and nested passwords. The check now fails until every entry passes through the app's redactor first (TalkingFeed 0ff96c2 is the reference: secret-named fields at any depth, secret query parameters in URLs and Location headers, every session value, with a test per kind). The check stays advisory.
+
 ## v0.37.7 - 2026-12-22
 
 ### Fixed

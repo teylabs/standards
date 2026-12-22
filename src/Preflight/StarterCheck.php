@@ -245,6 +245,13 @@ final readonly class StarterCheck implements Check
             $fails[] = 'Telescope\'s production filter is not the cookbook rule 72 steady-state filter (missing '.implode(', ', $missing).'). Copy the filter from the recipe "Telescope".';
         }
 
+        // hideRequestParameters/hideResponseParameters mask only exact top-level paths, so OAuth state and signed-link signatures in URLs,
+        // the session snapshot, OAuth token responses and nested passwords are stored as written ([L] Ops, ops#782). The filter must
+        // pass every entry through the app's own redactor first (TalkingFeed 0ff96c2: Telescope::filter(fn ($e) => self::keeps(self::redact($e), ...))).
+        if (! preg_match('/Telescope::filter\(\s*fn\s*\([^)]*\)[^;]*\bredact\w*\s*\(/i', $provider)) {
+            $fails[] = 'Telescope stores entries unredacted: its hide* lists cover only exact top-level paths, so URLs with OAuth state or signatures, session snapshots, OAuth token responses and nested passwords reach the database. Pass every entry through a redactor inside Telescope::filter (mask secret-named fields at any depth, secret query parameters in URLs and Location headers, and every session value), with a test per kind.';
+        }
+
         if (! preg_match('/telescope:prune[^;]*->daily\w*\(|PruneCommand[^;]*->daily\w*\(/', $this->schedule())) {
             $fails[] = 'telescope:prune is not scheduled daily. Add `Schedule::command(\'telescope:prune --hours=48\')->daily();` to routes/console.php.';
         }
