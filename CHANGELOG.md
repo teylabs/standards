@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.3 - 2026-12-22
+
+### Changed
+
+- **`telescope.config` states the redaction rule in general terms** ([L] Bluecone, 01ad2b8a). It now names secret headers (`x-api-key`), API keys and signatures in URLs (`apikey`, `X-Amz-Signature`), and stored SQL: Telescope writes bound values into the query it stores, so query entries on the sessions table or naming a credential column must be dropped. This likely applies to every app running Telescope.
+
 ## v0.38.2 - 2026-12-22
 
 ### Changed
