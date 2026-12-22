@@ -849,7 +849,7 @@ Every path ends in a leaf. Gap and byo leaves return their nearest recipes, the 
 
 ### Settings pages: `standards:settings`
 
-`php artisan standards:settings` lists every settings page (a `.vue` file under a `pages/.../settings/` folder, in `resources/js` or a module) and what the settings rules find on it: `ui.module-settings-layout`, `ui.hand-list`, `ui.raw-controls`, `ui.hand-error`, `ui.destructive-confirm`, `ui.one-primary`, `ui.connection-card` and `ui.menu-icons`. A page with no findings is up to date. `--behind` lists only the pages with findings, and `--json` writes the report as JSON. It always exits 0: it is a worklist, not a gate. The 390px UI gate and the settings frame itself (KIT-SettingsFrame) still need a review by hand, and how many form cards a page holds is a judgment call, so nothing counts them.
+`php artisan standards:settings` lists every settings page (a `.vue` file under a `pages/.../settings/` folder, in `resources/js` or a module) and what the settings rules find on it: `ui.module-settings-layout`, `ui.hand-list`, `ui.hand-dl`, `ui.raw-controls`, `ui.hand-error`, `ui.destructive-confirm`, `ui.one-primary`, `ui.connection-card` and `ui.menu-icons`. A page with no findings is up to date. `--behind` lists only the pages with findings, and `--json` writes the report as JSON. It always exits 0: it is a worklist, not a gate. The 390px UI gate and the settings frame itself (KIT-SettingsFrame) still need a review by hand, and how many form cards a page holds is a judgment call, so nothing counts them.
 
 ### 5. Kit adoption: `standards:adoption`
 

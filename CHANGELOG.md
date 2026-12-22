@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.37.4 - 2026-12-22
+
+### Changed
+
+- **`standards:settings` also runs `ui.hand-dl`**, so a hand-rolled description list on a settings page (a divide-y `dl`) shows as behind ([L] Bluecone).
+
 ## v0.37.3 - 2026-12-22
 
 ### Fixed
