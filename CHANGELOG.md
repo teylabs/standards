@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.37.6 - 2026-12-22
+
+### Fixed
+
+- **perf.defaults reads unindexed foreign keys from the migrated database** ([L] Ops). On PostgreSQL with migrations run, it reads pg_constraint and pg_index, so a key a later migration renamed or dropped is no longer reported. Without a migrated PostgreSQL database it still parses the migrations.
+
 ## v0.37.5 - 2026-12-22
 
 ### Fixed

@@ -190,7 +190,7 @@ final readonly class StarterCheck implements Check
             }
         }
 
-        $unindexed = $this->unindexedForeignKeys();
+        $unindexed = $this->databaseUnindexedForeignKeys() ?? $this->unindexedForeignKeys();
         if ($unindexed !== []) {
             $fails[] = 'Foreign key column(s) without an index: '.implode(', ', array_slice($unindexed, 0, 10)).(count($unindexed) > 10 ? ', …' : '').'. Add `->index()` (PostgreSQL does not index foreign keys itself).';
         }
@@ -293,6 +293,35 @@ final readonly class StarterCheck implements Check
         }
 
         return $jobs;
+    }
+
+    /**
+     * table.column for each single-column foreign key in the migrated PostgreSQL schema that no index leads with, read from pg_constraint,
+     * so later renames and dropped keys count ([L] Ops). Null when there is no migrated PostgreSQL database: the migration text is read instead.
+     *
+     * @return list<string>|null
+     */
+    private function databaseUnindexedForeignKeys(): ?array
+    {
+        try {
+            $connection = \Illuminate\Container\Container::getInstance()->make('db')->connection();
+            if ($connection->getDriverName() !== 'pgsql' || ! $connection->getSchemaBuilder()->hasTable('migrations')) {
+                return null;
+            }
+            $rows = $connection->select(<<<'SQL'
+                select c.conrelid::regclass::text as tbl, a.attname as col
+                from pg_constraint c
+                join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+                join pg_namespace n on n.oid = c.connamespace
+                where c.contype = 'f' and array_length(c.conkey, 1) = 1 and n.nspname = current_schema()
+                  and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and i.indkey[0] = c.conkey[1])
+                order by 1, 2
+                SQL);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return array_map(fn (object $row): string => $row->tbl.'.'.$row->col, $rows);
     }
 
     /** @return list<string> table.column for each foreign key a migration declares without an index */
