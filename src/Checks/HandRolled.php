@@ -10,7 +10,7 @@ use Tey\Standards\Configuration;
  * Hand-rolled versions of kit components, read from the app's own Vue templates ([L] Hubcommons). All advisory until an app lists them in
  * Configuration::$optionalRules; then a new finding fails against the allowlist baseline.
  *
- * - ui.hand-list: a `ul`, `ol` or `div` with `divide-y` holding rows (two or more, or one with `v-for`): List and ListRow.
+ * - ui.hand-list: a `ul`, `ol`, `div` or `dl` with `divide-y` holding rows (two or more, or one with `v-for`): List and ListRow.
  * - ui.hand-card: a `div`, `section`, `article` or `aside` that is `rounded`, `border`, `bg-card` and padded: Card or Surface.
  * - ui.hand-dl: a `dl` of `dt`/`dd` pairs laid out as a grid (on the `dl` or its rows): DescriptionList.
  * - ui.hand-error: a `p` in `text-destructive` showing `errors.*` (or `errors[…]`) outside a Field, FormError or Alert: Field shows its own error, FormError shows an error that belongs to no input.
@@ -74,7 +74,7 @@ final class HandRolled
 
     private function list(VueTemplate $node): ?string
     {
-        if (! in_array($node->tag, ['ul', 'ol', 'div'], true) || ! $node->hasUtility('~^divide-y$~')) {
+        if (! in_array($node->tag, ['ul', 'ol', 'div', 'dl'], true) || ! $node->hasUtility('~^divide-y$~')) {
             return null;
         }
         $rows = array_filter($node->flow(), fn (VueTemplate|string $child): bool => $child instanceof VueTemplate);

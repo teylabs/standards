@@ -235,3 +235,9 @@ test('the settings report finds a module page a settings route renders, not only
         (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
     }
 });
+
+test('ui.hand-list flags a divide-y dl of rows, not a stacked dl without dividers ([L] Bluecone)', function () {
+    $rows = '<div><dt>Wix</dt><dd>a</dd></div><div><dt>WPForms</dt><dd>b</dd></div>';
+    expect(handRolledFindings('ui.hand-list', ['resources/js/pages/Form/Page.vue' => "<template>\n  <dl class=\"flex flex-col divide-y\">{$rows}</dl>\n</template>\n"]))->toBe(['resources/js/pages/Form/Page.vue:2'])
+        ->and(handRolledFindings('ui.hand-list', ['resources/js/pages/Form/Page.vue' => "<template>\n  <dl class=\"flex flex-col gap-2\">{$rows}</dl>\n</template>\n"]))->toBe([]);
+});
