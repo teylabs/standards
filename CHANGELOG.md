@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.1 - 2026-12-22
+
+### Changed
+
+- **`telescope.config` names two more redaction gaps** ([L] Bluecone). A redactor must also mask a code, state or signature in a link URL-encoded inside another link (`?redirect_uri=`, `?intended=`), and JSON bodies stored as text that start with `[`. The message now points to the starter's `TelescopeServiceProvider::redact` and its tests. The check still verifies only that a redactor runs; the app's tests prove what it covers.
+
 ## v0.38.0 - 2026-12-22
 
 ### Changed
