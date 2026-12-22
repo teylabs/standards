@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.37.7 - 2026-12-22
+
+### Fixed
+
+- **Rule 21 no longer reads a noun that starts with a verb as a verb URI** ([L] Hubvertical). `households/{household}/documents` was flagged because `documents` starts with `do`. A verb must now be the whole last segment or start it before a hyphen (`mark-paid`); `download` is named as a verb so it stays flagged.
+
 ## v0.37.6 - 2026-12-22
 
 ### Fixed

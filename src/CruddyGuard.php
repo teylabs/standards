@@ -42,7 +42,7 @@ final class CruddyGuard
 {
     public const ACTIONS = ['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'];
 
-    private const VERBS = 'toggle|mark|approve|reorder|duplicate|copy|publish|restore|do';
+    private const VERBS = 'toggle|mark|approve|reorder|duplicate|copy|publish|restore|download|do';
 
     /**
      * @param  array<int, string>  $controllerRoots  e.g. 'app/Http/Controllers', 'app/Modules/*\/Controllers'
@@ -490,7 +490,7 @@ final class CruddyGuard
             $violations[] = ['kind' => 'resource-route', 'file' => $file, 'subject' => "{$match[1]}({$match[3]})"];
         }
 
-        preg_match_all("/Route::(?:post|put|patch|delete)\(\s*(['\"])([^'\"]*\/(?:".self::VERBS.")[-\w]*)\\1/", $source, $verbUris, PREG_SET_ORDER);
+        preg_match_all("/Route::(?:post|put|patch|delete)\(\s*(['\"])([^'\"]*\/(?:".self::VERBS.")(?:-[-\w]*)?)\\1/", $source, $verbUris, PREG_SET_ORDER);
 
         foreach ($verbUris as $match) {
             $violations[] = ['kind' => 'verb-uri', 'file' => $file, 'subject' => $match[2]];

@@ -299,3 +299,16 @@ test('an advisory rule skips with a message naming standards:check and the opt-i
 
     expect(fn () => $preset->assert('media.image-api'))->toThrow(SkippedWithMessageException::class, 'advisory rule; see standards:check (opt in with Configuration::$optionalRules; ');
 });
+
+test('rule 21 reads a verb only as the whole last segment or its hyphenated start: documents is a noun, download and mark-paid are verbs ([L] Hubvertical)', function () {
+    $base = sys_get_temp_dir().'/standards-verb-uri-'.bin2hex(random_bytes(6));
+    mkdir($base.'/routes', 0777, true);
+    file_put_contents($base.'/routes/web.php', "<?php\nRoute::post('households/{household}/documents', fn () => null);\nRoute::post('households/{household}/download', fn () => null);\nRoute::post('invoices/{invoice}/mark-paid', fn () => null);\n");
+    try {
+        $guard = new Tey\Standards\CruddyGuard($base, ['app/Http/Controllers'], ['routes']);
+        $subjects = array_column(array_filter($guard->run()["violations"], fn (array $v): bool => $v["kind"] === "verb-uri"), 'subject');
+        expect($subjects)->toBe(['households/{household}/download', 'invoices/{invoice}/mark-paid']);
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
