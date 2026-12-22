@@ -20,7 +20,7 @@ final readonly class SettingsReport
 {
     /** The rules the settings frame answers to (KIT-SettingsFrame, FRM-15 and the ui.* rules settings pages use). */
     public const RULES = [
-        'ui.module-settings-layout', 'ui.hand-list', 'ui.raw-controls', 'ui.hand-error', 'ui.destructive-confirm',
+        'ui.module-settings-layout', 'ui.hand-list', 'ui.hand-dl', 'ui.raw-controls', 'ui.hand-error', 'ui.destructive-confirm',
         'ui.one-primary', 'ui.connection-card', 'ui.menu-icons',
     ];
 
