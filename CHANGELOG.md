@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.39.3 - 2026-12-23
+
+### Fixed
+
+- **The `telescope.config` preflight row accepts a closure filter** ([L] Teylabs via Fleet #11679). It recognised only an arrow-function `Telescope::filter` calling a redactor, so a correct `function (...) { ...; $this->redact($entry); return ...; }` filter failed `standards:preflight --strict` and turned app CI red. The row now reads the whole filter argument and passes when it calls a redactor anywhere inside; a redactor defined outside the filter but not called from it still fails.
+
 ## v0.39.2 - 2026-12-23
 
 ### Fixed

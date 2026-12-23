@@ -248,7 +248,8 @@ final readonly class StarterCheck implements Check
         // hideRequestParameters/hideResponseParameters mask only exact top-level paths, so OAuth state and signed-link signatures in URLs,
         // the session snapshot, OAuth token responses and nested passwords are stored as written ([L] Ops, ops#782). The filter must
         // pass every entry through the app's own redactor first (TalkingFeed 0ff96c2: Telescope::filter(fn ($e) => self::keeps(self::redact($e), ...))).
-        if (! preg_match('/Telescope::filter\(\s*fn\s*\([^)]*\)[^;]*\bredact\w*\s*\(/i', $provider)) {
+        // The whole filter argument, arrow function or closure with a body (Teylabs before 5dee437), balanced by parentheses.
+        if (! preg_match('/Telescope::filter(\((?:[^()]++|(?1))*\))/', $provider, $filter) || ! preg_match('/\bredact\w*\s*\(/i', $filter[1])) {
             $fails[] = 'Telescope stores entries unredacted: its hide* lists cover only exact top-level paths, so secrets reach the database. Pass every entry through a redactor inside Telescope::filter that masks, by name and at any depth: payload and response fields, headers (authorization, cookie, x-api-key and the like) and URL query parameters (code, state, signature, token, key, apikey, X-Amz-Signature and the like), including links URL-encoded in another link and query strings split by &amp;. Decode JSON text bodies that start with { or [ and replace any that fail to decode. Mask every session value, and drop query entries that touch the sessions table or name a credential column (password, remember_token, tokens or secrets), since Telescope writes bound values into the stored SQL. Add the app\'s own bearer-token names too (a review link\'s token parameter, a token-lookup column): they are app-specific, so no default list knows them. Test each kind; the starter\'s TelescopeServiceProvider::redact shows it.';
         }
 
