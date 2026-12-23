@@ -9,7 +9,7 @@ use Tey\Standards\Conformance;
 use Tey\Standards\Enforcement\Gate;
 
 /** @param array<string, string> $files project-relative path => contents */
-function polishFindings(string $rule, array $files): array
+function polishFindings(string $rule, array $files, array $confirms = []): array
 {
     $base = sys_get_temp_dir().'/standards-polish-'.bin2hex(random_bytes(6));
     foreach ($files as $path => $body) {
@@ -27,7 +27,7 @@ function polishFindings(string $rule, array $files): array
             viewModelRoots: [], viewModelBases: [], typedViewModel: '', viewModelSuffix: 'ViewModel',
             pageRoots: [], pageScaffolds: [], placements: [], retired: [], discoveryRoots: [],
             developmentNamespaces: [], safeAttributes: [], mediaTrait: '', mediaInterface: '',
-            frontendRoots: ['resources/js'],
+            frontendRoots: ['resources/js'], uiConfirmComponents: $confirms,
         )))->violations($rule));
     } finally {
         (new Filesystem)->deleteDirectory($base);
@@ -153,7 +153,13 @@ test('ui.destructive-confirm flags a destructive one-click button or submit outs
         '<Button @click="save">End date</Button>',
         '<Button @click="add">Add holidays</Button>',
         '<Button>Remove</Button>',
+        '<dialog ref="confirm"><Button @click="remove">Delete file</Button></dialog>',
     ] as $body) {
         expect(polishFindings(UiPolish::DESTRUCTIVE_CONFIRM, $page($body)))->toBe([], $body);
     }
+
+    // A Bakery app's own confirm counts only once the app lists it.
+    $sheet = $page('<ConfirmSheet><Button @click="destroy">Delete</Button></ConfirmSheet>');
+    expect(polishFindings(UiPolish::DESTRUCTIVE_CONFIRM, $sheet))->toBe(['resources/js/pages/A/Page.vue:2'])
+        ->and(polishFindings(UiPolish::DESTRUCTIVE_CONFIRM, $sheet, ['ConfirmSheet']))->toBe([]);
 });

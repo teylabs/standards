@@ -100,14 +100,14 @@ final class UiPolish
     private const DESTRUCTIVE_LABEL = '~^\\s*(?:disable|turn off|regenerate|cancel (?:plan|subscription|membership)|end (?!date\\b)\\w+|remove|delete|revoke)\\b~i';
 
     /** Kit parts that already confirm, or a dialog whose own button is the confirm. */
-    private const CONFIRMS = ['Dialog', 'DialogContent', 'DialogFooter', 'AlertDialog', 'AlertDialogContent', 'ConfirmDialog', 'ConfirmationModal', 'DropdownConfirm', 'DropdownDelete', 'Modal'];
+    private const CONFIRMS = ['Dialog', 'DialogContent', 'DialogFooter', 'AlertDialog', 'AlertDialogContent', 'ConfirmDialog', 'ConfirmationModal', 'DropdownConfirm', 'DropdownDelete', 'Modal', 'dialog'];
 
     /** A Button or button (or a FormCard submit) labelled as destructive that acts on one click, outside any kit confirm. */
     private function unconfirmed(string $path, VueTemplate $template): array
     {
         $found = [];
         foreach ($template->descendants() as $node) {
-            if ($node->closest(self::CONFIRMS) !== null || $node->has('confirm') || $node->has(':confirm')) {
+            if ($node->closest([...self::CONFIRMS, ...$this->config->uiConfirmComponents]) !== null || $node->has('confirm') || $node->has(':confirm')) {
                 continue;
             }
             $label = match (true) {
@@ -123,7 +123,7 @@ final class UiPolish
             if (preg_match('~confirm|open|show|ask~i', $handler) === 1) {
                 continue;
             }
-            $found[] = ['target' => $path, 'check' => "destructive action \"{$label}\" runs on one click: put it behind the kit's Dialog or DropdownConfirm, saying whether it can be undone", 'line' => $node->line];
+            $found[] = ['target' => $path, 'check' => "destructive action \"{$label}\" runs on one click: put it behind a confirm (the kit's Dialog or DropdownConfirm, or your own listed in uiConfirmComponents), saying whether it can be undone", 'line' => $node->line];
         }
 
         return $found;

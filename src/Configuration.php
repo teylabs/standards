@@ -41,6 +41,7 @@ final readonly class Configuration
      * @param  list<string>  $uiExternalIcons
      * @param  list<string>  $uiExternalLabelComponents  components that render the external icon themselves
      * @param  list<string>  $uiToastRenderers  project-relative files allowed to import the toast library
+     * @param  list<string>  $uiConfirmComponents  the app's own confirm components (a Bakery ConfirmSheet): ui.destructive-confirm accepts an action inside one
      * @param  list<string>  $testBasePaths
      * @param  list<string>  $testRoots  where the test files live, for the php-tag rule (globs allowed)
      * @param  list<string>  $securityExemptRoots  project-relative folders `preset security` leaves out: seeders and factories use rand()/mt_rand() for fake data, which is normal there (app code stays checked)
@@ -130,6 +131,7 @@ final readonly class Configuration
         public string $mcpManifest = 'docs/mcp-capabilities.json',
         public array $uiExternalLabelComponents = [],
         public array $uiToastRenderers = [],
+        public array $uiConfirmComponents = [],
         public array $controllerNonOperationNamespaces = ['Data'],
         /** @var list<string> classes that fail to load; set by the gate's load probe and skipped by the checks */
         public array $unloadable = [],
