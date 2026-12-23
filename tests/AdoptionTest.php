@@ -380,14 +380,19 @@ test('a Bakery row is adopted by its files, or by bakery.json when its files car
     mkdir($directory.'/app', 0777, true);
     file_put_contents($directory.'/app/Clients.php', "<?php\n");
     $signal = ['kind' => 'file-name', 'globs' => ['Clients.php']];
-    $inventory = Inventory::fromArray(['format' => 1, 'package' => ['composer' => 'butter/bakery'], 'nonSurfaces' => [],
+    file_put_contents($directory.'/package.json', '{"dependencies":{"reka-ui":"^2.0"}}');
+    $inventory = Inventory::fromArray(['format' => 1, 'package' => ['composer' => 'butter/bakery'], 'nonSurfaces' => [], 'features' => ['core' => ['npm' => ['reka-ui']]],
         'facts' => [['id' => 'bakery.index-simple', 'description' => 'x', 'computed' => ['signals' => [$signal]]]],
         'surfaces' => [['id' => 'index-simple', 'layer' => 'backend', 'group' => 'data', 'label' => 'Index', 'feature' => 'core', 'applies' => 'bakery.index-simple', 'uses' => ['files' => ['app/QuerySimpleClients.php']], 'handRolled' => [], 'docs' => 'README.md', 'status' => 'stable']],
     ], 'test', 'bundled');
     $row = function () use ($directory, $inventory): array {
         $config = adoptionConfiguration($directory);
 
-        return (new Scanner(new App($directory, $config), [$inventory], $config, new DateTimeImmutable('2026-10-29')))->report()['rows'][0];
+        $report = (new Scanner(new App($directory, $config), [$inventory], $config, new DateTimeImmutable('2026-10-29')))->report();
+        // The bundled inventory's own feature packages (the starter kit's baseline) are the reference's, never gaps.
+        expect($report['gaps'])->toBe([]);
+
+        return $report['rows'][0];
     };
 
     try {
@@ -396,7 +401,7 @@ test('a Bakery row is adopted by its files, or by bakery.json when its files car
         file_put_contents($directory.'/bakery.json', '{"bakery":"0.75.0","recipes":{"bakery/index-simple":[{"name":"Clients","options":{}}]}}');
         expect($row())->toMatchArray(['status' => 'adopted', 'evidence' => [['file' => 'bakery.json', 'line' => null, 'detail' => 'records bakery/index-simple']]]);
     } finally {
-        array_map('unlink', [$directory.'/bakery.json', $directory.'/app/Clients.php']);
+        array_map('unlink', [$directory.'/bakery.json', $directory.'/app/Clients.php', $directory.'/package.json']);
         rmdir($directory.'/app');
         rmdir($directory);
     }

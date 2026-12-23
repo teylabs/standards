@@ -3,6 +3,58 @@
     "package": {
         "composer": "butter/bakery"
     },
+    "features": {
+        "core": {
+            "npm": [
+                "@inertiajs/core",
+                "@inertiajs/vite",
+                "@inertiajs/vue3",
+                "@inertiaui/modal-vue",
+                "@inertiaui/notifications-vue",
+                "@laravel/converse-vue",
+                "@laravel/passkeys",
+                "@lucide/vue",
+                "@tailwindcss/vite",
+                "@vueuse/core",
+                "class-variance-authority",
+                "clsx",
+                "laravel-vite-plugin",
+                "patch-package",
+                "reka-ui",
+                "tailwind-merge",
+                "tailwindcss",
+                "tw-animate-css",
+                "vite-plus",
+                "vue",
+                "vue-input-otp",
+                "vue-sonner"
+            ],
+            "hostUi": [
+                "alert",
+                "avatar",
+                "badge",
+                "breadcrumb",
+                "button",
+                "card",
+                "checkbox",
+                "collapsible",
+                "dialog",
+                "dropdown-menu",
+                "input",
+                "input-otp",
+                "label",
+                "navigation-menu",
+                "select",
+                "separator",
+                "sheet",
+                "sidebar",
+                "skeleton",
+                "sonner",
+                "spinner",
+                "tooltip"
+            ]
+        }
+    },
     "facts": [
         {
             "id": "bakery.account-menu",
@@ -283,7 +335,6 @@
                             "UpdateAiKeyRequest.php",
                             "AiKey.php",
                             "AiKeyUsage.php",
-                            "Ai.php",
                             "AiFeatures.php",
                             "AiUnavailable.php",
                             "FallbackCompletion.php",
@@ -396,7 +447,6 @@
                             "SaveAlertSettingsRequest.php",
                             "SnoozeAlertRequest.php",
                             "NotifyAlert.php",
-                            "Alert.php",
                             "AlertSetting.php",
                             "AlertRaised.php",
                             "AlertPolicy.php",
@@ -641,11 +691,9 @@
                             "StripeWebhookController.php",
                             "EnsureWorkspaceWritable.php",
                             "BillingCheckoutRequest.php",
-                            "Billing.php",
                             "BillingInvoice.php",
                             "BillingPlans.php",
                             "CashierBilling.php",
-                            "Entitlements.php",
                             "FakeBilling.php",
                             "StripeIntegration.php",
                             "UnsetBilling.php",
@@ -804,7 +852,6 @@
                             "MoveBookingTool.php",
                             "SaveBookingHoursTool.php",
                             "SaveMeetingTypeTool.php",
-                            "Booking.php",
                             "MeetingType.php",
                             "StaffException.php",
                             "StaffHours.php",
@@ -1726,7 +1773,6 @@
                             "AcceptDraft.php",
                             "AiExtractor.php",
                             "DiscardDraft.php",
-                            "Extractor.php",
                             "InboundDriver.php",
                             "InboundEmailPolicy.php",
                             "InboundMessage.php",
@@ -2114,7 +2160,6 @@
                             "LinkImportRowRequest.php",
                             "StoreImportRequest.php",
                             "ApplyImportJob.php",
-                            "Import.php",
                             "ImportRow.php",
                             "ImportPolicy.php",
                             "DispatchJobImport.php",
@@ -3687,15 +3732,9 @@
                             "RefreshOAuthToken.php",
                             "StartOAuthCheck.php",
                             "StartOAuthConnection.php",
-                            "OAuthConnectionData.php",
                             "CheckOAuthConnection.php",
                             "RefreshOAuthConnection.php",
-                            "OAuthConnection.php",
-                            "OAuthConnectionPolicy.php",
                             "FakeOAuthProvider.php",
-                            "OAuthProvider.php",
-                            "OAuthRefused.php",
-                            "OAuthTokens.php",
                             "TallybookProvider.php"
                         ],
                         "except": [
@@ -3840,10 +3879,8 @@
                     {
                         "kind": "file-name",
                         "globs": [
-                            "Document.php",
                             "MpdfPackageRenderer.php",
-                            "MpdfRenderer.php",
-                            "Renderer.php"
+                            "MpdfRenderer.php"
                         ],
                         "except": [
                             "app/Support/Pdf/Document.php",
@@ -4732,7 +4769,6 @@
                             "ResendWebhookController.php",
                             "ResendEvent.php",
                             "CheckedIntegration.php",
-                            "Integration.php",
                             "ProbeResult.php",
                             "ResendIntegration.php",
                             "ResendSignatureValidator.php"
@@ -5874,7 +5910,6 @@
                             "InviteUserRequest.php",
                             "TeamTableRequest.php",
                             "TeamVersionRequest.php",
-                            "Impersonation.php",
                             "UserInvitation.php",
                             "UserInvited.php",
                             "UserPolicy.php",
@@ -6209,11 +6244,9 @@
                             "StripeWebhookController.php",
                             "EnsureWorkspaceWritable.php",
                             "BillingCheckoutRequest.php",
-                            "Billing.php",
                             "BillingInvoice.php",
                             "BillingPlans.php",
                             "CashierBilling.php",
-                            "Entitlements.php",
                             "FakeBilling.php",
                             "StripeIntegration.php",
                             "UnsetBilling.php",
@@ -6617,7 +6650,6 @@
                     {
                         "kind": "file-name",
                         "globs": [
-                            "Toastable.php",
                             "WorkspaceMenu.php",
                             "WorkspaceSwitcher.vue"
                         ],
@@ -6650,7 +6682,6 @@
                         "kind": "file-name",
                         "globs": [
                             "SheetWorkbook.php",
-                            "Spreadsheets.php",
                             "WorkbookSheet.php"
                         ],
                         "except": [
@@ -6946,7 +6977,6 @@
                         "UpdateAiKeyRequest.php",
                         "AiKey.php",
                         "AiKeyUsage.php",
-                        "Ai.php",
                         "AiFeatures.php",
                         "AiUnavailable.php",
                         "FallbackCompletion.php",
@@ -7057,7 +7087,6 @@
                         "SaveAlertSettingsRequest.php",
                         "SnoozeAlertRequest.php",
                         "NotifyAlert.php",
-                        "Alert.php",
                         "AlertSetting.php",
                         "AlertRaised.php",
                         "AlertPolicy.php",
@@ -7324,11 +7353,9 @@
                         "StripeWebhookController.php",
                         "EnsureWorkspaceWritable.php",
                         "BillingCheckoutRequest.php",
-                        "Billing.php",
                         "BillingInvoice.php",
                         "BillingPlans.php",
                         "CashierBilling.php",
-                        "Entitlements.php",
                         "FakeBilling.php",
                         "StripeIntegration.php",
                         "UnsetBilling.php",
@@ -7488,7 +7515,6 @@
                         "MoveBookingTool.php",
                         "SaveBookingHoursTool.php",
                         "SaveMeetingTypeTool.php",
-                        "Booking.php",
                         "MeetingType.php",
                         "StaffException.php",
                         "StaffHours.php",
@@ -8503,7 +8529,6 @@
                         "AcceptDraft.php",
                         "AiExtractor.php",
                         "DiscardDraft.php",
-                        "Extractor.php",
                         "InboundDriver.php",
                         "InboundEmailPolicy.php",
                         "InboundMessage.php",
@@ -8935,7 +8960,6 @@
                         "LinkImportRowRequest.php",
                         "StoreImportRequest.php",
                         "ApplyImportJob.php",
-                        "Import.php",
                         "ImportRow.php",
                         "ImportPolicy.php",
                         "DispatchJobImport.php",
@@ -10591,15 +10615,9 @@
                         "RefreshOAuthToken.php",
                         "StartOAuthCheck.php",
                         "StartOAuthConnection.php",
-                        "OAuthConnectionData.php",
                         "CheckOAuthConnection.php",
                         "RefreshOAuthConnection.php",
-                        "OAuthConnection.php",
-                        "OAuthConnectionPolicy.php",
                         "FakeOAuthProvider.php",
-                        "OAuthProvider.php",
-                        "OAuthRefused.php",
-                        "OAuthTokens.php",
                         "TallybookProvider.php"
                     ],
                     "except": [
@@ -10767,10 +10785,8 @@
                 {
                     "kind": "file-name",
                     "globs": [
-                        "Document.php",
                         "MpdfPackageRenderer.php",
-                        "MpdfRenderer.php",
-                        "Renderer.php"
+                        "MpdfRenderer.php"
                     ],
                     "except": [
                         "app/Support/Pdf/Document.php",
@@ -11696,7 +11712,6 @@
                         "ResendWebhookController.php",
                         "ResendEvent.php",
                         "CheckedIntegration.php",
-                        "Integration.php",
                         "ProbeResult.php",
                         "ResendIntegration.php",
                         "ResendSignatureValidator.php"
@@ -12906,7 +12921,6 @@
                         "InviteUserRequest.php",
                         "TeamTableRequest.php",
                         "TeamVersionRequest.php",
-                        "Impersonation.php",
                         "UserInvitation.php",
                         "UserInvited.php",
                         "UserPolicy.php",
@@ -13261,11 +13275,9 @@
                         "StripeWebhookController.php",
                         "EnsureWorkspaceWritable.php",
                         "BillingCheckoutRequest.php",
-                        "Billing.php",
                         "BillingInvoice.php",
                         "BillingPlans.php",
                         "CashierBilling.php",
-                        "Entitlements.php",
                         "FakeBilling.php",
                         "StripeIntegration.php",
                         "UnsetBilling.php",
@@ -13649,7 +13661,6 @@
                 {
                     "kind": "file-name",
                     "globs": [
-                        "Toastable.php",
                         "WorkspaceMenu.php",
                         "WorkspaceSwitcher.vue"
                     ],
@@ -13685,7 +13696,6 @@
                     "kind": "file-name",
                     "globs": [
                         "SheetWorkbook.php",
-                        "Spreadsheets.php",
                         "WorkbookSheet.php"
                     ],
                     "except": [

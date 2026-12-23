@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.39.1 - 2026-12-23
+
+### Fixed
+
+- **The bundled Bakery inventory moves to Bakery v0.75.1, and its features count.** v0.75.1 declares the starter kit's shadcn primitives and packages in `features.core` and drops one-word class names as hand-rolled signals (a `Document.php` no longer marks `pdf-reports` hand-rolled). The scanner read features only from installed packages, so the Bakery's never applied; a bundled inventory's features now count. On Hubvertical with a stamp, gaps drop from 109 to 1.
+
 ## v0.39.0 - 2026-12-23
 
 ### Added
