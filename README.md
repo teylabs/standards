@@ -1169,6 +1169,7 @@ All options below are trailing named constructor arguments. Defaults preserve op
 | `uiToastModule`           | `app/UI/resources/js/Notification/NotificationCenter.vue`                                   |
 | `uiNotificationCenter`    | `app/UI/resources/js/Notification/NotificationCenter.vue`                                   |
 | `uiToastRenderers`        | `[]`; extra project-relative files allowed to import the toast library because they render the toaster. Callers elsewhere still fail. |
+| `uiConfirmComponents`     | `[]`; the app's own confirm components, such as a Bakery app's, that `ui.destructive-confirm` accepts like the kit's Dialog. A native `<dialog>` always counts. |
 
 These defaults name the cookbook kit. A host with a Dropzone or notify adapter sets its own exact project-relative owner paths. Optional checks can expose existing kit debt: enabling `ui dropzone` does not exempt other file-input components automatically.
 

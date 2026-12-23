@@ -900,7 +900,7 @@ final class Scanner
             foreach ($targets as $key) {
                 $mapped[$key][] = $evidence;
             }
-            if ($targets === []) {
+            if ($targets === [] && ! $this->app->npmDevOnly($package)) {
                 $gaps[] = ['subject' => 'npm:'.$package, 'kind' => 'library', ...$evidence, 'files' => [$evidence]];
             }
         }
