@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.40.0 - 2026-12-23
+
+### Added
+
+- **`ui.wording`, a word-list linter for UI text** (Jasper, Dec 23). It flags "e.g.", "click"/"tap", "please" and "View all" in a Vue template's visible text and text attributes (label, description, placeholder, title, submit-label, aria-label, help, hint, empty-text) and in PHP Action labels, each with its fix. Code, bindings, handlers and `{{ }}` expressions are never read. Filament-only apps are skipped. Advisory until an app opts in. Length stays with `ui.action-label-length`; grade-level and the help-text decision tree come later.
+
 ## v0.39.3 - 2026-12-23
 
 ### Fixed

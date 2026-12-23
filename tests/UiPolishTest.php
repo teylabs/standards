@@ -94,6 +94,21 @@ test('ui.action-label-length flags labels over 24 characters or 4 words', functi
     ]))->toBe(['app/Rows.php:2', 'app/Rows.php:5']);
 });
 
+test('ui.wording flags e.g., click or tap, please and View all in visible text, text attributes and Action labels, never in code', function () {
+    $vue = "<template>\n<div v-if=\"count > 1\" @click=\"open\" class=\"tap-target\">\n<p>Use a short name, e.g. Main office.</p>\n<Input placeholder=\"Please enter a name\" :label=\"clickLabel\" />\n<Link>View all</Link>\n<p>{{ tapCount }} saved</p>\n<p>Select a row to open it.</p>\n<Button>Click here</Button>\n</div>\n</template>\n<script setup>\nconst click = () => 'please';\n</script>\n";
+    expect(polishFindings(UiPolish::WORDING, [
+        'resources/js/pages/A/Page.vue' => $vue,
+        'app/Rows.php' => "<?php\n\$a = new Action('View all', \$u, 'get');\n\$b = new Action('All invoices', \$u, 'get');\n",
+    ]))->toBe(['app/Rows.php:2', 'resources/js/pages/A/Page.vue:3', 'resources/js/pages/A/Page.vue:4', 'resources/js/pages/A/Page.vue:5', 'resources/js/pages/A/Page.vue:8']);
+});
+
+test('ui.wording skips a Filament-only app', function () {
+    expect(polishFindings(UiPolish::WORDING, [
+        'composer.json' => '{"require":{"filament/filament":"^4.0"}}',
+        'resources/js/pages/A/Page.vue' => "<template>\n<p>Please wait</p>\n</template>\n",
+    ]))->toBe([]);
+});
+
 test('ui.dismiss-placement flags an Alert whose dismiss is not directly before its primary', function () {
     expect(polishFindings(UiPolish::DISMISS_PLACEMENT, [
         'resources/js/pages/A/Page.vue' => "<template>\n<Alert>\n<Button variant=\"ghost\">Dismiss</Button>\n<p>x</p>\n<Button>Add holidays</Button>\n</Alert>\n<Banner>\n<div><Button variant=\"ghost\">Dismiss</Button><Button>Fix</Button></div>\n</Banner>\n<Alert>\n<div><Button>Go</Button><Button variant=\"ghost\">Cancel</Button></div>\n</Alert>\n</template>\n",

@@ -23,6 +23,8 @@ use Tey\Standards\Source;
  * - ui.action-label-length: a PHP Action descriptor's literal label is over 24 characters or 4 words, so it may not fit one line at 390 px.
  * - ui.dismiss-placement: in a kit Alert or Banner holding a dismiss (Dismiss, Cancel, Not now, Close) and a filled primary Button, the two
  *   sit in one group with the dismiss directly before the primary.
+ * - ui.wording: UI text (Vue template text and text attributes, PHP Action labels) avoids the house word list: "e.g.", "click"/"tap",
+ *   "please" and "View all". Filament-only apps are skipped.
  * - ui.menu-icons: a PHP Action descriptor placed in a menu (`menu: true` or `priority: 'overflow'`) resolves to no icon: no `icon`, no `download`, and
  *   neither its `key` nor its label's first word is in the kit's verb map (actionIconName, kit docs/single-actions.md › Menu rows). One iconless row
  *   makes its menu mix icons, so every row is checked. Hand-placed DropdownAction rows take their icon from the action at runtime and are not read.
@@ -55,12 +57,24 @@ final class UiPolish
 
     public const MENU_ICONS = 'ui.menu-icons';
 
+    public const WORDING = 'ui.wording';
+
+    /** pattern => fix, matched case-insensitively on whole words */
+    private const WORDS = [
+        '~\\be\\.g\\.~i' => 'write "for example" or "such as" instead of "e.g."',
+        '~\\b(?:click|tap)(?:s|ped|ping|ked|king)?\\b~i' => 'name the action instead of "click" or "tap" (it reads wrong on the other device): "Select", "Choose", "Open"',
+        '~\\bplease\\b~i' => 'drop "please": say what to do',
+        '~\\bview all\\b~i' => 'name what it shows ("All invoices") instead of "View all"',
+    ];
+
+    private const TEXT_ATTRIBUTES = 'label|description|placeholder|title|submit-label|submitLabel|aria-label|help|hint|empty-text|emptyText';
+
     /** The kit's menu verb map (actionIconName in kit v0.158.0): keys, then the label's first whole word. */
     private const MENU_KEYS = ['edit', 'reopen', 're-open', 'cancel', 'decline', 'merge', 'delete', 'remove', 'download', 'payment', 'revoke', 'void', 'disconnect', 'connect', 'reconnect', 'replace', 'unlink', 'link', 'approve', 'make-active', 'resume', 'pause', 'archive', 'restore', 'send', 'publish', 'pair', 'check', 'test', 'suspend', 'reinstate', 'make-owner', 'transfer-ownership'];
 
     private const MENU_VERBS = '~^(?:Add|New|Create|Edit|Re-?open|Cancel|Decline|Merge|Delete|Remove|Download|Revoke|Void|Disconnect|Connect|Reconnect|Replace|Unlink|Link|Approve|Make active|Resume|Pause|Archive|Restore|Send|Publish|Pair|Check(?![ -](?:in|out)\\b)|Test|Suspend|Reinstate|Make owner|Transfer ownership)\\b~i';
 
-    public const RULES = [self::BREADCRUMB_LABELS, self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT, self::MENU_ICONS];
+    public const RULES = [self::BREADCRUMB_LABELS, self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT, self::MENU_ICONS, self::WORDING];
 
     private const ASIDE = ['Dialog', 'DialogContent', 'AlertDialog', 'Sheet', 'Modal', 'Drawer', 'DropdownMenu', 'DropdownMenuContent', 'Popover', 'Form', 'form', 'FormCard', 'EmptyState'];
 
@@ -85,6 +99,7 @@ final class UiPolish
             self::ACTION_LABEL_LENGTH => $this->php('~^(?:.{25,}|(?:\\S+\\s+){4}\\S.*)$~s', 'action label "%s" is over 24 characters or 4 words: shorten it to fit one line at 390 px ("Add holidays")'),
             self::BREADCRUMB_LABELS => $this->breadcrumbLabels(),
             self::DISMISS_PLACEMENT => $this->vue($this->dismissPlacement(...)),
+            self::WORDING => $this->wording(),
             self::MENU_ICONS => $this->php('~~', 'menu action "%s" has no icon: name a verb the kit maps (kit docs/single-actions.md › Menu rows) or set icon, so the menu does not mix icon and no-icon rows',
                 fn (string $rest, string $label): bool => preg_match('~\\bmenu\\s*:\\s*true\\b|\\bpriority\\s*:\\s*[\'"]overflow[\'"]~', $rest) === 1
                     && preg_match('~\\b(?:icon\\s*:\\s*[\'"][^\'"]|download\\s*:\\s*true\\b)~', $rest) !== 1
@@ -286,6 +301,49 @@ final class UiPolish
                 $text = $call[2][0];
                 if (preg_match($label, $text) === 1 && ($also === null || $also(preg_split('~\bnew\s|\bAction::~', $call[3][0])[0], $text))) {
                     $found[] = ['target' => $path, 'check' => str_replace('%s', $text, $check), 'line' => substr_count(substr($source, 0, $call[0][1]), "\n") + 1];
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    private function wording(): array
+    {
+        $composer = is_file($this->config->base.'/composer.json') ? json_decode((string) file_get_contents($this->config->base.'/composer.json'), true) : null;
+        $requires = is_array($composer['require'] ?? null) ? $composer['require'] : [];
+        if (isset($requires['filament/filament']) && ! isset($requires['inertiajs/inertia-laravel'])) {
+            return [];
+        }
+        $found = [];
+        foreach (self::WORDS as $pattern => $fix) {
+            array_push($found, ...$this->php($pattern, 'UI text "%s": '.$fix));
+        }
+        foreach ((new FrontendSource($this->config))->appFiles() as $path => $source) {
+            if (! str_ends_with($path, '.vue') || ($start = strpos($source, '<template')) === false) {
+                continue;
+            }
+            $end = strrpos($source, '</template>');
+            $template = substr($source, 0, $end === false ? strlen($source) : $end);
+            // Tags (with quoted attributes that may hold >) and the text between them; script and style blocks are never text.
+            preg_match_all('~<(script|style)\\b.*?</\\1>|<[^>"\']*(?:(?:"[^"]*"|\'[^\']*\')[^>"\']*)*>~s', $template, $tags, PREG_OFFSET_CAPTURE, $start);
+            $pieces = [];
+            $cursor = $start;
+            foreach ($tags[0] as [$tag, $offset]) {
+                $pieces[] = [substr($template, $cursor, $offset - $cursor), $cursor];
+                if (preg_match_all('~(?<![:@\\w.-])(?:'.self::TEXT_ATTRIBUTES.')="([^"]*)"~', $tag, $attributes, PREG_OFFSET_CAPTURE)) {
+                    foreach ($attributes[1] as [$value, $at]) {
+                        $pieces[] = [$value, $offset + $at];
+                    }
+                }
+                $cursor = $offset + strlen($tag);
+            }
+            foreach ($pieces as [$text, $offset]) {
+                $text = preg_replace('~\\{\\{.*?\\}\\}~s', ' ', $text) ?? '';
+                foreach (self::WORDS as $pattern => $fix) {
+                    if (preg_match($pattern, $text, $hit, PREG_OFFSET_CAPTURE) === 1) {
+                        $found[] = ['target' => $path, 'check' => 'UI text "'.trim(preg_replace('~\\s+~', ' ', $text) ?? '').'": '.$fix, 'line' => substr_count(substr($source, 0, $offset + $hit[0][1]), "\n") + 1];
+                    }
                 }
             }
         }

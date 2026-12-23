@@ -85,6 +85,7 @@ final class Conformance
         'ui.destructive-confirm' => '[ui.destructive-confirm] a destructive action\'s confirm says whether it can be undone',
         'ui.action-label-length' => '[ui.action-label-length] action labels fit one line on a phone (24 characters, 4 words)',
         'ui.breadcrumb-labels' => '[ui.breadcrumb-labels] breadcrumb titles follow the label convention (New {type}, plain Edit, sent in full)',
+        'ui.wording' => '[ui.wording] UI text avoids "e.g.", "click"/"tap", "please" and "View all"',
         'ui.menu-icons' => '[ui.menu-icons] every menu row resolves to an icon (the kit\'s verb map or its own icon), so no menu mixes icon and no-icon rows',
         'ui.dismiss-placement' => '[ui.dismiss-placement] an Alert or Banner\'s dismiss sits directly before its primary action',
         'ui.hand-list' => '[ui.hand-list] a list of rows is the kit\'s List and ListRow, not a divide-y list',
@@ -263,7 +264,7 @@ final class Conformance
             'inertia.pure' => (new Checks\InertiaPure)->violations($this->config, $this->source),
             'vm.page-size' => (new Checks\ViewModelPageSize)->violations($this->config),
             'ui.action-group', 'ui.row-actions', 'ui.page-title-dup', 'ui.no-outer-margins', 'ui.page-grid', 'ui.primitive-pointers', 'ui.row-action-label', 'ui.row-actions-declared' => (new Checks\Layout($this->config))->violations($rule),
-            'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout', 'ui.destructive-confirm', 'ui.action-label-length', 'ui.dismiss-placement', 'ui.breadcrumb-labels', 'ui.menu-icons' => (new Checks\UiPolish($this->config))->violations($rule),
+            'ui.one-primary', 'ui.row-name-link', 'ui.quiet-links', 'ui.server-labels', 'ui.module-settings-layout', 'ui.destructive-confirm', 'ui.action-label-length', 'ui.dismiss-placement', 'ui.breadcrumb-labels', 'ui.menu-icons', 'ui.wording' => (new Checks\UiPolish($this->config))->violations($rule),
             'ui.hand-list', 'ui.hand-card', 'ui.hand-dl', 'ui.hand-error', 'ui.raw-controls', 'ui.connection-card' => (new Checks\HandRolled($this->config))->violations($rule),
             default => null,
         };
