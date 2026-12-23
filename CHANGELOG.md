@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.39.0 - 2026-12-23
+
+### Added
+
+- **`standards:adoption` judges a Bakery-built app against the Bakery** (kit and Bakery convergence, Jasper, Dec 23). An app with a `bakery.json` stamp (written by Bakery v0.75.0 and later) reads the Bakery's adoption inventory, which tey/standards now bundles (Bakery v0.75.0, 159 rows), since the app removes the package after generating. Its rows count as installed; a recipe whose files carry the app's own names is adopted when `bakery.json` records it; the Bakery's own generated components are not gaps. A kit app is unchanged.
+- **Hand-rolled rules name the right reference.** In a Bakery-built app, `ui.hand-list`, `ui.hand-card`, `ui.hand-dl`, `ui.hand-error`, `ui.raw-controls` and `ui.connection-card` name the Bakery's part (its List, Card, Field or Alert, RadioCards) and skip the Bakery's own generated files.
+- **`standards:install` writes kit-free guidance in a Bakery-built app.** AGENTS.md and the Boost guideline tell it to use its own Bakery components instead of the kit's.
+
+### Changed
+
+- The `file-name` adoption signal also reads app PHP, so an inventory can name controllers, actions and data classes. No tey/kit glob matches PHP, so kit reports are unchanged.
+
 ## v0.38.7 - 2026-12-23
 
 ### Changed

@@ -143,6 +143,30 @@ test('ui.raw-controls suggests ImageChoice for a pressed button around an image,
     }
 });
 
+test('in a Bakery-built app (bakery.json) the fix names the Bakery\'s part, and the Bakery\'s own generated files are not findings', function () {
+    $base = sys_get_temp_dir().'/standards-bakery-'.bin2hex(random_bytes(4));
+    mkdir($base.'/resources/js/pages', 0777, true);
+    mkdir($base.'/resources/js/components/page', 0777, true);
+    $card = "<template>\n  <div class=\"rounded-lg border bg-card p-4\">x</div>\n</template>\n";
+    file_put_contents($base.'/resources/js/pages/Home.vue', $card);
+    file_put_contents($base.'/resources/js/components/page/Card.vue', $card);
+    $checks = function () use ($base): array {
+        $config = new Configuration(...array_replace(get_object_vars(fixtureConfiguration('Good')), ['base' => $base, 'frontendRoots' => ['resources/js']]));
+
+        return array_map(fn (array $v): string => $v['target'].' '.substr($v['check'], strpos($v['check'], 'use ')), (new Conformance($config))->violations(HandRolled::CARD));
+    };
+    try {
+        expect($checks())->toBe([
+            "resources/js/components/page/Card.vue use the kit's Card or Surface",
+            "resources/js/pages/Home.vue use the kit's Card or Surface",
+        ]);
+        file_put_contents($base.'/bakery.json', '{"bakery":"0.75.0","recipes":{}}');
+        expect($checks())->toBe(["resources/js/pages/Home.vue use the Bakery's Card"]);
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($base);
+    }
+});
+
 test('ui.raw-controls flags raw controls in any pages folder, module pages too, but not a hidden input or a component', function () {
     $page = <<<'VUE'
         <template>
