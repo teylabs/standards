@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.7 - 2026-12-23
+
+### Changed
+
+- **`standards:adoption` stops counting development npm packages as gaps** (kit and Bakery convergence, Jasper, Dec 23). A package listed only under `devDependencies` is build-time and never reaches users, so it is no longer a library gap; one also listed under `dependencies` still counts. This was 6 of Teylabs' 10 gaps and 9 of AppraisalBench's 24. The closed lists move to version 5, so reports from earlier versions are not compared like for like.
+
 ## v0.38.6 - 2026-12-23
 
 ### Fixed

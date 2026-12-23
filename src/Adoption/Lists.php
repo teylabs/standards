@@ -6,11 +6,12 @@ namespace Tey\Standards\Adoption;
 
 /**
  * The closed lists `standards:adoption` uses for direction 2 (gaps), in one versioned place. Bump VERSION whenever a list changes: the
- * report carries it, so two reports with different list versions are not compared as like for like.
+ * report carries it, so two reports with different list versions are not compared as like for like. Version 5 stops counting packages
+ * listed only under devDependencies as gaps (build-time, never shipped to users).
  */
 final class Lists
 {
-    public const VERSION = 4;
+    public const VERSION = 5;
 
     /**
      * App component file names (without `.vue`) that are generic UI building blocks. A trailing `*` is a prefix match; anything else is

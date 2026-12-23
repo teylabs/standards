@@ -266,6 +266,15 @@ final class App
         return [...(is_array($package['devDependencies'] ?? null) ? $package['devDependencies'] : []), ...(is_array($package['dependencies'] ?? null) ? $package['dependencies'] : [])];
     }
 
+    /** Whether a package.json package is listed only under devDependencies: build-time, so never an adoption gap. */
+    public function npmDevOnly(string $package): bool
+    {
+        $json = $this->json('package.json') ?? [];
+
+        return is_array($json['devDependencies'] ?? null) && array_key_exists($package, $json['devDependencies'])
+            && ! (is_array($json['dependencies'] ?? null) && array_key_exists($package, $json['dependencies']));
+    }
+
     public function npmName(): ?string
     {
         $name = ($this->json('package.json') ?? [])['name'] ?? null;
