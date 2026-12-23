@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tey\Standards\Checks;
 
+use Tey\Standards\Adoption\Bakery;
 use Tey\Standards\Configuration;
 
 /**
@@ -37,7 +38,19 @@ final class HandRolled
 
     private const KIT_CONTROL = ['input' => 'Input', 'button' => 'Button', 'select' => 'Select', 'textarea' => 'Textarea', 'label' => 'Field'];
 
-    public function __construct(private readonly Configuration $config) {}
+    /** @var list<string>|null the Bakery's generated files when the app carries a bakery.json stamp, else null (a kit app) */
+    private readonly ?array $bakery;
+
+    public function __construct(private readonly Configuration $config)
+    {
+        $this->bakery = Bakery::files($config->base);
+    }
+
+    /** The reference the fix names: the Bakery's part in a Bakery-built app, the kit's otherwise. */
+    private function part(string $kit, string $bakery): string
+    {
+        return $this->bakery === null ? "the kit's {$kit}" : "the Bakery's {$bakery}";
+    }
 
     /** @return list<array{target: string, check: string, line: int}> */
     public function violations(string $rule): array
@@ -47,7 +60,7 @@ final class HandRolled
         }
         $found = [];
         foreach ((new FrontendSource($this->config))->appFiles() as $path => $source) {
-            if (! str_ends_with($path, '.vue') || ($template = VueTemplate::parse($source)) === null) {
+            if (! str_ends_with($path, '.vue') || in_array($path, $this->bakery ?? [], true) || ($template = VueTemplate::parse($source)) === null) {
                 continue;
             }
             if ($rule === self::RAW_CONTROLS && ! str_contains('/'.$path, '/pages/')) {
@@ -80,7 +93,7 @@ final class HandRolled
         $rows = array_filter($node->flow(), fn (VueTemplate|string $child): bool => $child instanceof VueTemplate);
         $repeated = array_filter($node->elements(), fn (VueTemplate $child): bool => $child->has('v-for')) !== [];
 
-        return count($rows) >= 2 || $repeated ? "hand-rolled list ({$node->tag} with divide-y rows): use the kit's List and ListRow" : null;
+        return count($rows) >= 2 || $repeated ? "hand-rolled list ({$node->tag} with divide-y rows): use ".$this->part('List and ListRow', 'List') : null;
     }
 
     private function card(VueTemplate $node): ?string
@@ -90,7 +103,7 @@ final class HandRolled
         }
 
         return $node->hasUtility('~^rounded(?:-.+)?$~') && $node->hasUtility('~^border$~') && $node->hasUtility('~^bg-card$~') && $node->hasUtility('~^p[xy]?-~')
-            ? "hand-rolled card ({$node->tag}, rounded, bordered, bg-card and padded): use the kit's Card or Surface"
+            ? "hand-rolled card ({$node->tag}, rounded, bordered, bg-card and padded): use ".$this->part('Card or Surface', 'Card')
             : null;
     }
 
@@ -101,7 +114,7 @@ final class HandRolled
         }
         $grid = $node->hasUtility('~^grid$~') || array_filter($node->elements(), fn (VueTemplate $row): bool => $row->hasUtility('~^grid$~')) !== [];
 
-        return $grid ? "hand-rolled description list (a dl grid of terms and values): use the kit's DescriptionList" : null;
+        return $grid ? "hand-rolled description list (a dl grid of terms and values): use ".$this->part('DescriptionList', 'DescriptionList') : null;
     }
 
     private function error(VueTemplate $node): ?string
@@ -111,7 +124,7 @@ final class HandRolled
         }
 
         return preg_match('~\berrors(?:\??\.|\[)~', $node->attributes.' '.$node->text()) === 1
-            ? "hand-rolled field error (a p in text-destructive showing errors): use the kit's Field (which shows its control's error), FormError (for an error that belongs to no input) or an Alert"
+            ? "hand-rolled field error (a p in text-destructive showing errors): use ".$this->part("Field (which shows its control's error), FormError (for an error that belongs to no input) or an Alert", "Field (which shows its control's error) or Alert")
             : null;
     }
 
@@ -143,7 +156,7 @@ final class HandRolled
         $nouns = preg_match('~current[_ ]?password|password[_ ]confirmation|confirm password~i', $context) === 1 ? 'keys?|tokens?|secrets?|credentials?|connections?' : 'keys?|tokens?|secrets?|passwords?|credentials?|connections?';
 
         return preg_match('~\b(?:'.$nouns.')\b~i', $context) === 1
-            ? "FormCard '{$replacing[0]}' replaces a saved credential or connection with no ConnectionCard: show it in the kit's ConnectionCard"
+            ? "FormCard '{$replacing[0]}' replaces a saved credential or connection with no ConnectionCard: show it in ".$this->part('ConnectionCard', 'ConnectionCard')
             : null;
     }
 
@@ -154,9 +167,9 @@ final class HandRolled
         }
         if ($node->tag === 'button' && ($node->has('aria-pressed') || $node->bound('aria-pressed') !== null)
             && array_filter($node->descendants(), fn (VueTemplate $child): bool => $child->tag === 'img') !== []) {
-            return "raw <button> picking an image on a page: use the kit's ImageChoice (an image radiogroup)";
+            return "raw <button> picking an image on a page: use ".$this->part('ImageChoice (an image radiogroup)', 'RadioCards');
         }
 
-        return "raw <{$node->tag}> on a page: use the kit's ".self::KIT_CONTROL[$node->tag].($node->tag === 'input' ? ' (a hidden input is fine)' : '');
+        return "raw <{$node->tag}> on a page: use ".$this->part(self::KIT_CONTROL[$node->tag], self::KIT_CONTROL[$node->tag]).($node->tag === 'input' ? ' (a hidden input is fine)' : '');
     }
 }

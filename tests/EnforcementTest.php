@@ -339,6 +339,15 @@ test('the index leaves out a leaf whose required package the app lacks', functio
     expect($installer->index())->not->toContain('docket');
 });
 
+test('the index tells a Bakery-built app (bakery.json) to use its own components, and a kit app not to hand-roll a kit primitive', function () {
+    $base = ($this->app)();
+    $installer = new Installer($base, TreeCatalog::shipped());
+    expect($installer->index())->toContain('Never hand-roll a kit primitive.')->not->toContain('built from the Bakery');
+
+    file_put_contents($base.'/bakery.json', '{"bakery":"0.75.0","recipes":{"bakery/field":[]}}');
+    expect($installer->index())->toContain('This app is built from the Bakery, not tey/kit')->not->toContain('Never hand-roll a kit primitive.');
+});
+
 test('install adds a pre-push hook but never replaces someone else\'s', function () {
     $base = ($this->app)();
     (new Process(['git', 'init', '-q'], $base))->mustRun();

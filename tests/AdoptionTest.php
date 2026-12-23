@@ -358,6 +358,50 @@ test('an unreadable or invalid inventory file fails closed', function () {
     }
 });
 
+test('a Bakery app (bakery.json with recipes) reads the bundled Bakery inventory; a kit app or a bare bakery.json does not', function () {
+    $directory = sys_get_temp_dir().'/adoption-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $packages = fn (): array => array_map(fn (Inventory $i): string => $i->composer().' '.$i->origin, Scanner::inventories($directory, []));
+
+    try {
+        expect($packages())->toBe([]);
+        file_put_contents($directory.'/bakery.json', '{"bakery":"0.75.0"}');
+        expect($packages())->toBe([]);
+        file_put_contents($directory.'/bakery.json', '{"bakery":"0.75.0","recipes":{"bakery/field":[{"name":"Field","options":{}}]}}');
+        expect($packages())->toBe(['butter/bakery bundled']);
+    } finally {
+        unlink($directory.'/bakery.json');
+        rmdir($directory);
+    }
+});
+
+test('a Bakery row is adopted by its files, or by bakery.json when its files carry the app\'s own names; the bundled package counts as installed', function () {
+    $directory = sys_get_temp_dir().'/adoption-'.bin2hex(random_bytes(4));
+    mkdir($directory.'/app', 0777, true);
+    file_put_contents($directory.'/app/Clients.php', "<?php\n");
+    $signal = ['kind' => 'file-name', 'globs' => ['Clients.php']];
+    $inventory = Inventory::fromArray(['format' => 1, 'package' => ['composer' => 'butter/bakery'], 'nonSurfaces' => [],
+        'facts' => [['id' => 'bakery.index-simple', 'description' => 'x', 'computed' => ['signals' => [$signal]]]],
+        'surfaces' => [['id' => 'index-simple', 'layer' => 'backend', 'group' => 'data', 'label' => 'Index', 'feature' => 'core', 'applies' => 'bakery.index-simple', 'uses' => ['files' => ['app/QuerySimpleClients.php']], 'handRolled' => [], 'docs' => 'README.md', 'status' => 'stable']],
+    ], 'test', 'bundled');
+    $row = function () use ($directory, $inventory): array {
+        $config = adoptionConfiguration($directory);
+
+        return (new Scanner(new App($directory, $config), [$inventory], $config, new DateTimeImmutable('2026-10-29')))->report()['rows'][0];
+    };
+
+    try {
+        file_put_contents($directory.'/bakery.json', '{"bakery":"0.75.0","recipes":{"bakery/field":[]}}');
+        expect($row())->toMatchArray(['installed' => true, 'status' => 'missing', 'note' => null]);
+        file_put_contents($directory.'/bakery.json', '{"bakery":"0.75.0","recipes":{"bakery/index-simple":[{"name":"Clients","options":{}}]}}');
+        expect($row())->toMatchArray(['status' => 'adopted', 'evidence' => [['file' => 'bakery.json', 'line' => null, 'detail' => 'records bakery/index-simple']]]);
+    } finally {
+        array_map('unlink', [$directory.'/bakery.json', $directory.'/app/Clients.php']);
+        rmdir($directory.'/app');
+        rmdir($directory);
+    }
+});
+
 test('a vendor package shipping resources/adoption/surfaces.json is read, and an explicit --inventory replaces it', function () {
     $directory = sys_get_temp_dir().'/adoption-'.bin2hex(random_bytes(4));
     mkdir($directory.'/vendor/acme/reports/resources/adoption', 0777, true);

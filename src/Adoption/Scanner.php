@@ -97,18 +97,24 @@ final class Scanner
     }
 
     /**
-     * Inventories from every installed vendor package that ships one, plus explicit files (which replace a vendor file for the same package;
+     * Inventories from every installed vendor package that ships one, the bundled Bakery snapshot when the app has a bakery.json stamp, plus explicit files (which replace a vendor file for the same package;
      * two explicit files for one package fail closed). Sorted by composer name.
      *
      * @param  list<string>  $paths
      * @return list<Inventory>
      */
+    public const BAKERY = Bakery::PACKAGE;
+
     public static function inventories(string $base, array $paths): array
     {
         $byPackage = [];
         foreach (glob($base.'/vendor/*/*/'.Inventory::FILE) ?: [] as $file) {
             $inventory = Inventory::load($file, 'vendor');
             $byPackage[$inventory->composer()] = $inventory;
+        }
+        // A Bakery app removes butter/bakery after generating, so its bakery.json stamp selects the snapshot this package bundles.
+        if (! isset($byPackage[self::BAKERY]) && Bakery::recipes($base) !== null) {
+            $byPackage[self::BAKERY] = Inventory::load(Bakery::inventory(), 'bundled');
         }
         $explicit = [];
         foreach ($paths as $path) {
@@ -273,7 +279,7 @@ final class Scanner
                 'origin' => $inventory->origin,
                 'source' => $this->relative($inventory->source),
                 'version' => $this->versions[$inventory->composer()] ?? null,
-                'installed' => self::installedIn($this->app->base, $inventory->composer()),
+                'installed' => $inventory->origin === 'bundled' || self::installedIn($this->app->base, $inventory->composer()),
                 'surfaces' => count($inventory->surfaces),
             ], $this->inventories),
             'facts' => $facts,
@@ -303,7 +309,8 @@ final class Scanner
     {
         $package = $inventory->composer();
         $applies = $this->facts->holds($surface['applies'], $inventory->facts);
-        $installed = self::installedIn($this->app->base, $package) && $this->featureInstalled($package, $surface['feature']);
+        // A bundled inventory (the Bakery's) describes code the app generated and owns, so its package is never installed.
+        $installed = ($inventory->origin === 'bundled' || self::installedIn($this->app->base, $package)) && $this->featureInstalled($package, $surface['feature']);
         $signals = [];
         $uses = [];
         $note = null;
@@ -351,6 +358,10 @@ final class Scanner
             // A yielded file that uses() already cites is evidence once.
             $cited = array_column($matched, 'file');
             $uses = [...array_values(array_filter($uses, fn (array $e): bool => ! str_ends_with($e['detail'], '(file name yields to uses)') || ! in_array($e['file'], $cited, true))), ...$matched];
+            // A recipe that names its files after the app's thing (an index page, a record modal) shows adoption only in the bakery.json stamp.
+            if ($package === self::BAKERY && $uses === [] && isset(Bakery::recipes($this->app->base)['bakery/'.$surface['id']])) {
+                $uses[] = self::evidence('bakery.json', null, 'records bakery/'.$surface['id']);
+            }
         }
         $replaced = $mapped[$package.' '.$surface['id']] ?? [];
 
@@ -471,7 +482,8 @@ final class Scanner
                 break;
             case 'file-name':
                 $globMatches = $this->fileMatches(...);
-                foreach ($this->owned([...$this->app->frontend(), ...$this->app->views()]) as $path) {
+                // App PHP too: a Bakery recipe writes controllers, actions and data classes.
+                foreach ($this->owned([...$this->app->frontend(), ...$this->app->views(), ...$this->app->php()]) as $path) {
                     // `except` removes a file that an include glob matched, with the same glob semantics.
                     if (! $inScope($path) || array_filter($signal['except'] ?? [], fn (string $glob): bool => $globMatches($glob, $path)) !== []) {
                         continue;
@@ -831,8 +843,17 @@ final class Scanner
 
         $mapped = [];
         $gaps = [];
+        // A file the Bakery's inventory lists as a recipe's own output is the reference's part in a Bakery app, never a gap.
+        $bakeryFiles = [];
+        foreach ($this->inventories as $inventory) {
+            if ($inventory->composer() === self::BAKERY) {
+                foreach ($inventory->surfaces as $surface) {
+                    array_push($bakeryFiles, ...($surface['uses']['files'] ?? []));
+                }
+            }
+        }
         foreach ($this->owned($this->app->vue()) as $path) {
-            if ($this->app->page($path)) {
+            if ($this->app->page($path) || in_array($path, $bakeryFiles, true)) {
                 continue;
             }
             $source = $this->app->source($path);
