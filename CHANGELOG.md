@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.39.2 - 2026-12-23
+
+### Fixed
+
+- **Boost renders the tey/standards guideline again** ([L] Teylabs). v0.39.0's Bakery wording put `@endif` straight after a word, so Blade never compiled it and the unclosed `@if` made Boost drop the whole block (including the `standards:preflight` line) from AGENTS.md and CLAUDE.md. A test now lints every shipped guideline.
+- **`ui.destructive-confirm` accepts a FormCard whose submit slot holds a confirm**, such as a kit Dialog around its Button ([L] Teylabs, settings Delete account).
+
 ## v0.39.1 - 2026-12-23
 
 ### Fixed

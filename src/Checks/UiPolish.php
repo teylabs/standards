@@ -115,6 +115,10 @@ final class UiPolish
                 $node->tag === 'FormCard' => (string) ($node->attribute('submit-label') ?? $node->attribute('submitLabel') ?? ''),
                 default => '',
             };
+            // A FormCard whose submit slot holds a confirm (a kit Dialog around its Button) is confirmed.
+            if ($node->tag === 'FormCard' && array_filter($node->descendants(), fn (VueTemplate $child): bool => in_array($child->tag, [...self::CONFIRMS, ...$this->config->uiConfirmComponents], true)) !== []) {
+                continue;
+            }
             $acts = $node->tag === 'FormCard' || $node->has('@click') || $node->has('v-on:click') || $node->attribute('type') === 'submit' || $node->closest(['form', 'Form']) !== null;
             if ($label === '' || ! $acts || preg_match(self::DESTRUCTIVE_LABEL, $label) !== 1) {
                 continue;

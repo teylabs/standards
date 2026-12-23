@@ -154,6 +154,7 @@ test('ui.destructive-confirm flags a destructive one-click button or submit outs
         '<Button @click="add">Add holidays</Button>',
         '<Button>Remove</Button>',
         '<dialog ref="confirm"><Button @click="remove">Delete file</Button></dialog>',
+        '<FormCard submit-label="Delete account"><template #submit><Dialog variant="danger" @confirm="submit()"><Button>Delete account</Button></Dialog></template></FormCard>',
     ] as $body) {
         expect(polishFindings(UiPolish::DESTRUCTIVE_CONFIRM, $page($body)))->toBe([], $body);
     }

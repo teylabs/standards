@@ -641,3 +641,15 @@ test('with tey/mod the scaffold infers module controller roots from the layout a
         (new Filesystem)->deleteDirectory($base);
     }
 });
+
+test('every shipped Boost guideline compiles to valid PHP, so Boost never drops it', function () {
+    $compiler = new Illuminate\View\Compilers\BladeCompiler(new Illuminate\Filesystem\Filesystem, sys_get_temp_dir());
+    foreach (glob(dirname(__DIR__).'/resources/boost/guidelines/*.blade.php') ?: [] as $file) {
+        $compiled = tempnam(sys_get_temp_dir(), 'guideline');
+        file_put_contents($compiled, $compiler->compileString((string) file_get_contents($file)));
+        $lint = new Symfony\Component\Process\Process([PHP_BINARY, '-l', $compiled]);
+        $lint->run();
+        unlink($compiled);
+        expect($lint->getExitCode())->toBe(0, basename($file).': '.$lint->getOutput());
+    }
+});
