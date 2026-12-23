@@ -1124,7 +1124,7 @@ final class Scanner
         $npm = [];
         $hostUi = [];
         foreach ($this->inventories as $inventory) {
-            if (! self::installedIn($this->app->base, $inventory->composer())) {
+            if ($inventory->origin !== 'bundled' && ! self::installedIn($this->app->base, $inventory->composer())) {
                 continue;
             }
             foreach ($inventory->features as $id => $feature) {
