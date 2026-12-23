@@ -130,3 +130,30 @@ test('standards:check applies an allowlist count: a repeat past it is a violatio
         (new Filesystem)->deleteDirectory($base);
     }
 });
+
+test('ui.destructive-confirm flags a destructive one-click button or submit outside a kit confirm, for each reported case', function () {
+    $page = fn (string $body): array => ['resources/js/pages/A/Page.vue' => "<template>\n{$body}\n</template>\n"];
+    foreach ([
+        '<Button @click="disable2fa">Disable 2FA</Button>',
+        '<form @submit.prevent="go"><Button type="submit">Regenerate recovery codes</Button></form>',
+        '<Button @click="cancelPlan">Cancel plan</Button>',
+        '<Button @click="endTalk">End talk</Button>',
+        '<button @click="removeLogo">Remove logo</button>',
+        '<FormCard submit-label="Revoke token" />',
+        '<Button @click="form.delete(url)">Delete</Button>',
+        '<Button @click="turnOff">Turn off reminders</Button>',
+    ] as $body) {
+        expect(polishFindings(UiPolish::DESTRUCTIVE_CONFIRM, $page($body)))->toBe(['resources/js/pages/A/Page.vue:2'], $body);
+    }
+    foreach ([
+        '<Dialog><Button @click="destroy">Delete</Button></Dialog>',
+        '<DropdownConfirm label="Remove logo" />',
+        '<Button @click="confirmDelete = true">Delete</Button>',
+        '<Button @click="close">Cancel</Button>',
+        '<Button @click="save">End date</Button>',
+        '<Button @click="add">Add holidays</Button>',
+        '<Button>Remove</Button>',
+    ] as $body) {
+        expect(polishFindings(UiPolish::DESTRUCTIVE_CONFIRM, $page($body)))->toBe([], $body);
+    }
+});
