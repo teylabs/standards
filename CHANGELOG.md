@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.6 - 2026-12-23
+
+### Fixed
+
+- **`ui.destructive-confirm` catches one-click destructive buttons** (Jasper, Fleet #11229). It read only PHP Action descriptors, so it missed the starter kit's Disable 2FA and Regenerate recovery codes, Bluecone's Cancel plan, TalkingFeed's End talk and InvoiceButter's Remove logo. A Vue `Button`, `button` or `FormCard` submit labelled disable, turn off, regenerate, cancel plan, end, remove, delete or revoke that acts on click or submit is now flagged unless it sits in a kit Dialog, Modal or DropdownConfirm, or its handler opens a confirm. The rule stays advisory.
+
 ## v0.38.5 - 2026-12-22
 
 ### Added

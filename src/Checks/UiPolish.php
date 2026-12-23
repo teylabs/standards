@@ -16,7 +16,9 @@ use Tey\Standards\Source;
  *   table cell or a DataTable/ScrollList slot): the record's name is the link instead.
  * - ui.quiet-links (RUI T6): a text link (`a`, `Link`, `ModalLink` not styled as a button) carries no `text-primary`; it takes the link, ink or muted tone.
  * - ui.server-labels: a PHP Action descriptor's literal label: Add/New/Create with an explicit icon other than `plus`, and Submit, OK or Save changes (FRM-13).
- * - ui.destructive-confirm: a PHP Action descriptor with `destructive: true` has a confirm description that says whether it can be undone
+ * - ui.destructive-confirm: a PHP Action descriptor with `destructive: true` has a confirm description that says whether it can be undone, and a
+ *   Vue Button, button or FormCard submit labelled destructive (disable, turn off, regenerate, cancel plan, end, remove, delete, revoke) that acts on
+ *   one click sits behind a kit confirm (Dialog, DropdownConfirm) instead
  *   (can, can't, cannot, undo, undone); a missing description counts.
  * - ui.action-label-length: a PHP Action descriptor's literal label is over 24 characters or 4 words, so it may not fit one line at 390 px.
  * - ui.dismiss-placement: in a kit Alert or Banner holding a dismiss (Dismiss, Cancel, Not now, Close) and a filled primary Button, the two
@@ -77,9 +79,9 @@ final class UiPolish
             self::QUIET_LINKS => $this->vue($this->quietLinks(...)),
             self::SERVER_LABELS => $this->serverLabels(),
             self::MODULE_SETTINGS_LAYOUT => $this->moduleSettings(),
-            self::DESTRUCTIVE_CONFIRM => $this->php('~~', 'destructive action "%s": its confirm description must say whether it can be undone ("This cannot be undone.")',
+            self::DESTRUCTIVE_CONFIRM => [...$this->vue($this->unconfirmed(...)), ...$this->php('~~', 'destructive action "%s": its confirm description must say whether it can be undone ("This cannot be undone.")',
                 fn (string $rest): bool => preg_match('~\\bdestructive\\s*:\\s*true\\b~', $rest) === 1
-                    && preg_match('~[\'"]description[\'"]\\s*=>\\s*([\'"])(?:\\\\.|(?!\\1).)*\\b(?:can|can\'t|cannot|undo|undone)\\b~i', $rest) !== 1),
+                    && preg_match('~[\'"]description[\'"]\\s*=>\\s*([\'"])(?:\\\\.|(?!\\1).)*\\b(?:can|can\'t|cannot|undo|undone)\\b~i', $rest) !== 1)],
             self::ACTION_LABEL_LENGTH => $this->php('~^(?:.{25,}|(?:\\S+\\s+){4}\\S.*)$~s', 'action label "%s" is over 24 characters or 4 words: shorten it to fit one line at 390 px ("Add holidays")'),
             self::BREADCRUMB_LABELS => $this->breadcrumbLabels(),
             self::DISMISS_PLACEMENT => $this->vue($this->dismissPlacement(...)),
@@ -92,6 +94,39 @@ final class UiPolish
         };
 
         return array_values(array_unique($found, SORT_REGULAR));
+    }
+
+    /** Labels that destroy or switch off something: one click must not do it without a confirm ([L] Starter, Dec 23). */
+    private const DESTRUCTIVE_LABEL = '~^\\s*(?:disable|turn off|regenerate|cancel (?:plan|subscription|membership)|end (?!date\\b)\\w+|remove|delete|revoke)\\b~i';
+
+    /** Kit parts that already confirm, or a dialog whose own button is the confirm. */
+    private const CONFIRMS = ['Dialog', 'DialogContent', 'DialogFooter', 'AlertDialog', 'AlertDialogContent', 'ConfirmDialog', 'ConfirmationModal', 'DropdownConfirm', 'DropdownDelete', 'Modal'];
+
+    /** A Button or button (or a FormCard submit) labelled as destructive that acts on one click, outside any kit confirm. */
+    private function unconfirmed(string $path, VueTemplate $template): array
+    {
+        $found = [];
+        foreach ($template->descendants() as $node) {
+            if ($node->closest(self::CONFIRMS) !== null || $node->has('confirm') || $node->has(':confirm')) {
+                continue;
+            }
+            $label = match (true) {
+                in_array($node->tag, ['Button', 'button'], true) => trim(preg_replace('~\\s+~', ' ', $node->text()) ?? ''),
+                $node->tag === 'FormCard' => (string) ($node->attribute('submit-label') ?? $node->attribute('submitLabel') ?? ''),
+                default => '',
+            };
+            $acts = $node->tag === 'FormCard' || $node->has('@click') || $node->has('v-on:click') || $node->attribute('type') === 'submit' || $node->closest(['form', 'Form']) !== null;
+            if ($label === '' || ! $acts || preg_match(self::DESTRUCTIVE_LABEL, $label) !== 1) {
+                continue;
+            }
+            $handler = (string) ($node->attribute('@click') ?? $node->attribute('v-on:click') ?? '');
+            if (preg_match('~confirm|open|show|ask~i', $handler) === 1) {
+                continue;
+            }
+            $found[] = ['target' => $path, 'check' => "destructive action \"{$label}\" runs on one click: put it behind the kit's Dialog or DropdownConfirm, saying whether it can be undone", 'line' => $node->line];
+        }
+
+        return $found;
     }
 
     /** @param callable(string, VueTemplate): list<array> $read */
