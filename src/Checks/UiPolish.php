@@ -59,15 +59,6 @@ final class UiPolish
 
     public const WORDING = 'ui.wording';
 
-    /** pattern => fix, matched case-insensitively on whole words */
-    private const WORDS = [
-        '~\\be\\.g\\.~i' => 'write "for example" or "such as" instead of "e.g."',
-        '~\\b(?:click|tap)(?:s|ped|ping|ked|king)?\\b~i' => 'name the action instead of "click" or "tap" (it reads wrong on the other device): "Select", "Choose", "Open"',
-        '~\\bplease\\b~i' => 'drop "please": say what to do',
-        '~\\bview all\\b~i' => 'name what it shows ("All invoices") instead of "View all"',
-    ];
-
-    private const TEXT_ATTRIBUTES = 'label|description|placeholder|title|submit-label|submitLabel|aria-label|help|hint|empty-text|emptyText';
 
     /** The kit's menu verb map (actionIconName in kit v0.158.0): keys, then the label's first whole word. */
     private const MENU_KEYS = ['edit', 'reopen', 're-open', 'cancel', 'decline', 'merge', 'delete', 'remove', 'download', 'payment', 'revoke', 'void', 'disconnect', 'connect', 'reconnect', 'replace', 'unlink', 'link', 'approve', 'make-active', 'resume', 'pause', 'archive', 'restore', 'send', 'publish', 'pair', 'check', 'test', 'suspend', 'reinstate', 'make-owner', 'transfer-ownership'];
@@ -315,40 +306,7 @@ final class UiPolish
         if (isset($requires['filament/filament']) && ! isset($requires['inertiajs/inertia-laravel'])) {
             return [];
         }
-        $found = [];
-        foreach (self::WORDS as $pattern => $fix) {
-            array_push($found, ...$this->php($pattern, 'UI text "%s": '.$fix));
-        }
-        foreach ((new FrontendSource($this->config))->appFiles() as $path => $source) {
-            if (! str_ends_with($path, '.vue') || ($start = strpos($source, '<template')) === false) {
-                continue;
-            }
-            $end = strrpos($source, '</template>');
-            $template = substr($source, 0, $end === false ? strlen($source) : $end);
-            // Tags (with quoted attributes that may hold >) and the text between them; script and style blocks are never text.
-            preg_match_all('~<(script|style)\\b.*?</\\1>|<[^>"\']*(?:(?:"[^"]*"|\'[^\']*\')[^>"\']*)*>~s', $template, $tags, PREG_OFFSET_CAPTURE, $start);
-            $pieces = [];
-            $cursor = $start;
-            foreach ($tags[0] as [$tag, $offset]) {
-                $pieces[] = [substr($template, $cursor, $offset - $cursor), $cursor];
-                if (preg_match_all('~(?<![:@\\w.-])(?:'.self::TEXT_ATTRIBUTES.')="([^"]*)"~', $tag, $attributes, PREG_OFFSET_CAPTURE)) {
-                    foreach ($attributes[1] as [$value, $at]) {
-                        $pieces[] = [$value, $offset + $at];
-                    }
-                }
-                $cursor = $offset + strlen($tag);
-            }
-            foreach ($pieces as [$text, $offset]) {
-                $text = preg_replace('~\\{\\{.*?\\}\\}~s', ' ', $text) ?? '';
-                foreach (self::WORDS as $pattern => $fix) {
-                    if (preg_match($pattern, $text, $hit, PREG_OFFSET_CAPTURE) === 1) {
-                        $found[] = ['target' => $path, 'check' => 'UI text "'.trim(preg_replace('~\\s+~', ' ', $text) ?? '').'": '.$fix, 'line' => substr_count(substr($source, 0, $offset + $hit[0][1]), "\n") + 1];
-                    }
-                }
-            }
-        }
-
-        return $found;
+        return (new UiText($this->config))->violations();
     }
 
     private function serverLabels(): array

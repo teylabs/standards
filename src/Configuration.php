@@ -132,6 +132,8 @@ final readonly class Configuration
         public array $uiExternalLabelComponents = [],
         public array $uiToastRenderers = [],
         public array $uiConfirmComponents = [],
+        /** ui.wording (UT-W14): abbreviations UI text may use unexpanded */
+        public array $uiTextAbbreviations = ['PDF', 'CSV', 'MCP', 'SMS', 'QR', 'PIN', 'GST', 'HST'],
         public array $controllerNonOperationNamespaces = ['Data'],
         /** @var list<string> classes that fail to load; set by the gate's load probe and skipped by the checks */
         public array $unloadable = [],

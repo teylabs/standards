@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.41.0 - 2026-12-24
+
+### Added
+
+- **`ui.wording` checks the fleet's UI text decision tree** (teylabs/fleet `runbooks/ui-text.md`, 0f33979; Jasper, Dec 23). It names each unit of text's kind from its slot (Vue attributes and elements such as `EmptyState body`, `DialogDescription`, a button, a field's `description`; PHP `Action`, `->helperText()`, `Toast::`, `ValidationException::withMessages()`, Filament headings) and checks that kind's sentence and word limits, plus the automatic rules UT-W1 (the full word list), W5, W6, W8 to W14 and W17 to W20. Words are counted as the runbook says: a placeholder, URL or code value is one word and numbers don't count. A plain `<p>` gets the wording rules but no limit. The flags for a person (W2 to W4, W7, W15, W16 and grade level) aren't findings. The new `uiTextAbbreviations` setting holds UT-W14's allowed list (PDF, CSV, MCP, SMS, QR, PIN, GST, HST).
+- The rule stays advisory (warn only). An app makes it blocking by listing `ui.wording` in `optionalRules`, with today's strings baselined in its allowlist until its rewrite lands.
+
 ## v0.40.0 - 2026-12-23
 
 ### Added

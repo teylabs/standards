@@ -96,10 +96,46 @@ test('ui.action-label-length flags labels over 24 characters or 4 words', functi
 
 test('ui.wording flags e.g., click or tap, please and View all in visible text, text attributes and Action labels, never in code', function () {
     $vue = "<template>\n<div v-if=\"count > 1\" @click=\"open\" class=\"tap-target\">\n<p>Use a short name, e.g. Main office.</p>\n<Input placeholder=\"Please enter a name\" :label=\"clickLabel\" />\n<Link>View all</Link>\n<p>{{ tapCount }} saved</p>\n<p>Select a row to open it.</p>\n<Button>Click here</Button>\n</div>\n</template>\n<script setup>\nconst click = () => 'please';\n</script>\n";
-    expect(polishFindings(UiPolish::WORDING, [
+    $found = array_values(array_unique(polishFindings(UiPolish::WORDING, [
         'resources/js/pages/A/Page.vue' => $vue,
         'app/Rows.php' => "<?php\n\$a = new Action('View all', \$u, 'get');\n\$b = new Action('All invoices', \$u, 'get');\n",
-    ]))->toBe(['app/Rows.php:2', 'resources/js/pages/A/Page.vue:3', 'resources/js/pages/A/Page.vue:4', 'resources/js/pages/A/Page.vue:5', 'resources/js/pages/A/Page.vue:8']);
+    ])));
+    sort($found);
+    expect($found)->toBe(['app/Rows.php:2', 'resources/js/pages/A/Page.vue:3', 'resources/js/pages/A/Page.vue:4', 'resources/js/pages/A/Page.vue:5', 'resources/js/pages/A/Page.vue:8']);
+});
+
+test('ui.wording counts words as the UI text tree does: placeholders, URLs and code are one word, numbers none', function () {
+    expect(Tey\Standards\Checks\UiText::words('Hi {name}, open ampcode.com/settings and run `php artisan x` 3 times'))->toBe(8)
+        ->and(Tey\Standards\Checks\UiText::words("You can't undo this"))->toBe(4)
+        ->and(Tey\Standards\Checks\UiText::sentences('One. Two: three! Four'))->toBe(['One.', 'Two: three!', 'Four']);
+});
+
+test('ui.wording applies each kind\'s limit from its slot and the tree\'s automatic rules', function () {
+    $c = new Tey\Standards\Checks\UiText(new Configuration(...array_replace(get_object_vars(fixtureConfiguration('Good')), [])));
+    $ids = fn (string $text, ?string $kind, ?string $title = null): array => array_map(fn (string $p): string => explode(':', $p)[0], $c->check($text, $kind, $title));
+    expect($ids('Save follow ups now', 'action label'))->toBe(['limit'])
+        ->and($ids('Save follow-ups', 'action label'))->toBe([])
+        ->and($ids('Ask about new dishes', 'label'))->toBe([])
+        ->and($ids('Photo reading turned on', 'toast'))->toBe([])
+        ->and($ids('Photo reading has now been turned on', 'toast'))->toBe(['limit'])
+        ->and($ids('Keys are tried in order. If one fails, the next is used.', 'caption'))->toBe([])
+        ->and($ids('One. Two. Three.', 'caption'))->toBe(['limit'])
+        ->and($ids('One date per line — days she is around.', 'help line'))->toBe(['UT-W5'])
+        ->and($ids('Are you sure? This removes it.', 'confirm'))->toBe(['UT-W18'])
+        ->and($ids('Error: 422 on member_id.', 'error'))->toBe(['UT-W19'])
+        ->and($ids('Follow-ups send a nudge.', 'caption', 'Follow-ups'))->toBe(['UT-W17'])
+        ->and($ids('Export a PDF or a CSV of the SLA.', 'caption'))->toBe(['UT-W14'])
+        ->and($ids('You shouldn\'t pick a color that was used previously.', null))->toBe(['UT-W8', 'UT-W11', 'UT-W12'])
+        ->and($ids('This is probably a very long sentence that keeps on going with many words until it is well past the limit.', null))->toBe(['UT-W10', 'UT-W6'])
+        ->and($ids('Save.', 'action label'))->toBe(['UT-W13'])
+        ->and($ids('Sends a reminder', 'help line'))->toBe(['UT-W13'])
+        ->and($ids('{{ modal.description }}', 'confirm'))->toBe([]);
+});
+
+test('ui.wording reads the kind off the Vue slot: an EmptyState line, a Dialog description and a button', function () {
+    $long = 'Invoices you send to your clients will all appear in this list once you have sent the first one.';
+    $found = polishFindings(UiPolish::WORDING, ['resources/js/pages/A/Page.vue' => "<template>\n<EmptyState title=\"No invoices yet\" body=\"{$long}\" />\n<Button>Send all the invoices now</Button>\n<Field label=\"Name\" description=\"Your full name.\" />\n</template>\n"]);
+    expect(array_values(array_unique($found)))->toBe(['resources/js/pages/A/Page.vue:2', 'resources/js/pages/A/Page.vue:3']);
 });
 
 test('ui.wording skips a Filament-only app', function () {
