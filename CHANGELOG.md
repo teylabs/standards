@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.42.4 - 2026-12-24
+
+### Changed
+
+- **UT-W14's allowed abbreviations match the updated UI text runbook**: file types (PNG, JPEG, SVG), file sizes (KB, MB, GB) and ID join PDF, CSV, MCP, SMS, QR, PIN, GST and HST in the default `uiTextAbbreviations`. Apps that added these themselves can drop them.
+
 ## v0.42.3 - 2026-12-24
 
 ### Fixed

@@ -125,6 +125,7 @@ test('ui.wording applies each kind\'s limit from its slot and the tree\'s automa
         ->and($ids('Error: 422 on member_id.', 'error'))->toBe(['UT-W19'])
         ->and($ids('Follow-ups send a nudge.', 'caption', 'Follow-ups'))->toBe(['UT-W17'])
         ->and($ids('Export a PDF or a CSV of the SLA.', 'caption'))->toBe(['UT-W14'])
+        ->and($ids('Upload a PNG or SVG under 2 MB with its access key ID.', 'caption'))->toBe([])
         ->and($ids('You shouldn\'t pick a color that was used previously.', null))->toBe(['UT-W8', 'UT-W11', 'UT-W12'])
         ->and($ids('This is probably a very long sentence that keeps on going with many words until it is well past the limit.', null))->toBe(['UT-W10', 'UT-W6'])
         ->and($ids('Save.', 'action label'))->toBe(['UT-W13'])
