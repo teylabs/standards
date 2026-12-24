@@ -77,6 +77,11 @@ final class AllowlistCommand extends Command
         $reason = is_string($this->option('reason')) && $this->option('reason') !== '' ? $this->option('reason') : 'Baseline '.$today->format('Y-m-d').': existing findings when the rule was added; burn down by the expiry.';
 
         try {
+            // A rule this standards doesn't have (an app on an older release) would baseline nothing and pass: refuse it.
+            $unknown = array_values(array_diff($rules, ['load', ...array_map('strval', array_keys(\Tey\Standards\Conformance::TESTS))]));
+            if ($unknown !== []) {
+                throw new InvalidArgumentException('Unknown rule '.implode(', ', array_map(fn (string $r): string => "[{$r}]", $unknown)).': this tey/standards has no such rule. Check the name, or update tey/standards to the release that adds it.');
+            }
             $report = CheckReport::build(
                 $base,
                 (string) $config->get('standards.configuration', 'tests/Arch/configuration.php'),

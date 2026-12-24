@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.42.2 - 2026-12-24
+
+### Fixed
+
+- **`standards:allowlist --baseline` refuses a rule name it doesn't know** ([L] Hubvertical #11841). An app still on ^0.39 ran `--rule=ui.wording`, got "Would baseline 0 findings" and passed. An unknown rule now exits 2 and says to check the name or update tey/standards.
+- **`ui.wording` leaves MCP code (`app/Mcp`, and any `Mcp/` folder) alone.** Agents read tool and schema descriptions, where an exact format such as "YYYY-MM-DD." matters more than plain words. This was 25 of Hubvertical's 301 findings.
+
 ## v0.42.1 - 2026-12-24
 
 ### Changed

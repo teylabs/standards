@@ -138,6 +138,13 @@ test('ui.wording reads the kind off the Vue slot: an EmptyState line, a Dialog d
     expect(array_values(array_unique($found)))->toBe(['resources/js/pages/A/Page.vue:2', 'resources/js/pages/A/Page.vue:3']);
 });
 
+test('ui.wording leaves MCP code alone: agents read its descriptions, where an exact format matters', function () {
+    expect(polishFindings(UiPolish::WORDING, [
+        'app/Mcp/Tools/ListBookings.php' => "<?php\n\$s->string('date')->description('YYYY-MM-DD.');\n",
+        'app/Rows.php' => "<?php\n\$a = new Action('View all', \$u, 'get');\n",
+    ]))->toBe(['app/Rows.php:2']);
+});
+
 test('ui.wording skips a Filament-only app', function () {
     expect(polishFindings(UiPolish::WORDING, [
         'composer.json' => '{"require":{"filament/filament":"^4.0"}}',

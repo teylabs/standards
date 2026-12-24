@@ -182,7 +182,8 @@ final class UiText
             }
         }
         foreach ((new Source($this->config))->files($this->config->sourceRoots) as $path => $source) {
-            if (str_ends_with($path, '.php')) {
+            // MCP tool and schema descriptions are read by agents, where an exact format ("YYYY-MM-DD.") matters more than plain words.
+            if (str_ends_with($path, '.php') && ! preg_match('~(^|/)Mcp/~', $path)) {
                 array_push($found, ...$this->php($path, $source));
             }
         }

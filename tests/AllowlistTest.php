@@ -250,3 +250,16 @@ test('--baseline refuses no rules, an empty reason, and an expiry that is not a 
     'not a date' => [['19'], '2027-02-30', 'Baseline.', 'real Y-m-d date'],
     'today' => [['19'], '2026-11-05', 'Baseline.', 'not in the future'],
 ]);
+
+test('standards:allowlist --baseline refuses a rule this standards does not have, so an older release cannot pass silently', function () {
+    $base = allowlistApp();
+    $app = new Illuminate\Foundation\Application($base);
+    $app->instance(Illuminate\Contracts\Config\Repository::class, new Illuminate\Config\Repository([]));
+    $command = new AllowlistCommand;
+    $command->setLaravel($app);
+    $tester = new CommandTester($command);
+    $tester->execute(['--baseline' => true, '--rule' => ['ui.wording-typo'], '--expires' => '2099-12-31']);
+
+    expect($tester->getStatusCode())->toBe(2)
+        ->and($tester->getDisplay())->toContain('Unknown rule [ui.wording-typo]');
+});
