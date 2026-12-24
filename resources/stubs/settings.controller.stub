@@ -24,7 +24,7 @@ final class {{ name }}Controller
     {
         $update->handle($request->validated());
 
-        $this->toast('Settings saved.')->from('save');
+        $this->toast('Settings saved')->from('save');
 
         return to_route('settings.{{ settings_slug }}.edit');
     }

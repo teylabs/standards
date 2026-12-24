@@ -30,7 +30,7 @@ final class {{ name }}SelectionController
             return $delete->handle(new Principal((int) $user->getAuthIdentifier()), $workspace, $ids);
         });
 
-        $this->toast($count === 1 ? '1 {{ title_lower }} deleted.' : $count.' {{ titles_lower }} deleted.');
+        $this->toast($count === 1 ? '1 {{ title_lower }} deleted' : $count.' {{ titles_lower }} deleted');
 
         return redirect(WorkspaceUrl::to($workspace, '{{ prefix }}'));
     }

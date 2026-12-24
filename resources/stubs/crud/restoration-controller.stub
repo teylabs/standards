@@ -24,7 +24,7 @@ final class {{ name }}RestorationController
         abort_unless(Users::is($user), 401);
         app(TenantBoundary::class)->run($workspace, fn () => $restore->handle(new Principal((int) $user->getAuthIdentifier()), $workspace, $id));
 
-        $this->toast('{{ title }} restored.');
+        $this->toast('{{ title }} restored');
 
         return redirect(WorkspaceUrl::to($workspace, '{{ prefix }}/'.$id));
     }

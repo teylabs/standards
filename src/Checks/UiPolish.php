@@ -67,6 +67,9 @@ final class UiPolish
 
     public const RULES = [self::BREADCRUMB_LABELS, self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT, self::MENU_ICONS, self::WORDING];
 
+    /** Advisory until an app opts in. ui.wording blocks new text (Jasper, Dec 24); an app baselines its existing strings. */
+    public const ADVISORY_RULES = [self::BREADCRUMB_LABELS, self::ONE_PRIMARY, self::ROW_NAME_LINK, self::QUIET_LINKS, self::SERVER_LABELS, self::MODULE_SETTINGS_LAYOUT, self::DESTRUCTIVE_CONFIRM, self::ACTION_LABEL_LENGTH, self::DISMISS_PLACEMENT, self::MENU_ICONS];
+
     private const ASIDE = ['Dialog', 'DialogContent', 'AlertDialog', 'Sheet', 'Modal', 'Drawer', 'DropdownMenu', 'DropdownMenuContent', 'Popover', 'Form', 'form', 'FormCard', 'EmptyState'];
 
     private const ROWS = '~^(?:DataTable|ScrollList|ScrollListRow|Workbench|RowActions)$~';

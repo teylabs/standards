@@ -35,7 +35,7 @@ function polishFindings(string $rule, array $files, array $confirms = []): array
 }
 
 test('the polish rules are registered and advisory until opted in', function () {
-    expect(Gate::ADVISORY)->toContain(...UiPolish::RULES)
+    expect(Gate::ADVISORY)->toContain(...UiPolish::ADVISORY_RULES)->not->toContain(UiPolish::WORDING)
         ->and(array_keys(Conformance::TESTS))->toContain(...UiPolish::RULES);
 });
 
@@ -177,6 +177,30 @@ test('standards:check applies an allowlist count: a repeat past it is a violatio
     try {
         expect($run(2))->toBe([])
             ->and(array_column($run(1), 'kind'))->toBe(['violation']);
+    } finally {
+        (new Filesystem)->deleteDirectory($base);
+    }
+});
+
+test('ui.wording blocks new text without opting in, and a baselined string passes until it changes', function () {
+    $base = sys_get_temp_dir().'/standards-wording-'.bin2hex(random_bytes(6));
+    mkdir($base.'/app', 0777, true);
+    mkdir($base.'/resources/js', 0777, true);
+    file_put_contents($base.'/app/Rows.php', "<?php\n\$a = new Action('View all', \$u, 'get');\n");
+    $run = fn (array $allowlist): array => array_values(array_filter((new Gate(new Configuration(
+        base: $base, classRoots: [], sourceRoots: ['app'], uiRoots: [], uiNamespaces: [], hostNamespaces: [],
+        controllerRoots: [], routeRoots: [], controllerSuffix: 'Controller', routeDirectory: 'routes',
+        viewModelRoots: [], viewModelBases: [], typedViewModel: '', viewModelSuffix: 'ViewModel',
+        pageRoots: [], pageScaffolds: [], placements: [], retired: [], discoveryRoots: [],
+        developmentNamespaces: [], safeAttributes: [], mediaTrait: '', mediaInterface: '',
+        allowlist: $allowlist, frontendRoots: ['resources/js'],
+    ), new DateTimeImmutable('2026-12-24')))->run()['violations'], fn (array $v): bool => $v['rule'] === UiPolish::WORDING));
+
+    try {
+        $found = $run([]);
+        expect(array_column($found, 'kind'))->toBe(['violation']);
+        $entry = ['rule' => UiPolish::WORDING, 'target' => 'app/Rows.php', 'check' => $found[0]['check'], 'reason' => 'baseline', 'date' => '2026-12-24', 'expires' => '2027-03-31'];
+        expect($run([$entry]))->toBe([]);
     } finally {
         (new Filesystem)->deleteDirectory($base);
     }

@@ -24,7 +24,7 @@ use Tey\Kit\Features\Core\Concerns\Toastable;
     {
         $save->handle($request->validated());
 
-        $this->toast('Saved.')->from('save');
+        $this->toast('Saved')->from('save');
 
         return to_route('{{ slug }}.create');
     }

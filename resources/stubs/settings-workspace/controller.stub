@@ -39,7 +39,7 @@ final class {{ name }}Controller
         abort_unless(Users::is($request->user()), 401);
         app(TenantBoundary::class)->run($workspace, fn (): {{ model }} => $update->handle(new Principal((int) $request->user()->getAuthIdentifier()), $workspace, $request->validated()));
 
-        $this->toast('{{ section_title }} settings saved.')->from('save');
+        $this->toast('{{ section_title }} settings saved')->from('save');
 
         return redirect(WorkspaceUrl::to($workspace, 'settings/{{ settings_slug }}', 'settings'));
     }

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.42.0 - 2026-12-24
+
+### Changed
+
+- **`ui.wording` now fails the build for new text** (Jasper, Dec 24: "Yes"). The UI text tree's automatic rules are no longer advisory; reading grade and the other person-only flags stay out of the findings. Existing strings get a baseline: run `php artisan standards:allowlist --baseline --rule=ui.wording --expires=<Y-m-d> --reason="UI text rewrite pending"`, which appends every current finding to the allowlist. A baselined string passes until its text changes; new or edited text must pass. When the app's help-text rewrite lands, delete the `ui.wording` entries; any left that no longer fire are reported stale.
+- `ValidationException::withMessages()` text is an Error (2 sentences, 25 words), as the runbook's slot map says, not an error at a field.
+- The scaffolded toasts (`standards:make` crud, settings and form pages) drop their full stop ("Room saved"), so generated code passes UT-W13.
+
 ## v0.41.0 - 2026-12-24
 
 ### Added

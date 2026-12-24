@@ -53,7 +53,7 @@ final class {{ name }}Controller
         abort_unless(Users::is($request->user()), 401);
         ${{ var }} = app(TenantBoundary::class)->run($workspace, fn (): {{ name }} => $create->handle(new Principal((int) $request->user()->getAuthIdentifier()), $workspace, $request->validated()));
 
-        $this->toast('{{ title }} created.')->from('save');
+        $this->toast('{{ title }} created')->from('save');
 
         return redirect(WorkspaceUrl::to($workspace, '{{ prefix }}/'.${{ var }}->getKey()));
     }
@@ -83,7 +83,7 @@ final class {{ name }}Controller
         abort_unless(Users::is($request->user()), 401);
         app(TenantBoundary::class)->run($workspace, fn (): {{ name }} => $update->handle(new Principal((int) $request->user()->getAuthIdentifier()), $workspace, $id, $request->validated()));
 
-        $this->toast('{{ title }} saved.')->from('save');
+        $this->toast('{{ title }} saved')->from('save');
 
         return redirect(WorkspaceUrl::to($workspace, '{{ prefix }}/'.$id));
     }
@@ -93,7 +93,7 @@ final class {{ name }}Controller
         abort_unless(Users::is($request->user()), 401);
         app(TenantBoundary::class)->run($workspace, fn () => $delete->handle(new Principal((int) $request->user()->getAuthIdentifier()), $workspace, [$id]));
 
-        $this->toast('{{ title }} deleted.');
+        $this->toast('{{ title }} deleted');
 
         return redirect(WorkspaceUrl::to($workspace, '{{ prefix }}'));
     }

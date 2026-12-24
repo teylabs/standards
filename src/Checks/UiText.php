@@ -339,7 +339,7 @@ final class UiText
         foreach ($blocks as $block) {
             preg_match_all('~=>\s*\[?\s*'.$string.'~', $block[1][0], $messages, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
             foreach ($messages as $message) {
-                array_push($found, ...$this->report($path, $source, $block[1][1] + $message[0][1], stripslashes($message[2][0]), 'field error'));
+                array_push($found, ...$this->report($path, $source, $block[1][1] + $message[0][1], stripslashes($message[2][0]), 'error'));
             }
         }
         preg_match_all('~Toast::\w+\([^;]*?->action\(\s*([\'"])(delete|remove|discard|revoke)\b~i', $source, $actions, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
