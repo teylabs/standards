@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.42.1 - 2026-12-24
+
+### Changed
+
+- **Development dependency tey/kit moves to ^0.185.1** (urgent kit release: the mcp 000607 and finalize 000801 migrations name their indexes within MySQL's 64-character limit). Apps are unaffected; this only changes the kit standards tests against.
+
 ## v0.42.0 - 2026-12-24
 
 ### Changed
