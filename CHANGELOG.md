@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.42.7 - 2026-12-24
+
+### Changed
+
+- **Development dependency tey/kit moves to ^0.186.2** (urgent kit release: login key for MySQL collations and a hashed database cache key). Apps are unaffected; this only changes the kit standards tests against.
+
 ## v0.42.6 - 2026-12-24
 
 ### Changed
