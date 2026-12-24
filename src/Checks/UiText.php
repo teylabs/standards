@@ -161,7 +161,7 @@ final class UiText
             if (in_array($kind, ['confirm', 'confirm title'], true) && preg_match('~\bare you sure\b~i', $scan) === 1) {
                 $found[] = 'UT-W18: don\'t ask "Are you sure?"; name what is lost';
             }
-            if (in_array($kind, ['error', 'field error'], true) && (preg_match('~\b[45]\d\d\b|\b[a-z]+_[a-z_]+\b|\berror:|\boops\b~i', $plain) === 1 || preg_match('~^something went wrong[.!]?$~i', $plain) === 1)) {
+            if (in_array($kind, ['error', 'field error'], true) && (preg_match('~\b[45]\d\d\b|\b[a-z]+_[a-z_]+\b|\berror:|\boops\b~i', preg_replace('~\{?\$[\w>-]+\}?~', ' x ', $scan) ?? $scan) === 1 || preg_match('~^something went wrong[.!]?$~i', $plain) === 1)) {
                 $found[] = 'UT-W19: no status code, raw field name, "Error:", "Oops" or bare "Something went wrong"';
             }
             if ($title !== null && in_array($kind, ['caption', 'help line'], true) && trim($title) !== '' && mb_stripos($plain, trim($title)) !== false) {
@@ -218,6 +218,10 @@ final class UiText
         $stack = [];
         $cursor = $start;
         $text = function (string $segment, int $offset) use (&$stack, &$found, $path, $source): void {
+            // Screen-reader-only text ("(opens in a new tab)") is for accessibility: never counted or checked.
+            if (array_filter($stack, fn (array $entry): bool => $entry['hidden'] ?? false) !== []) {
+                return;
+            }
             if (trim(preg_replace('~\{\{.*?\}\}~s', '', $segment) ?? '') === '') {
                 // A mustache alone is a placeholder: it still joins a labelled element's text.
                 foreach ($stack as $i => $entry) {
@@ -274,7 +278,7 @@ final class UiText
                 }
             }
             if (! str_ends_with($tag, '/>') && ! in_array(strtolower($name), self::VOID, true)) {
-                $stack[] = ['tag' => $name, 'kind' => self::elementKind($name), 'offset' => $offset, 'text' => ''];
+                $stack[] = ['tag' => $name, 'kind' => self::elementKind($name), 'offset' => $offset, 'text' => '', 'hidden' => preg_match('~\\bsr-only\\b~', $static['class'][0] ?? '') === 1];
             }
         }
 
@@ -312,6 +316,26 @@ final class UiText
         };
     }
 
+    /**
+     * A literal joined with `.` reads whole: each other literal joins as text and each expression ($status, a call) as one placeholder,
+     * up to the `,`, `)`, `]` or `;` that ends the argument.
+     */
+    private static function joined(string $source, int $after, string $text): string
+    {
+        $string = '~\\G\\s*\\.\\s*([\'"])((?:(?!\\1)[^\\\\\\\\]|\\\\\\\\.)*)\\1~';
+        $expression = '~\\G\\s*\\.\\s*(?:[^\'",;()\\[\\].]|(\\((?:[^()]++|(?1))*\\))|\\[[^\\]]*\\]|->|::)+~';
+        while (true) {
+            if (preg_match($string, $source, $m, 0, $after) === 1) {
+                $text .= stripslashes($m[2]);
+            } elseif (preg_match($expression, $source, $m, 0, $after) === 1 && trim(substr($m[0], strpos($m[0], '.') + 1)) !== '') {
+                $text .= ' {x} ';
+            } else {
+                return $text;
+            }
+            $after += strlen($m[0]);
+        }
+    }
+
     private function php(string $path, string $source): array
     {
         $string = '([\'"])((?:(?!\1)[^\\\\]|\\\\.)*)\1';
@@ -333,14 +357,14 @@ final class UiText
         foreach ($slots as $pattern => $kind) {
             preg_match_all($pattern, $source, $calls, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
             foreach ($calls as $call) {
-                array_push($found, ...$this->report($path, $source, $call[0][1], stripslashes($call[2][0]), $kind));
+                array_push($found, ...$this->report($path, $source, $call[0][1], self::joined($source, $call[0][1] + strlen($call[0][0]), stripslashes($call[2][0])), $kind));
             }
         }
         preg_match_all('~ValidationException::withMessages\(\s*\[(.*?)\]\s*\)~s', $source, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
         foreach ($blocks as $block) {
             preg_match_all('~=>\s*\[?\s*'.$string.'~', $block[1][0], $messages, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
             foreach ($messages as $message) {
-                array_push($found, ...$this->report($path, $source, $block[1][1] + $message[0][1], stripslashes($message[2][0]), 'error'));
+                array_push($found, ...$this->report($path, $source, $block[1][1] + $message[0][1], self::joined($block[1][0], $message[0][1] + strlen($message[0][0]), stripslashes($message[2][0])), 'error'));
             }
         }
         preg_match_all('~Toast::\w+\([^;]*?->action\(\s*([\'"])(delete|remove|discard|revoke)\b~i', $source, $actions, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);

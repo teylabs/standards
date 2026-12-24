@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.42.3 - 2026-12-24
+
+### Fixed
+
+- **`ui.wording` reads a joined PHP string whole** ([L] Hubvertical #11878). `'This meeting is already '.$status.'.'` was read as its first literal only and failed UT-W13; each joined literal now adds its text and each expression counts as one placeholder. An interpolated variable (`{$waiting->file_name}`) is no longer read as a raw field name (UT-W19).
+- **Screen-reader-only text (`class="sr-only"`) is never counted**, so a link's "(opens in a new tab)" note doesn't push it past the 3-word limit.
+
 ## v0.42.2 - 2026-12-24
 
 ### Fixed

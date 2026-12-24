@@ -129,7 +129,8 @@ test('ui.wording applies each kind\'s limit from its slot and the tree\'s automa
         ->and($ids('This is probably a very long sentence that keeps on going with many words until it is well past the limit.', null))->toBe(['UT-W10', 'UT-W6'])
         ->and($ids('Save.', 'action label'))->toBe(['UT-W13'])
         ->and($ids('Sends a reminder', 'help line'))->toBe(['UT-W13'])
-        ->and($ids('{{ modal.description }}', 'confirm'))->toBe([]);
+        ->and($ids('{{ modal.description }}', 'confirm'))->toBe([])
+        ->and($ids('It is waiting as {$waiting->file_name}.', 'error'))->toBe([]);
 });
 
 test('ui.wording reads the kind off the Vue slot: an EmptyState line, a Dialog description and a button', function () {
@@ -143,6 +144,13 @@ test('ui.wording leaves MCP code alone: agents read its descriptions, where an e
         'app/Mcp/Tools/ListBookings.php' => "<?php\n\$s->string('date')->description('YYYY-MM-DD.');\n",
         'app/Rows.php' => "<?php\n\$a = new Action('View all', \$u, 'get');\n",
     ]))->toBe(['app/Rows.php:2']);
+});
+
+test('ui.wording reads a joined PHP string whole, an expression as one placeholder, and skips screen-reader-only text', function () {
+    expect(polishFindings(UiPolish::WORDING, [
+        'app/Actions/MarkHeld.php' => "<?php\nthrow ValidationException::withMessages(['x' => 'This meeting is already '.\$status.'.']);\n\$t = Toast::success('Saved '.\$this->name(\$a, \$b).' for '.\$team);\n\$e = ValidationException::withMessages(['y' => 'Pick a date '.\$when]);\n",
+        'resources/js/pages/A/Page.vue' => "<template>\n<a href=\"x\">Open the PDF <span class=\"sr-only\">(opens in a new tab)</span></a>\n<a href=\"y\">Open every single page now</a>\n</template>\n",
+    ]))->toBe(['resources/js/pages/A/Page.vue:3', 'app/Actions/MarkHeld.php:4']);
 });
 
 test('ui.wording skips a Filament-only app', function () {
