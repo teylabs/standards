@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.42.6 - 2026-12-24
+
+### Changed
+
+- **Development dependency tey/kit moves to ^0.186.0** (urgent kit release: the login limiter enumeration fix and failed-save fixes). Apps are unaffected; this only changes the kit standards tests against.
+
 ## v0.42.5 - 2026-12-24
 
 ### Fixed
