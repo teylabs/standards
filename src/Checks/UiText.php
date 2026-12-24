@@ -360,7 +360,8 @@ final class UiText
                 array_push($found, ...$this->report($path, $source, $call[0][1], self::joined($source, $call[0][1] + strlen($call[0][0]), stripslashes($call[2][0])), $kind));
             }
         }
-        preg_match_all('~ValidationException::withMessages\(\s*\[(.*?)\]\s*\)~s', $source, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        // The array balanced by its brackets, skipping quoted text, so a `$subject['noun']` inside it doesn't end it early.
+        preg_match_all('~ValidationException::withMessages\(\s*\[((?:[^\[\]\'"]++|\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"|(\[(?:[^\[\]\'"]++|\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"|(?2))*\]))*)\]~s', $source, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
         foreach ($blocks as $block) {
             preg_match_all('~=>\s*\[?\s*'.$string.'~', $block[1][0], $messages, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
             foreach ($messages as $message) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.42.5 - 2026-12-24
+
+### Fixed
+
+- **`ui.wording` reads a whole `withMessages([...])` array** ([L] Hubvertical #11896). The array ended at the first `])`, so a message such as `'Choose a '.mb_strtolower($subject['noun']).' in this workspace.'` was cut at `$subject['noun'])` and failed UT-W13. The array is now matched by its balanced brackets, skipping quoted text.
+
 ## v0.42.4 - 2026-12-24
 
 ### Changed

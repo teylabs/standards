@@ -149,7 +149,7 @@ test('ui.wording leaves MCP code alone: agents read its descriptions, where an e
 
 test('ui.wording reads a joined PHP string whole, an expression as one placeholder, and skips screen-reader-only text', function () {
     expect(polishFindings(UiPolish::WORDING, [
-        'app/Actions/MarkHeld.php' => "<?php\nthrow ValidationException::withMessages(['x' => 'This meeting is already '.\$status.'.']);\n\$t = Toast::success('Saved '.\$this->name(\$a, \$b).' for '.\$team);\n\$e = ValidationException::withMessages(['y' => 'Pick a date '.\$when]);\n",
+        'app/Actions/MarkHeld.php' => "<?php\nthrow ValidationException::withMessages(['x' => 'This meeting is already '.\$status.'.']);\n\$t = Toast::success('Saved '.\$this->name(\$a, \$b).' for '.\$team);\n\$e = ValidationException::withMessages(['y' => 'Pick a date '.\$when]);\nthrow ValidationException::withMessages(['z' => 'Choose a '.mb_strtolower(\$subject['noun']).' in this workspace.']);\n",
         'resources/js/pages/A/Page.vue' => "<template>\n<a href=\"x\">Open the PDF <span class=\"sr-only\">(opens in a new tab)</span></a>\n<a href=\"y\">Open every single page now</a>\n</template>\n",
     ]))->toBe(['resources/js/pages/A/Page.vue:3', 'app/Actions/MarkHeld.php:4']);
 });
