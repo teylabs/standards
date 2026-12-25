@@ -778,7 +778,11 @@ final class Scanner
         foreach ($uses['files'] ?? [] as $file) {
             // A `resources/js/...` feature file also counts at the same place inside a tey/mod module frontend root.
             $candidates = [$file, ...(str_starts_with($file, 'resources/js/') ? array_map(fn (string $root): string => $root.substr($file, strlen('resources/js')), array_values(array_filter($this->app->frontendRoots, fn (string $root): bool => $this->app->moduleRelative($root.'/x') !== null))) : [])];
-            foreach ($candidates as $candidate) {
+            // An `app/...` (or migration) feature file also counts at the same place inside a tey/mod module, as a `--domain` recipe writes it.
+            if (! str_starts_with($file, 'resources/js/')) {
+                array_push($candidates, ...array_filter($this->app->php(), fn (string $path): bool => App::moduleBackendRelative($path) === $file));
+            }
+            foreach (array_unique($candidates) as $candidate) {
                 if ($this->app->exists($candidate)) {
                     $evidence[] = self::evidence($candidate, null, 'feature file present');
                 }
@@ -993,7 +997,7 @@ final class Scanner
      */
     private function fileMatches(string $glob, string $path): bool
     {
-        $relative = $this->app->moduleRelative($path);
+        $relative = $this->app->moduleRelative($path) ?? App::moduleBackendRelative($path);
 
         return self::fileGlob($glob, $path) || ($relative !== null && self::fileGlob($glob, $relative));
     }

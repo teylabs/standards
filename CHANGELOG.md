@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.42.10
+
+- standards:adoption reads a tey/mod module's backend files at the app-level path they stand for, so a Bakery recipe generated with `--domain` into `app/Modules/<Domain>/…` counts as adopted instead of hand-rolled by its own file names. Module `Requests`, `Controllers`, `Middleware`, `Commands` and `Database/Migrations` map to `app/Http/…`, `app/Console/Commands` and `database/migrations`. On fullstackbutter/butter this clears 21 false hand-rolled Bakery parts.
+
 ## v0.42.9 - 2026-12-25
 
 ### Fixed

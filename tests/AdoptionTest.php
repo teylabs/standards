@@ -407,6 +407,32 @@ test('a Bakery row is adopted by its files, or by bakery.json when its files car
     }
 });
 
+test('a Bakery recipe generated with --domain into a tey/mod module is adopted, not hand-rolled by its own file names', function () {
+    $directory = sys_get_temp_dir().'/adoption-'.bin2hex(random_bytes(4));
+    mkdir($directory.'/app/Modules/Ops/Actions', 0777, true);
+    mkdir($directory.'/app/Modules/Ops/Database/Migrations', 0777, true);
+    mkdir($directory.'/app/Modules/Ops/Requests', 0777, true);
+    file_put_contents($directory.'/app/Modules/Ops/Actions/CheckAlerts.php', "<?php\n");
+    // tey/mod flattens Http/Requests to Requests and database/migrations to Database/Migrations.
+    file_put_contents($directory.'/app/Modules/Ops/Requests/SnoozeAlertRequest.php', "<?php\n");
+    file_put_contents($directory.'/app/Modules/Ops/Database/Migrations/2026_01_01_000000_create_alerts_table.php', "<?php\n");
+    file_put_contents($directory.'/package.json', '{"dependencies":{"reka-ui":"^2.0"}}');
+    file_put_contents($directory.'/bakery.json', '{"bakery":"0.75.1","recipes":{"bakery/alerts":[{"name":"Alerts","options":{"domain":"Ops"}}]}}');
+    $signal = ['kind' => 'file-name', 'globs' => ['CheckAlerts.php', 'SnoozeAlertRequest.php', '*_create_alerts_table.php'], 'except' => ['app/Actions/CheckAlerts.php', 'app/Http/Requests/SnoozeAlertRequest.php', 'database/migrations/*_create_alerts_table.php']];
+    $inventory = Inventory::fromArray(['format' => 1, 'package' => ['composer' => 'butter/bakery'], 'nonSurfaces' => [], 'features' => ['core' => ['npm' => ['reka-ui']]],
+        'facts' => [['id' => 'bakery.alerts', 'description' => 'x', 'computed' => ['signals' => [['kind' => 'file-name', 'globs' => ['CheckAlerts.php']]]]]],
+        'surfaces' => [['id' => 'alerts', 'layer' => 'backend', 'group' => 'data', 'label' => 'Alerts', 'feature' => 'core', 'applies' => 'bakery.alerts', 'uses' => ['files' => ['app/Actions/CheckAlerts.php']], 'handRolled' => [$signal], 'docs' => 'README.md', 'status' => 'stable']],
+    ], 'test', 'bundled');
+
+    try {
+        $config = adoptionConfiguration($directory);
+        $row = (new Scanner(new App($directory, $config), [$inventory], $config, new DateTimeImmutable('2026-12-25')))->report()['rows'][0];
+        expect($row)->toMatchArray(['status' => 'adopted', 'signals' => [], 'evidence' => [['file' => 'app/Modules/Ops/Actions/CheckAlerts.php', 'line' => null, 'detail' => 'feature file present']]]);
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($directory);
+    }
+});
+
 test('a vendor package shipping resources/adoption/surfaces.json is read, and an explicit --inventory replaces it', function () {
     $directory = sys_get_temp_dir().'/adoption-'.bin2hex(random_bytes(4));
     mkdir($directory.'/vendor/acme/reports/resources/adoption', 0777, true);

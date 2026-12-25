@@ -91,6 +91,30 @@ final class App
     }
 
     /**
+     * The app-level path a tey/mod module's backend file stands for: `app/Modules/Billing/Actions/X.php` reads as `app/Actions/X.php`,
+     * `app/Modules/Billing/database/migrations/Y.php` as `database/migrations/Y.php`. A recipe generated with `--domain` writes there.
+     */
+    public static function moduleBackendRelative(string $path): ?string
+    {
+        if (preg_match('#^(?:app/Modules|app-modules|modules)/[^/]+/(.+)$#', $path, $m) !== 1 || str_starts_with($m[1], 'resources/js/')) {
+            return null;
+        }
+        $rest = str_starts_with($m[1], 'src/') ? substr($m[1], 4) : $m[1];
+        if (preg_match('#^(?:database|resources|routes|config|tests)/#', $rest) === 1) {
+            return $rest;
+        }
+        // tey/mod flattens Laravel's nested folders: a module's Requests are app/Http/Requests, its Database/Migrations database/migrations.
+        $flat = ['Requests/' => 'Http/Requests/', 'Controllers/' => 'Http/Controllers/', 'Middleware/' => 'Http/Middleware/', 'Commands/' => 'Console/Commands/'];
+        foreach ($flat as $from => $to) {
+            if (str_starts_with($rest, $from)) {
+                return 'app/'.$to.substr($rest, strlen($from));
+            }
+        }
+
+        return str_starts_with($rest, 'Database/') ? 'database/'.lcfirst(substr($rest, 9)) : 'app/'.$rest;
+    }
+
+    /**
      * Roots trimmed of slashes, a glob expanded to the directories it names (sorted), duplicates dropped.
      *
      * @param  list<string>  $roots
