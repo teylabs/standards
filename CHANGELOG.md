@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.42.11
+
+- The bundled Bakery inventory is now Bakery v0.97.1 (06f3afd). tey/docket's own `docket-vue` publish in `resources/js/docket/` no longer reads as a hand-rolled Docket run UI. Bakery apps also see six parts added since v0.75.1: form-save, fresh-history, leave-guard, list-row, page-session and session-status.
+
 ## v0.42.10
 
 - standards:adoption reads a tey/mod module's backend files at the app-level path they stand for, so a Bakery recipe generated with `--domain` into `app/Modules/<Domain>/…` counts as adopted instead of hand-rolled by its own file names. Module `Requests`, `Controllers`, `Middleware`, `Commands` and `Database/Migrations` map to `app/Http/…`, `app/Console/Commands` and `database/migrations`. On fullstackbutter/butter this clears 21 false hand-rolled Bakery parts.

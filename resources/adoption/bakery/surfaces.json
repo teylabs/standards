@@ -99,6 +99,7 @@
                             "app/Http/Requests/DeleteAccountRequest.php",
                             "app/Http/Requests/UpdatePasswordRequest.php",
                             "app/Http/Requests/UpdateProfileRequest.php",
+                            "resources/js/lib/passkeys.ts",
                             "resources/js/pages/*/Appearance.vue",
                             "resources/js/pages/*/Delete*.vue",
                             "resources/js/pages/*/Password.vue",
@@ -124,6 +125,7 @@
                             "app/Http/Requests/DeleteAccountRequest.php",
                             "app/Http/Requests/UpdatePasswordRequest.php",
                             "app/Http/Requests/UpdateProfileRequest.php",
+                            "resources/js/lib/passkeys.ts",
                             "resources/js/components/ui/**"
                         ]
                     }
@@ -314,6 +316,7 @@
                             "resources/js/UI/types/aiKeys.ts",
                             "resources/js/pages/settings/*.vue",
                             "resources/js/pages/settings/*AddKey.vue",
+                            "resources/js/pages/settings/*EditKey.vue",
                             "routes/ai-keys.php",
                             "tests/Feature/*Test.php"
                         ]
@@ -633,14 +636,18 @@
                     {
                         "kind": "file-name",
                         "globs": [
+                            "app/Actions/AcceptTrialInvitation.php",
                             "app/Actions/CancelBillingPlan.php",
                             "app/Actions/HandleStripeEvent.php",
                             "app/Actions/OpenBillingPortal.php",
                             "app/Actions/ResumeBillingPlan.php",
                             "app/Actions/StartBillingCheckout.php",
                             "app/Actions/StartBillingPlanChange.php",
+                            "app/Actions/StartTrial.php",
                             "app/Console/Commands/BillingAccountCommand.php",
                             "app/Console/Commands/BillingPricesCommand.php",
+                            "app/Console/Commands/TrialInviteCommand.php",
+                            "app/Console/Commands/TrialRemindersCommand.php",
                             "app/Http/Controllers/BillingCancellationController.php",
                             "app/Http/Controllers/BillingCheckoutController.php",
                             "app/Http/Controllers/BillingController.php",
@@ -648,11 +655,18 @@
                             "app/Http/Controllers/BillingPlanController.php",
                             "app/Http/Controllers/BillingPortalController.php",
                             "app/Http/Controllers/StripeWebhookController.php",
+                            "app/Http/Controllers/TrialController.php",
+                            "app/Http/Controllers/TrialInvitationController.php",
                             "app/Http/Middleware/EnsureWorkspaceWritable.php",
+                            "app/Http/Requests/AcceptTrialInvitationRequest.php",
                             "app/Http/Requests/BillingCheckoutRequest.php",
+                            "app/Http/Requests/StartTrialRequest.php",
+                            "app/Notifications/TrialInvitationNotification.php",
+                            "app/Notifications/TrialNotification.php",
                             "app/Support/Billing.php",
                             "app/Support/BillingInvoice.php",
                             "app/Support/BillingPlans.php",
+                            "app/Support/BillingTrials.php",
                             "app/Support/CashierBilling.php",
                             "app/Support/Entitlements.php",
                             "app/Support/FakeBilling.php",
@@ -662,26 +676,34 @@
                             "config/billing.php",
                             "database/migrations/*_add_billing_checkout_to_workspaces.php",
                             "database/migrations/*_add_billing_to_workspaces.php",
+                            "database/migrations/*_add_billing_trials_to_workspaces.php",
                             "resources/js/pages/*/Billing.vue",
+                            "resources/js/pages/*/Trial.vue",
                             "tests/Feature/WorkspaceBillingTest.php",
                             "tests/Fixtures/Stripe/customer.subscription.created.json",
                             "tests/Fixtures/Stripe/customer.subscription.deleted.json",
+                            "tests/Fixtures/Stripe/customer.subscription.paused.json",
                             "tests/Fixtures/Stripe/customer.subscription.updated.json",
                             "tests/Fixtures/Stripe/invoice.paid.json",
-                            "tests/Fixtures/Stripe/invoice.payment_failed.json"
+                            "tests/Fixtures/Stripe/invoice.payment_failed.json",
+                            "tests/Fixtures/Stripe/payment_method.attached.json"
                         ]
                     },
                     {
                         "kind": "file-name",
                         "globs": [
+                            "AcceptTrialInvitation.php",
                             "CancelBillingPlan.php",
                             "HandleStripeEvent.php",
                             "OpenBillingPortal.php",
                             "ResumeBillingPlan.php",
                             "StartBillingCheckout.php",
                             "StartBillingPlanChange.php",
+                            "StartTrial.php",
                             "BillingAccountCommand.php",
                             "BillingPricesCommand.php",
+                            "TrialInviteCommand.php",
+                            "TrialRemindersCommand.php",
                             "BillingCancellationController.php",
                             "BillingCheckoutController.php",
                             "BillingController.php",
@@ -689,10 +711,17 @@
                             "BillingPlanController.php",
                             "BillingPortalController.php",
                             "StripeWebhookController.php",
+                            "TrialController.php",
+                            "TrialInvitationController.php",
                             "EnsureWorkspaceWritable.php",
+                            "AcceptTrialInvitationRequest.php",
                             "BillingCheckoutRequest.php",
+                            "StartTrialRequest.php",
+                            "TrialInvitationNotification.php",
+                            "TrialNotification.php",
                             "BillingInvoice.php",
                             "BillingPlans.php",
+                            "BillingTrials.php",
                             "CashierBilling.php",
                             "FakeBilling.php",
                             "StripeIntegration.php",
@@ -700,14 +729,18 @@
                             "WorkspaceBilling.php"
                         ],
                         "except": [
+                            "app/Actions/AcceptTrialInvitation.php",
                             "app/Actions/CancelBillingPlan.php",
                             "app/Actions/HandleStripeEvent.php",
                             "app/Actions/OpenBillingPortal.php",
                             "app/Actions/ResumeBillingPlan.php",
                             "app/Actions/StartBillingCheckout.php",
                             "app/Actions/StartBillingPlanChange.php",
+                            "app/Actions/StartTrial.php",
                             "app/Console/Commands/BillingAccountCommand.php",
                             "app/Console/Commands/BillingPricesCommand.php",
+                            "app/Console/Commands/TrialInviteCommand.php",
+                            "app/Console/Commands/TrialRemindersCommand.php",
                             "app/Http/Controllers/BillingCancellationController.php",
                             "app/Http/Controllers/BillingCheckoutController.php",
                             "app/Http/Controllers/BillingController.php",
@@ -715,11 +748,18 @@
                             "app/Http/Controllers/BillingPlanController.php",
                             "app/Http/Controllers/BillingPortalController.php",
                             "app/Http/Controllers/StripeWebhookController.php",
+                            "app/Http/Controllers/TrialController.php",
+                            "app/Http/Controllers/TrialInvitationController.php",
                             "app/Http/Middleware/EnsureWorkspaceWritable.php",
+                            "app/Http/Requests/AcceptTrialInvitationRequest.php",
                             "app/Http/Requests/BillingCheckoutRequest.php",
+                            "app/Http/Requests/StartTrialRequest.php",
+                            "app/Notifications/TrialInvitationNotification.php",
+                            "app/Notifications/TrialNotification.php",
                             "app/Support/Billing.php",
                             "app/Support/BillingInvoice.php",
                             "app/Support/BillingPlans.php",
+                            "app/Support/BillingTrials.php",
                             "app/Support/CashierBilling.php",
                             "app/Support/Entitlements.php",
                             "app/Support/FakeBilling.php",
@@ -729,12 +769,15 @@
                             "config/billing.php",
                             "database/migrations/*_add_billing_checkout_to_workspaces.php",
                             "database/migrations/*_add_billing_to_workspaces.php",
+                            "database/migrations/*_add_billing_trials_to_workspaces.php",
                             "tests/Feature/WorkspaceBillingTest.php",
                             "tests/Fixtures/Stripe/customer.subscription.created.json",
                             "tests/Fixtures/Stripe/customer.subscription.deleted.json",
+                            "tests/Fixtures/Stripe/customer.subscription.paused.json",
                             "tests/Fixtures/Stripe/customer.subscription.updated.json",
                             "tests/Fixtures/Stripe/invoice.paid.json",
                             "tests/Fixtures/Stripe/invoice.payment_failed.json",
+                            "tests/Fixtures/Stripe/payment_method.attached.json",
                             "resources/js/components/ui/**"
                         ]
                     }
@@ -752,6 +795,7 @@
                             "app/Actions/BookMeeting.php",
                             "app/Actions/CancelBooking.php",
                             "app/Actions/CheckInBooking.php",
+                            "app/Actions/ConfirmGuestBooking.php",
                             "app/Actions/MarkBookingNoShow.php",
                             "app/Actions/MoveBooking.php",
                             "app/Actions/SaveMeetingType.php",
@@ -764,7 +808,11 @@
                             "app/Http/Controllers/BookingFileController.php",
                             "app/Http/Controllers/BookingMoveController.php",
                             "app/Http/Controllers/BookingNoShowController.php",
+                            "app/Http/Controllers/GuestBookingCancellationController.php",
+                            "app/Http/Controllers/GuestBookingConfirmationController.php",
+                            "app/Http/Controllers/GuestBookingController.php",
                             "app/Http/Controllers/MeetingTypeController.php",
+                            "app/Http/Controllers/PublicBookingController.php",
                             "app/Http/Controllers/StaffHoursController.php",
                             "app/Http/Requests/BookMeetingRequest.php",
                             "app/Http/Requests/BookingPageRequest.php",
@@ -772,6 +820,8 @@
                             "app/Http/Requests/CheckInBookingRequest.php",
                             "app/Http/Requests/MarkBookingNoShowRequest.php",
                             "app/Http/Requests/MoveBookingRequest.php",
+                            "app/Http/Requests/MoveGuestBookingRequest.php",
+                            "app/Http/Requests/PublicBookingRequest.php",
                             "app/Http/Requests/SaveMeetingTypeRequest.php",
                             "app/Http/Requests/SaveStaffAvailabilityRequest.php",
                             "app/Mcp/Tools/BookMeetingTool.php",
@@ -784,35 +834,53 @@
                             "app/Mcp/Tools/SaveBookingHoursTool.php",
                             "app/Mcp/Tools/SaveMeetingTypeTool.php",
                             "app/Models/Booking.php",
+                            "app/Models/BookingGuest.php",
                             "app/Models/MeetingType.php",
                             "app/Models/StaffException.php",
                             "app/Models/StaffHours.php",
                             "app/Models/StaffMember.php",
                             "app/Models/StaffTimeOff.php",
                             "app/Notifications/BookingReminder.php",
+                            "app/Notifications/GuestBookingNotice.php",
+                            "app/Policies/BookingGuestPolicy.php",
                             "app/Policies/BookingPolicy.php",
                             "app/Policies/MeetingTypePolicy.php",
                             "app/Policies/StaffMemberPolicy.php",
                             "app/Support/BookingCalendar.php",
+                            "app/Support/BookingHost.php",
                             "app/Support/BookingReminderSweep.php",
                             "app/Support/BookingRules.php",
                             "app/Support/BookingStaff.php",
                             "app/Support/BookingSubjects.php",
+                            "app/Support/BookingTurnstile.php",
+                            "app/ViewModels/BookMeetingViewModel.php",
                             "app/ViewModels/BookingCalendarViewModel.php",
+                            "app/ViewModels/BookingDetailsViewModel.php",
+                            "app/ViewModels/GuestBookingViewModel.php",
                             "app/ViewModels/MeetingTypeFormViewModel.php",
                             "app/ViewModels/MeetingTypesViewModel.php",
+                            "app/ViewModels/PublicBookingViewModel.php",
+                            "app/ViewModels/PublicMeetingTypesViewModel.php",
                             "app/ViewModels/StaffHoursViewModel.php",
                             "config/booking.php",
                             "database/migrations/*_create_booking_tables.php",
                             "database/migrations/*_add_check_in_to_bookings.php",
+                            "database/migrations/*_add_public_booking.php",
                             "resources/js/UI/types/booking.ts",
+                            "resources/js/components/booking/OpenTimes.vue",
+                            "resources/js/pages/Booking/BookMeeting.vue",
+                            "resources/js/pages/Booking/BookingDetails.vue",
                             "resources/js/pages/Booking/Calendar.vue",
+                            "resources/js/pages/Booking/GuestBooking.vue",
                             "resources/js/pages/Booking/Hours.vue",
                             "resources/js/pages/Booking/MeetingTypeForm.vue",
                             "resources/js/pages/Booking/MeetingTypes.vue",
+                            "resources/js/pages/Booking/PublicBooking.vue",
+                            "resources/js/pages/Booking/PublicMeetingTypes.vue",
                             "tests/Feature/AgentBookingToolsTest.php",
                             "tests/Feature/BookingRaceTest.php",
-                            "tests/Feature/BookingTest.php"
+                            "tests/Feature/BookingTest.php",
+                            "tests/Feature/PublicBookingTest.php"
                         ]
                     },
                     {
@@ -821,6 +889,7 @@
                             "BookMeeting.php",
                             "CancelBooking.php",
                             "CheckInBooking.php",
+                            "ConfirmGuestBooking.php",
                             "MarkBookingNoShow.php",
                             "MoveBooking.php",
                             "SaveMeetingType.php",
@@ -833,7 +902,11 @@
                             "BookingFileController.php",
                             "BookingMoveController.php",
                             "BookingNoShowController.php",
+                            "GuestBookingCancellationController.php",
+                            "GuestBookingConfirmationController.php",
+                            "GuestBookingController.php",
                             "MeetingTypeController.php",
+                            "PublicBookingController.php",
                             "StaffHoursController.php",
                             "BookMeetingRequest.php",
                             "BookingPageRequest.php",
@@ -841,6 +914,8 @@
                             "CheckInBookingRequest.php",
                             "MarkBookingNoShowRequest.php",
                             "MoveBookingRequest.php",
+                            "MoveGuestBookingRequest.php",
+                            "PublicBookingRequest.php",
                             "SaveMeetingTypeRequest.php",
                             "SaveStaffAvailabilityRequest.php",
                             "BookMeetingTool.php",
@@ -852,29 +927,41 @@
                             "MoveBookingTool.php",
                             "SaveBookingHoursTool.php",
                             "SaveMeetingTypeTool.php",
+                            "BookingGuest.php",
                             "MeetingType.php",
                             "StaffException.php",
                             "StaffHours.php",
                             "StaffMember.php",
                             "StaffTimeOff.php",
                             "BookingReminder.php",
+                            "GuestBookingNotice.php",
+                            "BookingGuestPolicy.php",
                             "BookingPolicy.php",
                             "MeetingTypePolicy.php",
                             "StaffMemberPolicy.php",
                             "BookingCalendar.php",
+                            "BookingHost.php",
                             "BookingReminderSweep.php",
                             "BookingRules.php",
                             "BookingStaff.php",
                             "BookingSubjects.php",
+                            "BookingTurnstile.php",
+                            "BookMeetingViewModel.php",
                             "BookingCalendarViewModel.php",
+                            "BookingDetailsViewModel.php",
+                            "GuestBookingViewModel.php",
                             "MeetingTypeFormViewModel.php",
                             "MeetingTypesViewModel.php",
-                            "StaffHoursViewModel.php"
+                            "PublicBookingViewModel.php",
+                            "PublicMeetingTypesViewModel.php",
+                            "StaffHoursViewModel.php",
+                            "OpenTimes.vue"
                         ],
                         "except": [
                             "app/Actions/BookMeeting.php",
                             "app/Actions/CancelBooking.php",
                             "app/Actions/CheckInBooking.php",
+                            "app/Actions/ConfirmGuestBooking.php",
                             "app/Actions/MarkBookingNoShow.php",
                             "app/Actions/MoveBooking.php",
                             "app/Actions/SaveMeetingType.php",
@@ -887,7 +974,11 @@
                             "app/Http/Controllers/BookingFileController.php",
                             "app/Http/Controllers/BookingMoveController.php",
                             "app/Http/Controllers/BookingNoShowController.php",
+                            "app/Http/Controllers/GuestBookingCancellationController.php",
+                            "app/Http/Controllers/GuestBookingConfirmationController.php",
+                            "app/Http/Controllers/GuestBookingController.php",
                             "app/Http/Controllers/MeetingTypeController.php",
+                            "app/Http/Controllers/PublicBookingController.php",
                             "app/Http/Controllers/StaffHoursController.php",
                             "app/Http/Requests/BookMeetingRequest.php",
                             "app/Http/Requests/BookingPageRequest.php",
@@ -895,6 +986,8 @@
                             "app/Http/Requests/CheckInBookingRequest.php",
                             "app/Http/Requests/MarkBookingNoShowRequest.php",
                             "app/Http/Requests/MoveBookingRequest.php",
+                            "app/Http/Requests/MoveGuestBookingRequest.php",
+                            "app/Http/Requests/PublicBookingRequest.php",
                             "app/Http/Requests/SaveMeetingTypeRequest.php",
                             "app/Http/Requests/SaveStaffAvailabilityRequest.php",
                             "app/Mcp/Tools/BookMeetingTool.php",
@@ -907,35 +1000,53 @@
                             "app/Mcp/Tools/SaveBookingHoursTool.php",
                             "app/Mcp/Tools/SaveMeetingTypeTool.php",
                             "app/Models/Booking.php",
+                            "app/Models/BookingGuest.php",
                             "app/Models/MeetingType.php",
                             "app/Models/StaffException.php",
                             "app/Models/StaffHours.php",
                             "app/Models/StaffMember.php",
                             "app/Models/StaffTimeOff.php",
                             "app/Notifications/BookingReminder.php",
+                            "app/Notifications/GuestBookingNotice.php",
+                            "app/Policies/BookingGuestPolicy.php",
                             "app/Policies/BookingPolicy.php",
                             "app/Policies/MeetingTypePolicy.php",
                             "app/Policies/StaffMemberPolicy.php",
                             "app/Support/BookingCalendar.php",
+                            "app/Support/BookingHost.php",
                             "app/Support/BookingReminderSweep.php",
                             "app/Support/BookingRules.php",
                             "app/Support/BookingStaff.php",
                             "app/Support/BookingSubjects.php",
+                            "app/Support/BookingTurnstile.php",
+                            "app/ViewModels/BookMeetingViewModel.php",
                             "app/ViewModels/BookingCalendarViewModel.php",
+                            "app/ViewModels/BookingDetailsViewModel.php",
+                            "app/ViewModels/GuestBookingViewModel.php",
                             "app/ViewModels/MeetingTypeFormViewModel.php",
                             "app/ViewModels/MeetingTypesViewModel.php",
+                            "app/ViewModels/PublicBookingViewModel.php",
+                            "app/ViewModels/PublicMeetingTypesViewModel.php",
                             "app/ViewModels/StaffHoursViewModel.php",
                             "config/booking.php",
                             "database/migrations/*_create_booking_tables.php",
                             "database/migrations/*_add_check_in_to_bookings.php",
+                            "database/migrations/*_add_public_booking.php",
                             "resources/js/UI/types/booking.ts",
+                            "resources/js/components/booking/OpenTimes.vue",
+                            "resources/js/pages/Booking/BookMeeting.vue",
+                            "resources/js/pages/Booking/BookingDetails.vue",
                             "resources/js/pages/Booking/Calendar.vue",
+                            "resources/js/pages/Booking/GuestBooking.vue",
                             "resources/js/pages/Booking/Hours.vue",
                             "resources/js/pages/Booking/MeetingTypeForm.vue",
                             "resources/js/pages/Booking/MeetingTypes.vue",
+                            "resources/js/pages/Booking/PublicBooking.vue",
+                            "resources/js/pages/Booking/PublicMeetingTypes.vue",
                             "tests/Feature/AgentBookingToolsTest.php",
                             "tests/Feature/BookingRaceTest.php",
                             "tests/Feature/BookingTest.php",
+                            "tests/Feature/PublicBookingTest.php",
                             "resources/js/components/ui/**"
                         ]
                     }
@@ -1684,6 +1795,7 @@
                             "resources/js/components/docket/DocketRunModal.vue",
                             "resources/js/components/docket/DocketRunsList.vue",
                             "resources/js/components/docket/DocketRunsWidget.vue",
+                            "resources/js/components/docket/docketRequest.ts",
                             "resources/js/components/docket/index.ts",
                             "tests/Feature/DocketComponentsTest.php"
                         ]
@@ -1707,9 +1819,11 @@
                             "resources/js/components/docket/DocketRunModal.vue",
                             "resources/js/components/docket/DocketRunsList.vue",
                             "resources/js/components/docket/DocketRunsWidget.vue",
+                            "resources/js/components/docket/docketRequest.ts",
                             "resources/js/components/docket/index.ts",
                             "tests/Feature/DocketComponentsTest.php",
-                            "resources/js/components/ui/**"
+                            "resources/js/components/ui/**",
+                            "resources/js/docket/**"
                         ]
                     }
                 ]
@@ -2046,6 +2160,20 @@
             }
         },
         {
+            "id": "bakery.form-save",
+            "description": "The app has bakery/form-save's files, under any name, or its own version of them.",
+            "computed": {
+                "signals": [
+                    {
+                        "kind": "file-name",
+                        "globs": [
+                            "resources/js/components/form/formSave.ts"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
             "id": "bakery.form-section",
             "description": "The app has bakery/form-section's files, under any name, or its own version of them.",
             "computed": {
@@ -2078,6 +2206,20 @@
                         "kind": "file-name",
                         "globs": [
                             "resources/js/components/frame/frame.ts"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "bakery.fresh-history",
+            "description": "The app has bakery/fresh-history's files, under any name, or its own version of them.",
+            "computed": {
+                "signals": [
+                    {
+                        "kind": "file-name",
+                        "globs": [
+                            "resources/js/lib/freshHistory.ts"
                         ]
                     }
                 ]
@@ -3351,6 +3493,20 @@
             }
         },
         {
+            "id": "bakery.leave-guard",
+            "description": "The app has bakery/leave-guard's files, under any name, or its own version of them.",
+            "computed": {
+                "signals": [
+                    {
+                        "kind": "file-name",
+                        "globs": [
+                            "resources/js/lib/leaveGuard.ts"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
             "id": "bakery.line-items-flat",
             "description": "The app has bakery/line-items-flat's files, under any name, or its own version of them.",
             "computed": {
@@ -3465,6 +3621,30 @@
                         ],
                         "except": [
                             "resources/js/components/page/List.vue",
+                            "resources/js/components/ui/**"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "bakery.list-row",
+            "description": "The app has bakery/list-row's files, under any name, or its own version of them.",
+            "computed": {
+                "signals": [
+                    {
+                        "kind": "file-name",
+                        "globs": [
+                            "resources/js/components/page/ListRow.vue"
+                        ]
+                    },
+                    {
+                        "kind": "file-name",
+                        "globs": [
+                            "ListRow.vue"
+                        ],
+                        "except": [
+                            "resources/js/components/page/ListRow.vue",
                             "resources/js/components/ui/**"
                         ]
                     }
@@ -3829,6 +4009,20 @@
                         "except": [
                             "resources/js/components/page/PageHeader.vue",
                             "resources/js/components/ui/**"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "bakery.page-session",
+            "description": "The app has bakery/page-session's files, under any name, or its own version of them.",
+            "computed": {
+                "signals": [
+                    {
+                        "kind": "file-name",
+                        "globs": [
+                            "resources/js/lib/pageSession.ts"
                         ]
                     }
                 ]
@@ -4328,6 +4522,7 @@
                             "app/Http/Requests/UploadDispatchJobFileRequest.php",
                             "app/Models/DispatchJob.php",
                             "app/Policies/DispatchJobPolicy.php",
+                            "app/Support/AppHome.php",
                             "app/ViewModels/*IndexViewModel.php",
                             "app/ViewModels/*ModalViewModel.php",
                             "database/migrations/*_create_dispatch_jobs_table.php",
@@ -4350,7 +4545,8 @@
                             "UpdateDispatchJobRequest.php",
                             "UploadDispatchJobFileRequest.php",
                             "DispatchJob.php",
-                            "DispatchJobPolicy.php"
+                            "DispatchJobPolicy.php",
+                            "AppHome.php"
                         ],
                         "except": [
                             "app/Actions/AddDispatchJobFile.php",
@@ -4364,6 +4560,7 @@
                             "app/Http/Requests/UploadDispatchJobFileRequest.php",
                             "app/Models/DispatchJob.php",
                             "app/Policies/DispatchJobPolicy.php",
+                            "app/Support/AppHome.php",
                             "database/migrations/*_create_dispatch_jobs_table.php",
                             "resources/js/UI/types/dispatchJob.ts",
                             "resources/js/components/ui/**"
@@ -5057,6 +5254,32 @@
                         ],
                         "except": [
                             "resources/js/components/form/Select.vue",
+                            "resources/js/components/ui/**"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "bakery.session-status",
+            "description": "The app has bakery/session-status's files, under any name, or its own version of them.",
+            "computed": {
+                "signals": [
+                    {
+                        "kind": "file-name",
+                        "globs": [
+                            "app/Http/Controllers/SessionStatusController.php",
+                            "tests/Feature/SessionStatusTest.php"
+                        ]
+                    },
+                    {
+                        "kind": "file-name",
+                        "globs": [
+                            "SessionStatusController.php"
+                        ],
+                        "except": [
+                            "app/Http/Controllers/SessionStatusController.php",
+                            "tests/Feature/SessionStatusTest.php",
                             "resources/js/components/ui/**"
                         ]
                     }
@@ -6083,6 +6306,7 @@
                     {
                         "kind": "file-name",
                         "globs": [
+                            "app/Http/Middleware/EnsurePageSession.php",
                             "app/Support/ConciergeWorkspaceAccess.php",
                             "app/Support/WorkspaceAccess.php"
                         ]
@@ -6090,10 +6314,12 @@
                     {
                         "kind": "file-name",
                         "globs": [
+                            "EnsurePageSession.php",
                             "ConciergeWorkspaceAccess.php",
                             "WorkspaceAccess.php"
                         ],
                         "except": [
+                            "app/Http/Middleware/EnsurePageSession.php",
                             "app/Support/ConciergeWorkspaceAccess.php",
                             "app/Support/WorkspaceAccess.php",
                             "resources/js/components/ui/**"
@@ -6186,14 +6412,18 @@
                     {
                         "kind": "file-name",
                         "globs": [
+                            "app/Actions/AcceptTrialInvitation.php",
                             "app/Actions/CancelBillingPlan.php",
                             "app/Actions/HandleStripeEvent.php",
                             "app/Actions/OpenBillingPortal.php",
                             "app/Actions/ResumeBillingPlan.php",
                             "app/Actions/StartBillingCheckout.php",
                             "app/Actions/StartBillingPlanChange.php",
+                            "app/Actions/StartTrial.php",
                             "app/Console/Commands/BillingAccountCommand.php",
                             "app/Console/Commands/BillingPricesCommand.php",
+                            "app/Console/Commands/TrialInviteCommand.php",
+                            "app/Console/Commands/TrialRemindersCommand.php",
                             "app/Http/Controllers/BillingCancellationController.php",
                             "app/Http/Controllers/BillingCheckoutController.php",
                             "app/Http/Controllers/BillingController.php",
@@ -6201,11 +6431,18 @@
                             "app/Http/Controllers/BillingPlanController.php",
                             "app/Http/Controllers/BillingPortalController.php",
                             "app/Http/Controllers/StripeWebhookController.php",
+                            "app/Http/Controllers/TrialController.php",
+                            "app/Http/Controllers/TrialInvitationController.php",
                             "app/Http/Middleware/EnsureWorkspaceWritable.php",
+                            "app/Http/Requests/AcceptTrialInvitationRequest.php",
                             "app/Http/Requests/BillingCheckoutRequest.php",
+                            "app/Http/Requests/StartTrialRequest.php",
+                            "app/Notifications/TrialInvitationNotification.php",
+                            "app/Notifications/TrialNotification.php",
                             "app/Support/Billing.php",
                             "app/Support/BillingInvoice.php",
                             "app/Support/BillingPlans.php",
+                            "app/Support/BillingTrials.php",
                             "app/Support/CashierBilling.php",
                             "app/Support/Entitlements.php",
                             "app/Support/FakeBilling.php",
@@ -6215,26 +6452,34 @@
                             "config/billing.php",
                             "database/migrations/*_add_billing_checkout_to_workspaces.php",
                             "database/migrations/*_add_billing_to_workspaces.php",
+                            "database/migrations/*_add_billing_trials_to_workspaces.php",
                             "resources/js/pages/*/Billing.vue",
+                            "resources/js/pages/*/Trial.vue",
                             "tests/Feature/WorkspaceBillingTest.php",
                             "tests/Fixtures/Stripe/customer.subscription.created.json",
                             "tests/Fixtures/Stripe/customer.subscription.deleted.json",
+                            "tests/Fixtures/Stripe/customer.subscription.paused.json",
                             "tests/Fixtures/Stripe/customer.subscription.updated.json",
                             "tests/Fixtures/Stripe/invoice.paid.json",
-                            "tests/Fixtures/Stripe/invoice.payment_failed.json"
+                            "tests/Fixtures/Stripe/invoice.payment_failed.json",
+                            "tests/Fixtures/Stripe/payment_method.attached.json"
                         ]
                     },
                     {
                         "kind": "file-name",
                         "globs": [
+                            "AcceptTrialInvitation.php",
                             "CancelBillingPlan.php",
                             "HandleStripeEvent.php",
                             "OpenBillingPortal.php",
                             "ResumeBillingPlan.php",
                             "StartBillingCheckout.php",
                             "StartBillingPlanChange.php",
+                            "StartTrial.php",
                             "BillingAccountCommand.php",
                             "BillingPricesCommand.php",
+                            "TrialInviteCommand.php",
+                            "TrialRemindersCommand.php",
                             "BillingCancellationController.php",
                             "BillingCheckoutController.php",
                             "BillingController.php",
@@ -6242,10 +6487,17 @@
                             "BillingPlanController.php",
                             "BillingPortalController.php",
                             "StripeWebhookController.php",
+                            "TrialController.php",
+                            "TrialInvitationController.php",
                             "EnsureWorkspaceWritable.php",
+                            "AcceptTrialInvitationRequest.php",
                             "BillingCheckoutRequest.php",
+                            "StartTrialRequest.php",
+                            "TrialInvitationNotification.php",
+                            "TrialNotification.php",
                             "BillingInvoice.php",
                             "BillingPlans.php",
+                            "BillingTrials.php",
                             "CashierBilling.php",
                             "FakeBilling.php",
                             "StripeIntegration.php",
@@ -6253,14 +6505,18 @@
                             "WorkspaceBilling.php"
                         ],
                         "except": [
+                            "app/Actions/AcceptTrialInvitation.php",
                             "app/Actions/CancelBillingPlan.php",
                             "app/Actions/HandleStripeEvent.php",
                             "app/Actions/OpenBillingPortal.php",
                             "app/Actions/ResumeBillingPlan.php",
                             "app/Actions/StartBillingCheckout.php",
                             "app/Actions/StartBillingPlanChange.php",
+                            "app/Actions/StartTrial.php",
                             "app/Console/Commands/BillingAccountCommand.php",
                             "app/Console/Commands/BillingPricesCommand.php",
+                            "app/Console/Commands/TrialInviteCommand.php",
+                            "app/Console/Commands/TrialRemindersCommand.php",
                             "app/Http/Controllers/BillingCancellationController.php",
                             "app/Http/Controllers/BillingCheckoutController.php",
                             "app/Http/Controllers/BillingController.php",
@@ -6268,11 +6524,18 @@
                             "app/Http/Controllers/BillingPlanController.php",
                             "app/Http/Controllers/BillingPortalController.php",
                             "app/Http/Controllers/StripeWebhookController.php",
+                            "app/Http/Controllers/TrialController.php",
+                            "app/Http/Controllers/TrialInvitationController.php",
                             "app/Http/Middleware/EnsureWorkspaceWritable.php",
+                            "app/Http/Requests/AcceptTrialInvitationRequest.php",
                             "app/Http/Requests/BillingCheckoutRequest.php",
+                            "app/Http/Requests/StartTrialRequest.php",
+                            "app/Notifications/TrialInvitationNotification.php",
+                            "app/Notifications/TrialNotification.php",
                             "app/Support/Billing.php",
                             "app/Support/BillingInvoice.php",
                             "app/Support/BillingPlans.php",
+                            "app/Support/BillingTrials.php",
                             "app/Support/CashierBilling.php",
                             "app/Support/Entitlements.php",
                             "app/Support/FakeBilling.php",
@@ -6282,12 +6545,15 @@
                             "config/billing.php",
                             "database/migrations/*_add_billing_checkout_to_workspaces.php",
                             "database/migrations/*_add_billing_to_workspaces.php",
+                            "database/migrations/*_add_billing_trials_to_workspaces.php",
                             "tests/Feature/WorkspaceBillingTest.php",
                             "tests/Fixtures/Stripe/customer.subscription.created.json",
                             "tests/Fixtures/Stripe/customer.subscription.deleted.json",
+                            "tests/Fixtures/Stripe/customer.subscription.paused.json",
                             "tests/Fixtures/Stripe/customer.subscription.updated.json",
                             "tests/Fixtures/Stripe/invoice.paid.json",
                             "tests/Fixtures/Stripe/invoice.payment_failed.json",
+                            "tests/Fixtures/Stripe/payment_method.attached.json",
                             "resources/js/components/ui/**"
                         ]
                     }
@@ -6484,6 +6750,7 @@
                         "kind": "file-name",
                         "globs": [
                             "app/Http/Controllers/*InvitationController.php",
+                            "app/Http/Controllers/*InvitationLinkController.php",
                             "app/Http/Controllers/*InvitationResendController.php",
                             "app/Http/Controllers/*MemberInvitationsController.php",
                             "app/Http/Controllers/*MemberRolesController.php",
@@ -6741,7 +7008,8 @@
                     "app/Actions/UpdateProfile.php",
                     "app/Http/Requests/DeleteAccountRequest.php",
                     "app/Http/Requests/UpdatePasswordRequest.php",
-                    "app/Http/Requests/UpdateProfileRequest.php"
+                    "app/Http/Requests/UpdateProfileRequest.php",
+                    "resources/js/lib/passkeys.ts"
                 ]
             },
             "handRolled": [
@@ -6762,6 +7030,7 @@
                         "app/Http/Requests/DeleteAccountRequest.php",
                         "app/Http/Requests/UpdatePasswordRequest.php",
                         "app/Http/Requests/UpdateProfileRequest.php",
+                        "resources/js/lib/passkeys.ts",
                         "resources/js/components/ui/**"
                     ]
                 }
@@ -7297,14 +7566,18 @@
             "applies": "bakery.billing",
             "uses": {
                 "files": [
+                    "app/Actions/AcceptTrialInvitation.php",
                     "app/Actions/CancelBillingPlan.php",
                     "app/Actions/HandleStripeEvent.php",
                     "app/Actions/OpenBillingPortal.php",
                     "app/Actions/ResumeBillingPlan.php",
                     "app/Actions/StartBillingCheckout.php",
                     "app/Actions/StartBillingPlanChange.php",
+                    "app/Actions/StartTrial.php",
                     "app/Console/Commands/BillingAccountCommand.php",
                     "app/Console/Commands/BillingPricesCommand.php",
+                    "app/Console/Commands/TrialInviteCommand.php",
+                    "app/Console/Commands/TrialRemindersCommand.php",
                     "app/Http/Controllers/BillingCancellationController.php",
                     "app/Http/Controllers/BillingCheckoutController.php",
                     "app/Http/Controllers/BillingController.php",
@@ -7312,11 +7585,18 @@
                     "app/Http/Controllers/BillingPlanController.php",
                     "app/Http/Controllers/BillingPortalController.php",
                     "app/Http/Controllers/StripeWebhookController.php",
+                    "app/Http/Controllers/TrialController.php",
+                    "app/Http/Controllers/TrialInvitationController.php",
                     "app/Http/Middleware/EnsureWorkspaceWritable.php",
+                    "app/Http/Requests/AcceptTrialInvitationRequest.php",
                     "app/Http/Requests/BillingCheckoutRequest.php",
+                    "app/Http/Requests/StartTrialRequest.php",
+                    "app/Notifications/TrialInvitationNotification.php",
+                    "app/Notifications/TrialNotification.php",
                     "app/Support/Billing.php",
                     "app/Support/BillingInvoice.php",
                     "app/Support/BillingPlans.php",
+                    "app/Support/BillingTrials.php",
                     "app/Support/CashierBilling.php",
                     "app/Support/Entitlements.php",
                     "app/Support/FakeBilling.php",
@@ -7327,23 +7607,29 @@
                     "tests/Feature/WorkspaceBillingTest.php",
                     "tests/Fixtures/Stripe/customer.subscription.created.json",
                     "tests/Fixtures/Stripe/customer.subscription.deleted.json",
+                    "tests/Fixtures/Stripe/customer.subscription.paused.json",
                     "tests/Fixtures/Stripe/customer.subscription.updated.json",
                     "tests/Fixtures/Stripe/invoice.paid.json",
-                    "tests/Fixtures/Stripe/invoice.payment_failed.json"
+                    "tests/Fixtures/Stripe/invoice.payment_failed.json",
+                    "tests/Fixtures/Stripe/payment_method.attached.json"
                 ]
             },
             "handRolled": [
                 {
                     "kind": "file-name",
                     "globs": [
+                        "AcceptTrialInvitation.php",
                         "CancelBillingPlan.php",
                         "HandleStripeEvent.php",
                         "OpenBillingPortal.php",
                         "ResumeBillingPlan.php",
                         "StartBillingCheckout.php",
                         "StartBillingPlanChange.php",
+                        "StartTrial.php",
                         "BillingAccountCommand.php",
                         "BillingPricesCommand.php",
+                        "TrialInviteCommand.php",
+                        "TrialRemindersCommand.php",
                         "BillingCancellationController.php",
                         "BillingCheckoutController.php",
                         "BillingController.php",
@@ -7351,10 +7637,17 @@
                         "BillingPlanController.php",
                         "BillingPortalController.php",
                         "StripeWebhookController.php",
+                        "TrialController.php",
+                        "TrialInvitationController.php",
                         "EnsureWorkspaceWritable.php",
+                        "AcceptTrialInvitationRequest.php",
                         "BillingCheckoutRequest.php",
+                        "StartTrialRequest.php",
+                        "TrialInvitationNotification.php",
+                        "TrialNotification.php",
                         "BillingInvoice.php",
                         "BillingPlans.php",
+                        "BillingTrials.php",
                         "CashierBilling.php",
                         "FakeBilling.php",
                         "StripeIntegration.php",
@@ -7362,14 +7655,18 @@
                         "WorkspaceBilling.php"
                     ],
                     "except": [
+                        "app/Actions/AcceptTrialInvitation.php",
                         "app/Actions/CancelBillingPlan.php",
                         "app/Actions/HandleStripeEvent.php",
                         "app/Actions/OpenBillingPortal.php",
                         "app/Actions/ResumeBillingPlan.php",
                         "app/Actions/StartBillingCheckout.php",
                         "app/Actions/StartBillingPlanChange.php",
+                        "app/Actions/StartTrial.php",
                         "app/Console/Commands/BillingAccountCommand.php",
                         "app/Console/Commands/BillingPricesCommand.php",
+                        "app/Console/Commands/TrialInviteCommand.php",
+                        "app/Console/Commands/TrialRemindersCommand.php",
                         "app/Http/Controllers/BillingCancellationController.php",
                         "app/Http/Controllers/BillingCheckoutController.php",
                         "app/Http/Controllers/BillingController.php",
@@ -7377,11 +7674,18 @@
                         "app/Http/Controllers/BillingPlanController.php",
                         "app/Http/Controllers/BillingPortalController.php",
                         "app/Http/Controllers/StripeWebhookController.php",
+                        "app/Http/Controllers/TrialController.php",
+                        "app/Http/Controllers/TrialInvitationController.php",
                         "app/Http/Middleware/EnsureWorkspaceWritable.php",
+                        "app/Http/Requests/AcceptTrialInvitationRequest.php",
                         "app/Http/Requests/BillingCheckoutRequest.php",
+                        "app/Http/Requests/StartTrialRequest.php",
+                        "app/Notifications/TrialInvitationNotification.php",
+                        "app/Notifications/TrialNotification.php",
                         "app/Support/Billing.php",
                         "app/Support/BillingInvoice.php",
                         "app/Support/BillingPlans.php",
+                        "app/Support/BillingTrials.php",
                         "app/Support/CashierBilling.php",
                         "app/Support/Entitlements.php",
                         "app/Support/FakeBilling.php",
@@ -7391,12 +7695,15 @@
                         "config/billing.php",
                         "database/migrations/*_add_billing_checkout_to_workspaces.php",
                         "database/migrations/*_add_billing_to_workspaces.php",
+                        "database/migrations/*_add_billing_trials_to_workspaces.php",
                         "tests/Feature/WorkspaceBillingTest.php",
                         "tests/Fixtures/Stripe/customer.subscription.created.json",
                         "tests/Fixtures/Stripe/customer.subscription.deleted.json",
+                        "tests/Fixtures/Stripe/customer.subscription.paused.json",
                         "tests/Fixtures/Stripe/customer.subscription.updated.json",
                         "tests/Fixtures/Stripe/invoice.paid.json",
                         "tests/Fixtures/Stripe/invoice.payment_failed.json",
+                        "tests/Fixtures/Stripe/payment_method.attached.json",
                         "resources/js/components/ui/**"
                     ]
                 }
@@ -7416,6 +7723,7 @@
                     "app/Actions/BookMeeting.php",
                     "app/Actions/CancelBooking.php",
                     "app/Actions/CheckInBooking.php",
+                    "app/Actions/ConfirmGuestBooking.php",
                     "app/Actions/MarkBookingNoShow.php",
                     "app/Actions/MoveBooking.php",
                     "app/Actions/SaveMeetingType.php",
@@ -7428,7 +7736,11 @@
                     "app/Http/Controllers/BookingFileController.php",
                     "app/Http/Controllers/BookingMoveController.php",
                     "app/Http/Controllers/BookingNoShowController.php",
+                    "app/Http/Controllers/GuestBookingCancellationController.php",
+                    "app/Http/Controllers/GuestBookingConfirmationController.php",
+                    "app/Http/Controllers/GuestBookingController.php",
                     "app/Http/Controllers/MeetingTypeController.php",
+                    "app/Http/Controllers/PublicBookingController.php",
                     "app/Http/Controllers/StaffHoursController.php",
                     "app/Http/Requests/BookMeetingRequest.php",
                     "app/Http/Requests/BookingPageRequest.php",
@@ -7436,6 +7748,8 @@
                     "app/Http/Requests/CheckInBookingRequest.php",
                     "app/Http/Requests/MarkBookingNoShowRequest.php",
                     "app/Http/Requests/MoveBookingRequest.php",
+                    "app/Http/Requests/MoveGuestBookingRequest.php",
+                    "app/Http/Requests/PublicBookingRequest.php",
                     "app/Http/Requests/SaveMeetingTypeRequest.php",
                     "app/Http/Requests/SaveStaffAvailabilityRequest.php",
                     "app/Mcp/Tools/BookMeetingTool.php",
@@ -7448,33 +7762,53 @@
                     "app/Mcp/Tools/SaveBookingHoursTool.php",
                     "app/Mcp/Tools/SaveMeetingTypeTool.php",
                     "app/Models/Booking.php",
+                    "app/Models/BookingGuest.php",
                     "app/Models/MeetingType.php",
                     "app/Models/StaffException.php",
                     "app/Models/StaffHours.php",
                     "app/Models/StaffMember.php",
                     "app/Models/StaffTimeOff.php",
                     "app/Notifications/BookingReminder.php",
+                    "app/Notifications/GuestBookingNotice.php",
+                    "app/Policies/BookingGuestPolicy.php",
                     "app/Policies/BookingPolicy.php",
                     "app/Policies/MeetingTypePolicy.php",
                     "app/Policies/StaffMemberPolicy.php",
                     "app/Support/BookingCalendar.php",
+                    "app/Support/BookingHost.php",
                     "app/Support/BookingReminderSweep.php",
                     "app/Support/BookingRules.php",
                     "app/Support/BookingStaff.php",
                     "app/Support/BookingSubjects.php",
+                    "app/Support/BookingTurnstile.php",
+                    "app/ViewModels/BookMeetingViewModel.php",
                     "app/ViewModels/BookingCalendarViewModel.php",
+                    "app/ViewModels/BookingDetailsViewModel.php",
+                    "app/ViewModels/GuestBookingViewModel.php",
                     "app/ViewModels/MeetingTypeFormViewModel.php",
                     "app/ViewModels/MeetingTypesViewModel.php",
+                    "app/ViewModels/PublicBookingViewModel.php",
+                    "app/ViewModels/PublicMeetingTypesViewModel.php",
                     "app/ViewModels/StaffHoursViewModel.php",
                     "config/booking.php",
                     "resources/js/UI/types/booking.ts",
+                    "resources/js/components/booking/OpenTimes.vue",
+                    "resources/js/pages/Booking/BookMeeting.vue",
+                    "resources/js/pages/Booking/BookingDetails.vue",
                     "resources/js/pages/Booking/Calendar.vue",
+                    "resources/js/pages/Booking/GuestBooking.vue",
                     "resources/js/pages/Booking/Hours.vue",
                     "resources/js/pages/Booking/MeetingTypeForm.vue",
                     "resources/js/pages/Booking/MeetingTypes.vue",
+                    "resources/js/pages/Booking/PublicBooking.vue",
+                    "resources/js/pages/Booking/PublicMeetingTypes.vue",
                     "tests/Feature/AgentBookingToolsTest.php",
                     "tests/Feature/BookingRaceTest.php",
-                    "tests/Feature/BookingTest.php"
+                    "tests/Feature/BookingTest.php",
+                    "tests/Feature/PublicBookingTest.php"
+                ],
+                "components": [
+                    "OpenTimes"
                 ]
             },
             "handRolled": [
@@ -7484,6 +7818,7 @@
                         "BookMeeting.php",
                         "CancelBooking.php",
                         "CheckInBooking.php",
+                        "ConfirmGuestBooking.php",
                         "MarkBookingNoShow.php",
                         "MoveBooking.php",
                         "SaveMeetingType.php",
@@ -7496,7 +7831,11 @@
                         "BookingFileController.php",
                         "BookingMoveController.php",
                         "BookingNoShowController.php",
+                        "GuestBookingCancellationController.php",
+                        "GuestBookingConfirmationController.php",
+                        "GuestBookingController.php",
                         "MeetingTypeController.php",
+                        "PublicBookingController.php",
                         "StaffHoursController.php",
                         "BookMeetingRequest.php",
                         "BookingPageRequest.php",
@@ -7504,6 +7843,8 @@
                         "CheckInBookingRequest.php",
                         "MarkBookingNoShowRequest.php",
                         "MoveBookingRequest.php",
+                        "MoveGuestBookingRequest.php",
+                        "PublicBookingRequest.php",
                         "SaveMeetingTypeRequest.php",
                         "SaveStaffAvailabilityRequest.php",
                         "BookMeetingTool.php",
@@ -7515,29 +7856,41 @@
                         "MoveBookingTool.php",
                         "SaveBookingHoursTool.php",
                         "SaveMeetingTypeTool.php",
+                        "BookingGuest.php",
                         "MeetingType.php",
                         "StaffException.php",
                         "StaffHours.php",
                         "StaffMember.php",
                         "StaffTimeOff.php",
                         "BookingReminder.php",
+                        "GuestBookingNotice.php",
+                        "BookingGuestPolicy.php",
                         "BookingPolicy.php",
                         "MeetingTypePolicy.php",
                         "StaffMemberPolicy.php",
                         "BookingCalendar.php",
+                        "BookingHost.php",
                         "BookingReminderSweep.php",
                         "BookingRules.php",
                         "BookingStaff.php",
                         "BookingSubjects.php",
+                        "BookingTurnstile.php",
+                        "BookMeetingViewModel.php",
                         "BookingCalendarViewModel.php",
+                        "BookingDetailsViewModel.php",
+                        "GuestBookingViewModel.php",
                         "MeetingTypeFormViewModel.php",
                         "MeetingTypesViewModel.php",
-                        "StaffHoursViewModel.php"
+                        "PublicBookingViewModel.php",
+                        "PublicMeetingTypesViewModel.php",
+                        "StaffHoursViewModel.php",
+                        "OpenTimes.vue"
                     ],
                     "except": [
                         "app/Actions/BookMeeting.php",
                         "app/Actions/CancelBooking.php",
                         "app/Actions/CheckInBooking.php",
+                        "app/Actions/ConfirmGuestBooking.php",
                         "app/Actions/MarkBookingNoShow.php",
                         "app/Actions/MoveBooking.php",
                         "app/Actions/SaveMeetingType.php",
@@ -7550,7 +7903,11 @@
                         "app/Http/Controllers/BookingFileController.php",
                         "app/Http/Controllers/BookingMoveController.php",
                         "app/Http/Controllers/BookingNoShowController.php",
+                        "app/Http/Controllers/GuestBookingCancellationController.php",
+                        "app/Http/Controllers/GuestBookingConfirmationController.php",
+                        "app/Http/Controllers/GuestBookingController.php",
                         "app/Http/Controllers/MeetingTypeController.php",
+                        "app/Http/Controllers/PublicBookingController.php",
                         "app/Http/Controllers/StaffHoursController.php",
                         "app/Http/Requests/BookMeetingRequest.php",
                         "app/Http/Requests/BookingPageRequest.php",
@@ -7558,6 +7915,8 @@
                         "app/Http/Requests/CheckInBookingRequest.php",
                         "app/Http/Requests/MarkBookingNoShowRequest.php",
                         "app/Http/Requests/MoveBookingRequest.php",
+                        "app/Http/Requests/MoveGuestBookingRequest.php",
+                        "app/Http/Requests/PublicBookingRequest.php",
                         "app/Http/Requests/SaveMeetingTypeRequest.php",
                         "app/Http/Requests/SaveStaffAvailabilityRequest.php",
                         "app/Mcp/Tools/BookMeetingTool.php",
@@ -7570,35 +7929,53 @@
                         "app/Mcp/Tools/SaveBookingHoursTool.php",
                         "app/Mcp/Tools/SaveMeetingTypeTool.php",
                         "app/Models/Booking.php",
+                        "app/Models/BookingGuest.php",
                         "app/Models/MeetingType.php",
                         "app/Models/StaffException.php",
                         "app/Models/StaffHours.php",
                         "app/Models/StaffMember.php",
                         "app/Models/StaffTimeOff.php",
                         "app/Notifications/BookingReminder.php",
+                        "app/Notifications/GuestBookingNotice.php",
+                        "app/Policies/BookingGuestPolicy.php",
                         "app/Policies/BookingPolicy.php",
                         "app/Policies/MeetingTypePolicy.php",
                         "app/Policies/StaffMemberPolicy.php",
                         "app/Support/BookingCalendar.php",
+                        "app/Support/BookingHost.php",
                         "app/Support/BookingReminderSweep.php",
                         "app/Support/BookingRules.php",
                         "app/Support/BookingStaff.php",
                         "app/Support/BookingSubjects.php",
+                        "app/Support/BookingTurnstile.php",
+                        "app/ViewModels/BookMeetingViewModel.php",
                         "app/ViewModels/BookingCalendarViewModel.php",
+                        "app/ViewModels/BookingDetailsViewModel.php",
+                        "app/ViewModels/GuestBookingViewModel.php",
                         "app/ViewModels/MeetingTypeFormViewModel.php",
                         "app/ViewModels/MeetingTypesViewModel.php",
+                        "app/ViewModels/PublicBookingViewModel.php",
+                        "app/ViewModels/PublicMeetingTypesViewModel.php",
                         "app/ViewModels/StaffHoursViewModel.php",
                         "config/booking.php",
                         "database/migrations/*_create_booking_tables.php",
                         "database/migrations/*_add_check_in_to_bookings.php",
+                        "database/migrations/*_add_public_booking.php",
                         "resources/js/UI/types/booking.ts",
+                        "resources/js/components/booking/OpenTimes.vue",
+                        "resources/js/pages/Booking/BookMeeting.vue",
+                        "resources/js/pages/Booking/BookingDetails.vue",
                         "resources/js/pages/Booking/Calendar.vue",
+                        "resources/js/pages/Booking/GuestBooking.vue",
                         "resources/js/pages/Booking/Hours.vue",
                         "resources/js/pages/Booking/MeetingTypeForm.vue",
                         "resources/js/pages/Booking/MeetingTypes.vue",
+                        "resources/js/pages/Booking/PublicBooking.vue",
+                        "resources/js/pages/Booking/PublicMeetingTypes.vue",
                         "tests/Feature/AgentBookingToolsTest.php",
                         "tests/Feature/BookingRaceTest.php",
                         "tests/Feature/BookingTest.php",
+                        "tests/Feature/PublicBookingTest.php",
                         "resources/js/components/ui/**"
                     ]
                 }
@@ -8427,6 +8804,7 @@
                     "resources/js/components/docket/DocketRunModal.vue",
                     "resources/js/components/docket/DocketRunsList.vue",
                     "resources/js/components/docket/DocketRunsWidget.vue",
+                    "resources/js/components/docket/docketRequest.ts",
                     "resources/js/components/docket/index.ts",
                     "tests/Feature/DocketComponentsTest.php"
                 ],
@@ -8460,9 +8838,11 @@
                         "resources/js/components/docket/DocketRunModal.vue",
                         "resources/js/components/docket/DocketRunsList.vue",
                         "resources/js/components/docket/DocketRunsWidget.vue",
+                        "resources/js/components/docket/docketRequest.ts",
                         "resources/js/components/docket/index.ts",
                         "tests/Feature/DocketComponentsTest.php",
-                        "resources/js/components/ui/**"
+                        "resources/js/components/ui/**",
+                        "resources/js/docket/**"
                     ]
                 }
             ],
@@ -8844,6 +9224,22 @@
             "status": "stable"
         },
         {
+            "id": "form-save",
+            "layer": "ui",
+            "group": "form",
+            "label": "Form save",
+            "feature": "core",
+            "applies": "bakery.form-save",
+            "uses": {
+                "files": [
+                    "resources/js/components/form/formSave.ts"
+                ]
+            },
+            "handRolled": [],
+            "docs": "README.md#row-ordering-and-line-items",
+            "status": "stable"
+        },
+        {
             "id": "form-section",
             "layer": "ui",
             "group": "form",
@@ -8883,6 +9279,22 @@
             "uses": {
                 "files": [
                     "resources/js/components/frame/frame.ts"
+                ]
+            },
+            "handRolled": [],
+            "docs": "README.md#row-ordering-and-line-items",
+            "status": "stable"
+        },
+        {
+            "id": "fresh-history",
+            "layer": "ui",
+            "group": "data",
+            "label": "Fresh history",
+            "feature": "core",
+            "applies": "bakery.fresh-history",
+            "uses": {
+                "files": [
+                    "resources/js/lib/freshHistory.ts"
                 ]
             },
             "handRolled": [],
@@ -10198,6 +10610,22 @@
             "status": "stable"
         },
         {
+            "id": "leave-guard",
+            "layer": "ui",
+            "group": "data",
+            "label": "Leave guard",
+            "feature": "core",
+            "applies": "bakery.leave-guard",
+            "uses": {
+                "files": [
+                    "resources/js/lib/leaveGuard.ts"
+                ]
+            },
+            "handRolled": [],
+            "docs": "README.md#row-ordering-and-line-items",
+            "status": "stable"
+        },
+        {
             "id": "line-items-flat",
             "layer": "ui",
             "group": "data",
@@ -10319,6 +10747,36 @@
                     ],
                     "except": [
                         "resources/js/components/page/List.vue",
+                        "resources/js/components/ui/**"
+                    ]
+                }
+            ],
+            "docs": "README.md#row-ordering-and-line-items",
+            "status": "stable"
+        },
+        {
+            "id": "list-row",
+            "layer": "ui",
+            "group": "layout",
+            "label": "List row",
+            "feature": "core",
+            "applies": "bakery.list-row",
+            "uses": {
+                "files": [
+                    "resources/js/components/page/ListRow.vue"
+                ],
+                "components": [
+                    "ListRow"
+                ]
+            },
+            "handRolled": [
+                {
+                    "kind": "file-name",
+                    "globs": [
+                        "ListRow.vue"
+                    ],
+                    "except": [
+                        "resources/js/components/page/ListRow.vue",
                         "resources/js/components/ui/**"
                     ]
                 }
@@ -10733,6 +11191,22 @@
                     ]
                 }
             ],
+            "docs": "README.md#row-ordering-and-line-items",
+            "status": "stable"
+        },
+        {
+            "id": "page-session",
+            "layer": "ui",
+            "group": "data",
+            "label": "Page session",
+            "feature": "core",
+            "applies": "bakery.page-session",
+            "uses": {
+                "files": [
+                    "resources/js/lib/pageSession.ts"
+                ]
+            },
+            "handRolled": [],
             "docs": "README.md#row-ordering-and-line-items",
             "status": "stable"
         },
@@ -11266,6 +11740,7 @@
                     "app/Http/Requests/UploadDispatchJobFileRequest.php",
                     "app/Models/DispatchJob.php",
                     "app/Policies/DispatchJobPolicy.php",
+                    "app/Support/AppHome.php",
                     "resources/js/UI/types/dispatchJob.ts"
                 ]
             },
@@ -11283,7 +11758,8 @@
                         "UpdateDispatchJobRequest.php",
                         "UploadDispatchJobFileRequest.php",
                         "DispatchJob.php",
-                        "DispatchJobPolicy.php"
+                        "DispatchJobPolicy.php",
+                        "AppHome.php"
                     ],
                     "except": [
                         "app/Actions/AddDispatchJobFile.php",
@@ -11297,6 +11773,7 @@
                         "app/Http/Requests/UploadDispatchJobFileRequest.php",
                         "app/Models/DispatchJob.php",
                         "app/Policies/DispatchJobPolicy.php",
+                        "app/Support/AppHome.php",
                         "database/migrations/*_create_dispatch_jobs_table.php",
                         "resources/js/UI/types/dispatchJob.ts",
                         "resources/js/components/ui/**"
@@ -12033,6 +12510,35 @@
                 }
             ],
             "docs": "README.md",
+            "status": "stable"
+        },
+        {
+            "id": "session-status",
+            "layer": "backend",
+            "group": "platform",
+            "label": "Session status",
+            "feature": "core",
+            "applies": "bakery.session-status",
+            "uses": {
+                "files": [
+                    "app/Http/Controllers/SessionStatusController.php",
+                    "tests/Feature/SessionStatusTest.php"
+                ]
+            },
+            "handRolled": [
+                {
+                    "kind": "file-name",
+                    "globs": [
+                        "SessionStatusController.php"
+                    ],
+                    "except": [
+                        "app/Http/Controllers/SessionStatusController.php",
+                        "tests/Feature/SessionStatusTest.php",
+                        "resources/js/components/ui/**"
+                    ]
+                }
+            ],
+            "docs": "README.md#production-readiness",
             "status": "stable"
         },
         {
@@ -13117,6 +13623,7 @@
             "applies": "bakery.workspace-access",
             "uses": {
                 "files": [
+                    "app/Http/Middleware/EnsurePageSession.php",
                     "app/Support/ConciergeWorkspaceAccess.php",
                     "app/Support/WorkspaceAccess.php"
                 ]
@@ -13125,10 +13632,12 @@
                 {
                     "kind": "file-name",
                     "globs": [
+                        "EnsurePageSession.php",
                         "ConciergeWorkspaceAccess.php",
                         "WorkspaceAccess.php"
                     ],
                     "except": [
+                        "app/Http/Middleware/EnsurePageSession.php",
                         "app/Support/ConciergeWorkspaceAccess.php",
                         "app/Support/WorkspaceAccess.php",
                         "resources/js/components/ui/**"
@@ -13219,14 +13728,18 @@
             "applies": "bakery.workspace-billing",
             "uses": {
                 "files": [
+                    "app/Actions/AcceptTrialInvitation.php",
                     "app/Actions/CancelBillingPlan.php",
                     "app/Actions/HandleStripeEvent.php",
                     "app/Actions/OpenBillingPortal.php",
                     "app/Actions/ResumeBillingPlan.php",
                     "app/Actions/StartBillingCheckout.php",
                     "app/Actions/StartBillingPlanChange.php",
+                    "app/Actions/StartTrial.php",
                     "app/Console/Commands/BillingAccountCommand.php",
                     "app/Console/Commands/BillingPricesCommand.php",
+                    "app/Console/Commands/TrialInviteCommand.php",
+                    "app/Console/Commands/TrialRemindersCommand.php",
                     "app/Http/Controllers/BillingCancellationController.php",
                     "app/Http/Controllers/BillingCheckoutController.php",
                     "app/Http/Controllers/BillingController.php",
@@ -13234,11 +13747,18 @@
                     "app/Http/Controllers/BillingPlanController.php",
                     "app/Http/Controllers/BillingPortalController.php",
                     "app/Http/Controllers/StripeWebhookController.php",
+                    "app/Http/Controllers/TrialController.php",
+                    "app/Http/Controllers/TrialInvitationController.php",
                     "app/Http/Middleware/EnsureWorkspaceWritable.php",
+                    "app/Http/Requests/AcceptTrialInvitationRequest.php",
                     "app/Http/Requests/BillingCheckoutRequest.php",
+                    "app/Http/Requests/StartTrialRequest.php",
+                    "app/Notifications/TrialInvitationNotification.php",
+                    "app/Notifications/TrialNotification.php",
                     "app/Support/Billing.php",
                     "app/Support/BillingInvoice.php",
                     "app/Support/BillingPlans.php",
+                    "app/Support/BillingTrials.php",
                     "app/Support/CashierBilling.php",
                     "app/Support/Entitlements.php",
                     "app/Support/FakeBilling.php",
@@ -13249,23 +13769,29 @@
                     "tests/Feature/WorkspaceBillingTest.php",
                     "tests/Fixtures/Stripe/customer.subscription.created.json",
                     "tests/Fixtures/Stripe/customer.subscription.deleted.json",
+                    "tests/Fixtures/Stripe/customer.subscription.paused.json",
                     "tests/Fixtures/Stripe/customer.subscription.updated.json",
                     "tests/Fixtures/Stripe/invoice.paid.json",
-                    "tests/Fixtures/Stripe/invoice.payment_failed.json"
+                    "tests/Fixtures/Stripe/invoice.payment_failed.json",
+                    "tests/Fixtures/Stripe/payment_method.attached.json"
                 ]
             },
             "handRolled": [
                 {
                     "kind": "file-name",
                     "globs": [
+                        "AcceptTrialInvitation.php",
                         "CancelBillingPlan.php",
                         "HandleStripeEvent.php",
                         "OpenBillingPortal.php",
                         "ResumeBillingPlan.php",
                         "StartBillingCheckout.php",
                         "StartBillingPlanChange.php",
+                        "StartTrial.php",
                         "BillingAccountCommand.php",
                         "BillingPricesCommand.php",
+                        "TrialInviteCommand.php",
+                        "TrialRemindersCommand.php",
                         "BillingCancellationController.php",
                         "BillingCheckoutController.php",
                         "BillingController.php",
@@ -13273,10 +13799,17 @@
                         "BillingPlanController.php",
                         "BillingPortalController.php",
                         "StripeWebhookController.php",
+                        "TrialController.php",
+                        "TrialInvitationController.php",
                         "EnsureWorkspaceWritable.php",
+                        "AcceptTrialInvitationRequest.php",
                         "BillingCheckoutRequest.php",
+                        "StartTrialRequest.php",
+                        "TrialInvitationNotification.php",
+                        "TrialNotification.php",
                         "BillingInvoice.php",
                         "BillingPlans.php",
+                        "BillingTrials.php",
                         "CashierBilling.php",
                         "FakeBilling.php",
                         "StripeIntegration.php",
@@ -13284,14 +13817,18 @@
                         "WorkspaceBilling.php"
                     ],
                     "except": [
+                        "app/Actions/AcceptTrialInvitation.php",
                         "app/Actions/CancelBillingPlan.php",
                         "app/Actions/HandleStripeEvent.php",
                         "app/Actions/OpenBillingPortal.php",
                         "app/Actions/ResumeBillingPlan.php",
                         "app/Actions/StartBillingCheckout.php",
                         "app/Actions/StartBillingPlanChange.php",
+                        "app/Actions/StartTrial.php",
                         "app/Console/Commands/BillingAccountCommand.php",
                         "app/Console/Commands/BillingPricesCommand.php",
+                        "app/Console/Commands/TrialInviteCommand.php",
+                        "app/Console/Commands/TrialRemindersCommand.php",
                         "app/Http/Controllers/BillingCancellationController.php",
                         "app/Http/Controllers/BillingCheckoutController.php",
                         "app/Http/Controllers/BillingController.php",
@@ -13299,11 +13836,18 @@
                         "app/Http/Controllers/BillingPlanController.php",
                         "app/Http/Controllers/BillingPortalController.php",
                         "app/Http/Controllers/StripeWebhookController.php",
+                        "app/Http/Controllers/TrialController.php",
+                        "app/Http/Controllers/TrialInvitationController.php",
                         "app/Http/Middleware/EnsureWorkspaceWritable.php",
+                        "app/Http/Requests/AcceptTrialInvitationRequest.php",
                         "app/Http/Requests/BillingCheckoutRequest.php",
+                        "app/Http/Requests/StartTrialRequest.php",
+                        "app/Notifications/TrialInvitationNotification.php",
+                        "app/Notifications/TrialNotification.php",
                         "app/Support/Billing.php",
                         "app/Support/BillingInvoice.php",
                         "app/Support/BillingPlans.php",
+                        "app/Support/BillingTrials.php",
                         "app/Support/CashierBilling.php",
                         "app/Support/Entitlements.php",
                         "app/Support/FakeBilling.php",
@@ -13313,12 +13857,15 @@
                         "config/billing.php",
                         "database/migrations/*_add_billing_checkout_to_workspaces.php",
                         "database/migrations/*_add_billing_to_workspaces.php",
+                        "database/migrations/*_add_billing_trials_to_workspaces.php",
                         "tests/Feature/WorkspaceBillingTest.php",
                         "tests/Fixtures/Stripe/customer.subscription.created.json",
                         "tests/Fixtures/Stripe/customer.subscription.deleted.json",
+                        "tests/Fixtures/Stripe/customer.subscription.paused.json",
                         "tests/Fixtures/Stripe/customer.subscription.updated.json",
                         "tests/Fixtures/Stripe/invoice.paid.json",
                         "tests/Fixtures/Stripe/invoice.payment_failed.json",
+                        "tests/Fixtures/Stripe/payment_method.attached.json",
                         "resources/js/components/ui/**"
                     ]
                 }
