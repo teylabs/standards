@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.42.9 - 2026-12-25
+
+### Fixed
+
+- **`telescope.config` accepts tey/kit's shared production filter** ([L] Teylabs via [L] Starter · kit, Fleet #13026). An app that calls `\Tey\Kit\Telescope\ProductionFilter::register()` (or passes `new ProductionFilter(...)` to `Telescope::filter`) no longer needs the cookbook filter's markers in its provider, which failed `standards:preflight --strict` on kit 0.188.1. It still needs its own redactor inside `Telescope::filter` and a `log_everything` key in `config/telescope.php`.
+
+### Changed
+
+- The pattern catalog's kit snapshot moves to tey/kit v0.188.1 (229 components, including AiKeysSection and ModelSelect), and the development dependency to ^0.188.1.
+
 ## v0.42.8 - 2026-12-25
 
 ### Changed

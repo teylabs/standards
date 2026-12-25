@@ -1,5 +1,5 @@
 {
-    "source": "tey/kit resources/js/components/Kit/index.ts (the @kit/ui barrel) v0.163.0",
+    "source": "tey/kit resources/js/components/Kit/index.ts (the @kit/ui barrel) v0.188.1",
     "module": "@kit/ui",
     "components": [
         "ActionBar",
@@ -11,6 +11,7 @@
         "ActivityStream",
         "AddressFieldset",
         "AddressText",
+        "AiKeysSection",
         "Alert",
         "Amount",
         "AppearanceChoice",
@@ -124,6 +125,7 @@
         "Meter",
         "MiddleTruncate",
         "Modal",
+        "ModelSelect",
         "MonthHeat",
         "NoteCard",
         "NotificationCentre",

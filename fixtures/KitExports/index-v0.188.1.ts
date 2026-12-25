@@ -244,6 +244,7 @@ export {
     isSubmitForm,
     useSubmitForm,
     SUBMIT_MESSAGE_MAX,
+    SAVE_FAILURE_MESSAGES,
 } from './Form/submitForm';
 export type {
     HttpSubmitHooks,
@@ -254,6 +255,9 @@ export type {
 // Work the form doesn't see yet (an upload, an autosave) that the leave-page guard counts as unsaved (pendingWork.ts); BulkDrop's uploads join it.
 export { createPendingWork, usePendingWork } from './Form/pendingWork';
 export type { PendingWork } from './Form/pendingWork';
+// The leave-page guard on its own (formFrame.ts), for a page whose unsaved state no FormActions or Workbench `:form` sees: its dirty check, the Dialog's
+// `askLeave` and `leave`, and `confirmLeave` for its own Cancel (docs/submit-form.md › Leaving the page).
+export { useLeaveGuard } from './Form/formFrame';
 // A form someone may read but not change (LockedForm.md): the wrapper, the renderless EditOnly for caller-owned edit actions, and the context every kit control reads.
 export { default as LockedForm } from './Form/LockedForm.vue';
 export { default as EditOnly } from './Form/EditOnly.vue';
@@ -341,6 +345,15 @@ export { default as AddressFieldset } from './Form/AddressFieldset.vue';
 /** @deprecated Use TextAddress, which it is; removed in the next minor release. */
 export { default as AddressText } from './Text/TextAddress.vue';
 export { default as RegionSelect } from './Form/RegionSelect.vue';
+// An AI key's model: the provider's models by name from AiModels::picker(), the default preselected, free text for one not listed (docs/ai-models.md).
+export { default as ModelSelect } from './Form/ModelSelect.vue';
+export type { AiModelPicker } from './Form/ModelSelect.vue';
+export { default as AiKeysSection } from './Settings/AiKeysSection.vue';
+export type {
+    AiKeyRow,
+    AiKeyStatus,
+    AiKeysSectionProps,
+} from './Settings/aiKeys';
 export {
     addressLines,
     countryName,
@@ -662,6 +675,11 @@ export { default as BusyIndicator } from './Feedback/BusyIndicator.vue';
 export { default as Spinner } from './Feedback/BusyIndicator.vue';
 export { reveal } from './Layout/reveal';
 export { applyFormDefaults } from './Form/formDefaults';
+export { keepHistoryFresh } from './Form/freshHistory';
+export { keepFormsOnFailure, sendPageIdentity } from './Form/formFrame';
+export { kitPageHeaders } from './Form/pageIdentity';
+export type { PageSession } from './Form/pageIdentity';
+export type { SaveFailure, SaveFailureKind } from './Form/formFrame';
 export { default as TextTruncate } from './Text/TextTruncate.vue';
 export { default as TextCopy } from './Text/TextCopy.vue';
 export { default as CopyField } from './Text/CopyField.vue';

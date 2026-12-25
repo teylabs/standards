@@ -850,14 +850,14 @@ test('make model emits a domain model with its migration, factory, enums and tes
     }
 });
 
-test('the kit export snapshot is tey/kit v0.163.0\'s @kit/ui barrel: an app on that kit gets no mismatch warning', function () {
-    // The barrel as tey/kit v0.163.0 ships it (fixtures/KitExports), installed in a synthetic app at today's path.
+test('the kit export snapshot is tey/kit v0.188.1\'s @kit/ui barrel: an app on that kit gets no mismatch warning', function () {
+    // The barrel as tey/kit v0.188.1 ships it (fixtures/KitExports), installed in a synthetic app at today's path.
     $app = sys_get_temp_dir().'/standards-kit-exports-'.bin2hex(random_bytes(6));
     mkdir(dirname($app.'/vendor/tey/kit/'.KitExports::BARREL), 0777, true);
-    copy(dirname(__DIR__).'/fixtures/KitExports/index-v0.163.0.ts', $app.'/vendor/tey/kit/'.KitExports::BARREL);
+    copy(dirname(__DIR__).'/fixtures/KitExports/index-v0.188.1.ts', $app.'/vendor/tey/kit/'.KitExports::BARREL);
 
     try {
-        expect(KitExports::snapshot())->toContain('FormError')->toContain('ImageChoice')->toContain('ConnectionCard')->toContain('StageNotice')->toContain('PageSection')
+        expect(KitExports::snapshot())->toContain('FormError')->toContain('ImageChoice')->toContain('ConnectionCard')->toContain('StageNotice')->toContain('PageSection')->toContain('AiKeysSection')->toContain('ModelSelect')
             ->and(KitExports::mismatch($app))->toBeNull();
 
         // A kit from before v0.50.4 keeps its barrel at the old path; it is still read, so what it lacks is reported.

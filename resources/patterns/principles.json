@@ -7219,6 +7219,20 @@
             "mode": "review"
         },
         {
+            "id": "KIT-AiKeysSection",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit AiKeysSection for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
             "id": "KIT-Alert",
             "section": "tey/kit components",
             "source": "kit-exports.json",
@@ -8797,6 +8811,20 @@
                 "component"
             ],
             "tree_leaf": "ui-page.kit-adoption",
+            "enforced_by": null,
+            "mode": "review"
+        },
+        {
+            "id": "KIT-ModelSelect",
+            "section": "tey/kit components",
+            "source": "kit-exports.json",
+            "rule": "Use kit ModelSelect for its job (no standards leaf describes it); never a second copy",
+            "check": "import from @kit/ui; app component with the same name or job = hand-rolled",
+            "applies_to": [
+                "page",
+                "component"
+            ],
+            "tree_leaf": null,
             "enforced_by": null,
             "mode": "review"
         },
