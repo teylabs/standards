@@ -352,7 +352,7 @@ final class Installer
             '',
             self::GUIDE,
             '',
-            '**Traverse before you build.** Answer the questions until you reach a leaf (or a feature plan), then scaffold with its make command. Stamp hand-written new files with `// '.Hook::STAMP.' <leaf-id>`, or `gap` when no leaf fits. '.(Bakery::recipes($this->base) === null ? 'Never hand-roll a kit primitive.' : 'This app is built from the Bakery, not tey/kit: use its own generated components (the Bakery\'s Field, Card, List and the rest), and never hand-roll one.').' Name the pattern in the commit. `php artisan standards:check --changed` must pass before commit and push.',
+            '**Traverse before you build.** Answer the questions until you reach a leaf (or a feature plan), then scaffold with its make command. Stamp hand-written new files with `// '.Hook::STAMP.' <leaf-id>`, or `gap` when no leaf fits. '.(! Bakery::built($this->base) ? 'Never hand-roll a kit primitive.' : 'This app is built from the Bakery, not tey/kit: use its own generated components (the Bakery\'s Field, Card, List and the rest), and never hand-roll one.').' Name the pattern in the commit. `php artisan standards:check --changed` must pass before commit and push.',
             '',
             '| Leaf | Status | Building… | Make | Checks |',
             '| ---- | ------ | --------- | ---- | ------ |',

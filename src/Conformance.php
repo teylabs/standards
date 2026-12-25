@@ -549,7 +549,10 @@ final class Conformance
             }
 
             $typed = $this->config->typedViewModel;
-            $viewModel = str_ends_with($class, $this->config->viewModelSuffix) || ($typed !== '' && $reflection->isSubclassOf($typed));
+            // The typed base and the compatibility bases (viewModelBases, such as the kit's ViewModel that kit-vue pages need) all count.
+            $bases = array_values(array_unique(array_filter([$typed, ...$this->config->viewModelBases])));
+            $extends = array_filter($bases, fn (string $base): bool => (class_exists($base) || interface_exists($base)) && $reflection->isSubclassOf($base)) !== [];
+            $viewModel = str_ends_with($class, $this->config->viewModelSuffix) || $extends;
 
             if (! $viewModel || in_array($class, $this->config->viewModelBases, true)) {
                 continue;
@@ -563,7 +566,8 @@ final class Conformance
                 $violations[] = ['target' => $class, 'check' => 'ViewModel needs configured suffix'];
             }
 
-            foreach ($typed === '' ? [] : Native::failures(expect($class)->toExtend($typed), $class) as $failure) {
+            // Pest's toExtend, as before, against each configured base: the class passes when it extends any of them.
+            if ($typed !== '' && array_filter($bases, fn (string $base): bool => Native::failures(expect($class)->toExtend($base), $class) === []) === []) {
                 $violations[] = ['target' => $class, 'check' => 'ViewModel must extend typed base'];
             }
         }

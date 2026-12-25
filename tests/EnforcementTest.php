@@ -346,6 +346,13 @@ test('the index tells a Bakery-built app (bakery.json) to use its own components
 
     file_put_contents($base.'/bakery.json', '{"bakery":"0.75.0","recipes":{"bakery/field":[]}}');
     expect($installer->index())->toContain('This app is built from the Bakery, not tey/kit')->not->toContain('Never hand-roll a kit primitive.');
+
+    // A kit app that ran Bakery recipes (such as bakery/booking --frontend=kit-vue) is still a kit app.
+    file_put_contents($base.'/bakery.json', '{"bakery":"0.97.1","recipes":{"bakery/booking":[{"name":"Booking","options":{"frontend":"kit-vue"}}]}}');
+    $composer = json_decode((string) file_get_contents($base.'/composer.json'), true);
+    $composer['require']['tey/kit'] = '^0.188';
+    file_put_contents($base.'/composer.json', json_encode($composer));
+    expect($installer->index())->toContain('Never hand-roll a kit primitive.')->not->toContain('built from the Bakery');
 });
 
 test('install adds a pre-push hook but never replaces someone else\'s', function () {

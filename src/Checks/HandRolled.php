@@ -46,10 +46,10 @@ final class HandRolled
         $this->bakery = Bakery::files($config->base);
     }
 
-    /** The reference the fix names: the Bakery's part in a Bakery-built app, the kit's otherwise. */
+    /** The reference the fix names: the Bakery's part in a Bakery-built app (Bakery::built), the kit's otherwise, also in a kit app with recipes. */
     private function part(string $kit, string $bakery): string
     {
-        return $this->bakery === null ? "the kit's {$kit}" : "the Bakery's {$bakery}";
+        return Bakery::built($this->config->base) ? "the Bakery's {$bakery}" : "the kit's {$kit}";
     }
 
     /** @return list<array{target: string, check: string, line: int}> */

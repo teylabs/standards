@@ -22,6 +22,20 @@ final class Bakery
         return is_array($stamp) && is_array($stamp['recipes'] ?? null) ? $stamp['recipes'] : null;
     }
 
+    /**
+     * Built from the Bakery instead of tey/kit: a bakery.json stamp and no tey/kit. A kit app that ran Bakery recipes (`--frontend=kit-vue`,
+     * or backend-only ones) is still a kit app, so its guideline and fixes name the kit's parts.
+     */
+    public static function built(string $base): bool
+    {
+        if (self::recipes($base) === null || is_dir($base.'/vendor/tey/kit')) {
+            return false;
+        }
+        $composer = is_file($base.'/composer.json') ? json_decode((string) file_get_contents($base.'/composer.json'), true) : null;
+
+        return ! isset($composer['require']['tey/kit']) && ! isset($composer['require-dev']['tey/kit']);
+    }
+
     public static function inventory(): string
     {
         return dirname(__DIR__, 2).'/resources/adoption/bakery/surfaces.json';

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.42.12
+
+- Rule 20 accepts a ViewModel that extends any configured base: `typedViewModel` or one of `viewModelBases`. An app with its own typed base can list the kit's `Tey\Kit\Features\Core\ViewModels\ViewModel` in `viewModelBases` for the kit-vue pages Bakery recipes write.
+- A kit app that ran Bakery recipes (a `bakery.json` stamp, with tey/kit required) is still a kit app. Its Boost guideline and hand-rolled fixes name the kit's parts, not "the app's own Bakery components".
+
 ## v0.42.11
 
 - The bundled Bakery inventory is now Bakery v0.97.1 (06f3afd). tey/docket's own `docket-vue` publish in `resources/js/docket/` no longer reads as a hand-rolled Docket run UI. Bakery apps also see six parts added since v0.75.1: form-save, fresh-history, leave-guard, list-row, page-session and session-status.

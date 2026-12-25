@@ -216,6 +216,14 @@ test('ViewModel placement checks suffix, base and directory independently', func
     );
 });
 
+test('a ViewModel may extend any configured base: the typed one or a compatibility base such as the kit\'s', function () {
+    $configured = fn (array $bases): Configuration => new Configuration(...array_replace(get_object_vars(fixtureConfiguration('Good')), ['typedViewModel' => 'ArrayObject', 'viewModelBases' => $bases]));
+    $failures = fn (array $bases): array => array_values(array_filter((new Conformance($configured($bases)))->violations('20'), fn (array $v): bool => $v['target'] === 'FixtureGood\\Domain\\Billing\\ViewModels\\InvoiceViewModel'));
+
+    expect($failures([]))->toBe([['target' => 'FixtureGood\\Domain\\Billing\\ViewModels\\InvoiceViewModel', 'check' => 'ViewModel must extend typed base']])
+        ->and($failures(['ArrayObject', 'FixtureGood\\UI\\TypedViewModel']))->toBe([]);
+});
+
 test('a safe attribute is not an exemption for runtime calls to that class', function () {
     (new Conformance(fixtureConfiguration('Good')))->assert('no-dev');
     expect((new Conformance(fixtureConfiguration('Bad')))->violations('no-dev'))->toContain(
