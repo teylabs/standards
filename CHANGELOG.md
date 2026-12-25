@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.39.4
+
+Backport for apps still on ^0.39 (only this change; the same fix ships in v0.42.9).
+
+- telescope.config accepts tey/kit's `ProductionFilter` (`ProductionFilter::register()` or `new ProductionFilter(...)`) in place of the cookbook filter markers. It still needs `Telescope::filter(` with the app's redactor, and a `log_everything` key in `config/telescope.php`.
+
 ## v0.39.3 - 2026-12-23
 
 ### Fixed

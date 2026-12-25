@@ -239,10 +239,19 @@ final readonly class StarterCheck implements Check
             $fails[] = 'Gate by operator role or permission: `Gate::define(\'viewTelescope\', fn ($user): bool => Operators::allows($user));`, with no hard-coded emails.';
         }
 
-        $markers = ['Telescope::filter(', 'log_everything', 'isReportableException', 'isFailedRequest', 'isFailedJob', 'isScheduledTask', 'isSlowQuery', 'hasMonitoredTag'];
+        // tey/kit's shared production filter (Tey\\Kit\\Telescope\\ProductionFilter, kit 0.188) is the rule 72 filter: it then stands in for the
+        // cookbook markers, and the log_everything key must still exist in the app's config/telescope.php.
+        if (preg_match('/\\bProductionFilter::register\\s*\\(|\\bnew\\s+\\\\?(?:Tey\\\\Kit\\\\Telescope\\\\)?ProductionFilter\\b/', $provider) === 1) {
+            $markers = ['Telescope::filter('];
+            if (! str_contains($this->read(['config/telescope.php']), 'log_everything')) {
+                $fails[] = 'config/telescope.php has no log_everything key, which tey/kit\'s ProductionFilter reads. Add `\'log_everything\' => env(\'TELESCOPE_LOG_EVERYTHING\', false),`.';
+            }
+        } else {
+            $markers = ['Telescope::filter(', 'log_everything', 'isReportableException', 'isFailedRequest', 'isFailedJob', 'isScheduledTask', 'isSlowQuery', 'hasMonitoredTag'];
+        }
         $missing = array_values(array_filter($markers, fn (string $marker): bool => ! str_contains($provider, $marker)));
         if ($missing !== []) {
-            $fails[] = 'Telescope\'s production filter is not the cookbook rule 72 steady-state filter (missing '.implode(', ', $missing).'). Copy the filter from the recipe "Telescope".';
+            $fails[] = 'Telescope\'s production filter is not the cookbook rule 72 steady-state filter (missing '.implode(', ', $missing).'). Copy the filter from the recipe "Telescope", or call tey/kit\'s ProductionFilter::register().';
         }
 
         // hideRequestParameters/hideResponseParameters mask only exact top-level paths, so OAuth state and signed-link signatures in URLs,
