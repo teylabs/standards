@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.42.8 - 2026-12-25
+
+### Changed
+
+- **UT-W14 allows the currency codes CAD, USD and EUR**, matching the UI text runbook (teylabs/fleet f0bf5db; [L] InvoiceButter's currency field placeholder).
+
 ## v0.42.7 - 2026-12-24
 
 ### Changed
