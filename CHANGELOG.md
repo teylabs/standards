@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.42.13
+
+- The Boost guideline (`resources/boost/guidelines/core.blade.php`) says "the app's own Bakery components (this app is built from the Bakery, not tey/kit)" only for an app built from the Bakery. A kit app that ran Bakery recipes (a `bakery.json`, with tey/kit required, such as kit-vue booking) now gets "its kit components". v0.42.12 fixed the same wording in the index but missed this file.
+
 ## v0.42.12
 
 - Rule 20 accepts a ViewModel that extends any configured base: `typedViewModel` or one of `viewModelBases`. An app with its own typed base can list the kit's `Tey\Kit\Features\Core\ViewModels\ViewModel` in `viewModelBases` for the kit-vue pages Bakery recipes write.

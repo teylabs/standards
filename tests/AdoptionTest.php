@@ -986,3 +986,19 @@ test('module, Vite and tsconfig path aliases are the app\'s own code, not third-
         rmdir($directory);
     }
 });
+
+test('the Boost guideline names the Bakery only for an app built from it: a kit app with a bakery.json (kit-vue recipes) keeps the kit wording', function () {
+    $directory = sys_get_temp_dir().'/adoption-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    file_put_contents($directory.'/bakery.json', '{"bakery":"0.97.1","recipes":{"bakery/booking":[{"name":"Booking","options":{"frontend":"kit-vue"}}]}}');
+    file_put_contents($directory.'/composer.json', '{"require":{}}');
+
+    try {
+        expect(file_get_contents(dirname(__DIR__).'/resources/boost/guidelines/core.blade.php'))->toContain('@if (\Tey\Standards\Adoption\Bakery::built(base_path()))')
+            ->and(Tey\Standards\Adoption\Bakery::built($directory))->toBeTrue();
+        file_put_contents($directory.'/composer.json', '{"require":{"tey/kit":"^0.190"}}');
+        expect(Tey\Standards\Adoption\Bakery::built($directory))->toBeFalse();
+    } finally {
+        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($directory);
+    }
+});
