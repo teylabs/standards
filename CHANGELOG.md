@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.42.14
+
+- The Boost guideline's Bakery or kit wording no longer leaves doubled spaces and a space before the full stop ("use  the app's own Bakery components (…)  . Stamp"). The clause is one inline expression now, so `boost:update` writes "use the app's own Bakery components (…). Stamp" or "use its kit components. Stamp".
+
 ## v0.42.13
 
 - The Boost guideline (`resources/boost/guidelines/core.blade.php`) says "the app's own Bakery components (this app is built from the Bakery, not tey/kit)" only for an app built from the Bakery. A kit app that ran Bakery recipes (a `bakery.json`, with tey/kit required, such as kit-vue booking) now gets "its kit components". v0.42.12 fixed the same wording in the index but missed this file.
