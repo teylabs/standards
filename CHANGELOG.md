@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.42.15
+
+- README and the nightwatch.schedule-sampling check's docs call the fleet server Nighthub, its current name (formerly Fleetbox). Wording only.
+
 ## v0.42.14
 
 - The Boost guideline's Bakery or kit wording no longer leaves doubled spaces and a space before the full stop ("use  the app's own Bakery components (…)  . Stamp"). The clause is one inline expression now, so `boost:update` writes "use the app's own Bakery components (…). Stamp" or "use its kit components. Stamp".

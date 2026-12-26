@@ -8,7 +8,7 @@ use Tey\Standards\Configuration;
 
 /**
  * A scheduled task that runs every minute or more often, in an app with laravel/nightwatch, without per-task sampling or ignoring for that task
- * (Jasper, Dec 1). Nightwatch samples scheduled tasks at 1.0, so an every-minute check records every run: Fleetbox's November flood was about
+ * (Jasper, Dec 1). Nightwatch samples scheduled tasks at 1.0, so an every-minute check records every run: Nighthub's November flood was about
  * 930k events a day from such tasks. Per-task means, in the task's own statement: `->tap(Sample::rate(0.01))` or `Sample::never()`
  * (Laravel\Nightwatch\Console\Sample), or `Nightwatch::ignore(...)`, `Nightwatch::dontSample()` or `Nightwatch::sample(...)` inside it.
  * Static, per `Schedule::`/`$schedule->` statement. Advisory. The global sampling defaults are not judged.
